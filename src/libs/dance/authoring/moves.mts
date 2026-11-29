@@ -536,9 +536,9 @@ export function applyMove(
       `${where}: "bodyArc" bends the body's path with its turn, so it needs a step that turns and takes weight`,
     );
   }
-  if (move.steadyBody === true && (targetWeight === 0 || air)) {
+  if (move.steadyBody !== undefined && (targetWeight === 0 || air)) {
     throw new FigureError(
-      `${where}: "steadyBody" keeps the body off the foot's route on a step that moves it, so it needs a step that takes weight`,
+      `${where}: "steadyBody" says whether the body follows the foot's route on a step that moves it, so it needs a step that takes weight`,
     );
   }
   const chestTurn = turnDegrees(move.chest);
@@ -583,7 +583,7 @@ export function applyMove(
     ...(move.swivel !== undefined ? { swivel: move.swivel } : {}),
     ...(move.bodyArc === true ? { bodyArc: true } : {}),
     ...(chestTurn !== 0 ? { chestTurn } : {}),
-    ...(move.steadyBody === true ? { steadyBody: true } : {}),
+    ...(move.steadyBody === false ? { steadyBody: false as const } : {}),
     rise: move.rise ?? 0,
     ...(move.bodyOffset
       ? {

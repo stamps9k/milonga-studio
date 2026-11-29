@@ -12,7 +12,6 @@ import {
   lerp,
   lerpAngleDegrees,
   lerpPoint,
-  scalePoint,
   subPoints,
 } from "../heading.mts";
 import { footHeading } from "../pose.mts";
@@ -161,10 +160,9 @@ function foldPoseAtBeat(
     (a, b) => a.beat - b.beat,
   );
   const passings = stepPassings(figure);
-  // How far each body is moved from where the weighted feet put it
-  // because a step takes it round an arc (DanceStep.bodyArc,
-  // bodyArcOffset) or keeps it off the moving foot's route
-  // (DanceStep.steadyBody); added to bodyOffset.
+  // How far each body is off the straight line between steps because a
+  // step takes it round an arc (DanceStep.bodyArc, bodyArcOffset); added
+  // to bodyOffset.
   const bodyArcs: Record<Partner, Point2D> = {
     lead: { x: 0, y: 0 },
     follow: { x: 0, y: 0 },
@@ -336,19 +334,38 @@ function foldPoseAtBeat(
       weightProgress,
     );
     weights[step.partner][otherFoot] = 1 - weights[step.partner][step.foot];
-    if (step.steadyBody) {
-      // The body moves as if the foot went straight to where it lands
-      // (DanceStep.steadyBody): the foot's share of the weight times how
-      // far its route is off that straight line comes off the body.
+    if (
+      step.steadyBody !== false &&
+      step.contact !== "air" &&
+      footProgress < 1
+    ) {
+      // A foot carries little weight until it lands, so the body
+      // (DanceStep.steadyBody) shouldn't swing out with the stepping
+      // foot's curve or passing route. Where the body would be had the
+      // foot gone straight to where it lands (the same weight, on the
+      // straight line's point) is the target; the weight is retimed so
+      // the body, still the weighted average of the feet, comes as near
+      // it as the line between the feet allows. Support and body stay
+      // together (the balance check's support lean), and the weight
+      // still ends where the step puts it, since a landed foot is on the
+      // line. A finished step changes nothing.
       const end = movementEndpoint(routeStart, movementFrame, step.movement);
-      const chord = lerpPoint(routeStart, end, footProgress);
-      bodyArcs[step.partner] = addPoints(
-        bodyArcs[step.partner],
-        scalePoint(
-          subPoints(chord, positions[step.partner][step.foot]),
-          weights[step.partner][step.foot],
-        ),
+      const share = weights[step.partner][step.foot];
+      const standing = positions[step.partner][otherFoot];
+      const across = subPoints(positions[step.partner][step.foot], standing);
+      const target = subPoints(
+        lerpPoint(standing, lerpPoint(routeStart, end, footProgress), share),
+        standing,
       );
+      const length2 = across.x * across.x + across.y * across.y;
+      if (length2 > 1e-12) {
+        const retimed = Math.min(
+          1,
+          Math.max(0, (target.x * across.x + target.y * across.y) / length2),
+        );
+        weights[step.partner][step.foot] = retimed;
+        weights[step.partner][otherFoot] = 1 - retimed;
+      }
     }
     const bodyNow = lerpAngleDegrees(
       orientations[step.partner],

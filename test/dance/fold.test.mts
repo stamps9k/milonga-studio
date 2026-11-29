@@ -629,10 +629,13 @@ test("poseAtBeat: footEasing changes how the foot travels, not where it goes or 
     y: 0.2,
   });
   pointClose(poseAtBeat(step, 1, eased).lead.left.position, { x: 0, y: 0.4 });
-  // The weight still moves steadily.
-  assert.equal(
-    poseAtBeat(step, 0.25, eased).lead.left.weight,
-    poseAtBeat(step, 0.25).lead.left.weight,
+  // The weight still moves steadily: on a straight step the foot is on
+  // its straight line, so the steady body doesn't retime it.
+  assert.ok(
+    Math.abs(
+      poseAtBeat(step, 0.25, eased).lead.left.weight -
+        poseAtBeat(step, 0.25).lead.left.weight,
+    ) < 1e-12,
   );
 });
 

@@ -6,6 +6,7 @@ import {
   parseDance,
   parseDanceJSON,
   MAX_DANCE_BYTES,
+  DANCE_SCHEMA_VERSION,
 } from "../../src/libs/dance/persistence.mts";
 import { loadFigures } from "../../db/figures/index.mts";
 import { placeEntry } from "../../src/libs/dance/chain.mts";
@@ -14,12 +15,51 @@ test("persistence: a full Dance round trip retains metadata, Unicode and optiona
   const dance = sampleDance();
   assert.deepEqual(parseDanceJSON(JSON.stringify(dance)), dance);
 });
+/** The sample dance as an older save would have it: every step that
+ *  followed the weighted feet says so by leaving steadyBody out. */
+function asVersion1(dance: ReturnType<typeof sampleDance>) {
+  return {
+    ...dance,
+    schemaVersion: 1,
+    sequence: {
+      ...dance.sequence,
+      entries: dance.sequence.entries.map((entry) => ({
+        ...entry,
+        figure: {
+          ...entry.figure,
+          steps: entry.figure.steps.map(({ steadyBody, ...step }) =>
+            steadyBody === false ? step : { ...step, steadyBody: true },
+          ),
+        },
+      })),
+    },
+  };
+}
 test("persistence: legacy Sequence exports import with a default tempo", () => {
-  const sequence = sampleDance().sequence;
-  const dance = parseDance(sequence);
-  assert.equal(dance.schemaVersion, 1);
-  assert.equal(dance.tempo, 60);
-  assert.deepEqual(dance.sequence, sequence);
+  const dance = sampleDance();
+  const parsed = parseDance(asVersion1(dance).sequence);
+  assert.equal(parsed.schemaVersion, DANCE_SCHEMA_VERSION);
+  assert.equal(parsed.tempo, 60);
+  assert.deepEqual(parsed.sequence, dance.sequence);
+});
+test("persistence: a version 1 dance keeps its bodies following the weighted feet", () => {
+  // Version 1 stepped the body with the weighted feet unless a step said
+  // steadyBody: true; version 2 steadies it unless a step says false.
+  const old = { ...sampleDance(), schemaVersion: 1 };
+  const step = old.sequence.entries[0].figure.steps[0];
+  delete step.steadyBody;
+  const followsFeet = parseDance(structuredClone(old));
+  assert.equal(followsFeet.schemaVersion, DANCE_SCHEMA_VERSION);
+  assert.equal(
+    followsFeet.sequence.entries[0].figure.steps[0].steadyBody,
+    false,
+  );
+  Object.assign(step, { steadyBody: true });
+  const steadied = parseDance(old);
+  assert.equal(
+    "steadyBody" in steadied.sequence.entries[0].figure.steps[0],
+    false,
+  );
 });
 test("persistence: derived poses are recomputed from saved placement, not trusted from input", () => {
   const dance = sampleDance();
@@ -41,7 +81,8 @@ test("persistence: rejects corrupt, future, excessive and non-finite data", () =
   assert.throws(() => parseDanceJSON("{"), /not valid JSON/);
   assert.throws(() => parseDanceJSON(" ".repeat(MAX_DANCE_BYTES + 1)), /2 MB/);
   assert.throws(
-    () => parseDance({ ...sampleDance(), schemaVersion: 2 }),
+    () =>
+      parseDance({ ...sampleDance(), schemaVersion: DANCE_SCHEMA_VERSION + 1 }),
     /Unsupported dance version/,
   );
   assert.throws(() => parseDance({ ...sampleDance(), tempo: NaN }), /tempo/);

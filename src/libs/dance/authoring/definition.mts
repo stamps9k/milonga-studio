@@ -180,12 +180,11 @@ export interface MoveOptions {
    *  lead in a twist turn. Needs a step that turns and takes weight.
    *  Default: straight. */
   bodyArc?: boolean;
-  /** true: the body travels as if the foot went straight to where it
-   *  lands (DanceStep.steadyBody), instead of swinging out with a curved
-   *  `path` or the foot's passing by the standing foot. For a foot that
-   *  must curve round the standing foot on a step taking weight, as the
-   *  follow walking round the lead in a twist turn. Needs a step that
-   *  takes weight. Default: the body follows the weighted feet. */
+  /** false: the body follows the weighted feet the whole way, swinging
+   *  out with a curved `path` or the foot's passing by the standing foot
+   *  (DanceStep.steadyBody). Default (true): the body travels as if the
+   *  foot went straight to where it lands. Only on a step that takes
+   *  weight. */
   steadyBody?: boolean;
   /** How far the chest, shoulders and hold are turned from the hips at
    *  the end of this step (DanceStep.chestTurn): `{ "right": "1/4" }`

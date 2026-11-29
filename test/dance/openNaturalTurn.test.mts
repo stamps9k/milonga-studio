@@ -291,7 +291,7 @@ test("Open Natural Turn: inner leg passes beneath close hips before the main bod
       assert.ok(gap >= 0, `Pelvis overlap at ${beat}`);
       nearest = Math.min(nearest, gap);
     }
-  assert.ok(nearest < 0.03, `Closest hip gap ${nearest} m`);
+  assert.ok(nearest < 0.035, `Closest hip gap ${nearest} m`);
 });
 
 test("Open Natural Turn: both inner feet step 15 cm deeper than the accepted clearance repair", () => {

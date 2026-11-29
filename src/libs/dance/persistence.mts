@@ -8,7 +8,11 @@ import { normalizeDegrees } from "./heading.mts";
 import { FALLBACK_TEMPO, MIN_TEMPO, MAX_TEMPO } from "./tempo.mts";
 import { entriesToSequence } from "./serialize.mts";
 
-export const DANCE_SCHEMA_VERSION = 1;
+/** Version 2: a step's body ignores the stepping foot's detour unless the
+ *  step says `steadyBody: false` (DanceStep.steadyBody); version 1 and
+ *  bare Sequence exports followed the weighted feet unless a step said
+ *  `steadyBody: true`, so their steps are read with that old default. */
+export const DANCE_SCHEMA_VERSION = 2;
 // Resource limits for files, local records and decompressed links. They bound
 // renderer work, not dance technique. In particular, total beats are bounded
 // because the metronome allocates a click for every half beat.
@@ -90,6 +94,17 @@ function chestTurn(value: unknown, path: string): { chestTurn?: number } {
   const degrees = number(value, path, -90, 90);
   return degrees === 0 ? {} : { chestTurn: degrees };
 }
+/** DanceStep.steadyBody, stored only when it differs from the default
+ *  (true): a version 1 step without it followed the weighted feet. */
+function steadyBody(
+  value: unknown,
+  path: string,
+  version: number,
+): { steadyBody?: false } {
+  if (value !== undefined && typeof value !== "boolean") invalid(path);
+  const steady = value ?? version >= 2;
+  return steady ? {} : { steadyBody: false };
+}
 function pose(value: unknown, path: string): Pose {
   const row = record(value, path);
   return {
@@ -125,7 +140,7 @@ function movement(value: unknown, path: string): Movement {
       : { setOff: angle(row.setOff, `${path}.setOff`) }),
   };
 }
-function step(value: unknown, path: string): DanceStep {
+function step(value: unknown, path: string, version: number): DanceStep {
   const row = record(value, path);
   return {
     id: text(row.id, `${path}.id`),
@@ -152,11 +167,7 @@ function step(value: unknown, path: string): DanceStep {
       : row.bodyArc === true
         ? { bodyArc: true }
         : invalid(`${path}.bodyArc`)),
-    ...(row.steadyBody === undefined || row.steadyBody === false
-      ? {}
-      : row.steadyBody === true
-        ? { steadyBody: true }
-        : invalid(`${path}.steadyBody`)),
+    ...steadyBody(row.steadyBody, `${path}.steadyBody`, version),
     ...chestTurn(row.chestTurn, `${path}.chestTurn`),
     ...(row.weightTiming === undefined
       ? {}
@@ -184,12 +195,12 @@ function step(value: unknown, path: string): DanceStep {
       : { label: text(row.label, `${path}.label`, 1000) }),
   };
 }
-function figure(value: unknown, path: string): Figure {
+function figure(value: unknown, path: string, version: number): Figure {
   const row = record(value, path);
   if (!Array.isArray(row.steps) || row.steps.length > MAX_STEPS)
     invalid(`${path}.steps`);
   const steps = row.steps.map((value, index) =>
-    step(value, `${path}.steps[${index}]`),
+    step(value, `${path}.steps[${index}]`, version),
   );
   const overlapError = stepOverlapError(steps);
   if (overlapError) invalid(`${path}.steps overlap: ${overlapError}`);
@@ -215,7 +226,7 @@ function figure(value: unknown, path: string): Figure {
     endPose: pose(row.endPose, `${path}.endPose`),
   };
 }
-function sequence(value: unknown): Sequence {
+function sequence(value: unknown, version: number): Sequence {
   const row = record(value, "sequence");
   if (!Array.isArray(row.entries) || row.entries.length > MAX_ENTRIES)
     invalid("sequence.entries");
@@ -224,7 +235,7 @@ function sequence(value: unknown): Sequence {
   const entries = row.entries.map((value, index) => {
     const path = `sequence.entries[${index}]`;
     const row = record(value, path);
-    const parsedFigure = figure(row.figure, `${path}.figure`);
+    const parsedFigure = figure(row.figure, `${path}.figure`, version);
     totalSteps += parsedFigure.steps.length;
     totalBeats += Math.max(
       0,
@@ -275,11 +286,14 @@ export function parseDance(value: unknown): Dance {
     return {
       ...emptyDance(),
       name: text(row.name, "sequence.name"),
-      sequence: sequence(row),
+      sequence: sequence(row, 1),
     };
   }
-  if (row.schemaVersion !== DANCE_SCHEMA_VERSION)
-    throw new Error("Unsupported dance version. This app supports version 1.");
+  if (row.schemaVersion !== 1 && row.schemaVersion !== DANCE_SCHEMA_VERSION)
+    throw new Error(
+      `Unsupported dance version. This app supports versions 1 to ${DANCE_SCHEMA_VERSION}.`,
+    );
+  const version = row.schemaVersion;
   const date = (value: unknown, path: string) => {
     const result = text(value, path, 50);
     if (!Number.isFinite(Date.parse(result))) invalid(path);
@@ -294,7 +308,7 @@ export function parseDance(value: unknown): Dance {
     createdAt: date(row.createdAt, "createdAt"),
     updatedAt: date(row.updatedAt, "updatedAt"),
     schemaVersion: DANCE_SCHEMA_VERSION,
-    sequence: sequence(row.sequence),
+    sequence: sequence(row.sequence, version),
     ...(row.notes === undefined
       ? {}
       : { notes: text(row.notes, "notes", 10_000) }),

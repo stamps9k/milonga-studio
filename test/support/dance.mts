@@ -2,6 +2,7 @@ import type { Dance } from "../../src/libs/dance/dance.mts";
 import type { Figure } from "../../src/libs/dance/step.mts";
 import type { Pose } from "../../src/libs/dance/pose.mts";
 import { placeEntry } from "../../src/libs/dance/chain.mts";
+import { DANCE_SCHEMA_VERSION } from "../../src/libs/dance/persistence.mts";
 
 export function sampleDance(): Dance {
   const pose: Pose = {
@@ -40,7 +41,7 @@ export function sampleDance(): Dance {
         footDirection: 5,
         swivel: "ball",
         bodyArc: true,
-        steadyBody: true,
+        steadyBody: false,
         chestTurn: 45,
         footwork: "HT",
         riseTiming: "late",
@@ -55,7 +56,7 @@ export function sampleDance(): Dance {
     tempo: 72,
     notes: "A practice dance",
     music: "Track name",
-    schemaVersion: 1,
+    schemaVersion: DANCE_SCHEMA_VERSION,
     createdAt: "2026-11-18T00:00:00.000Z",
     updatedAt: "2026-11-18T00:00:00.000Z",
     sequence: {

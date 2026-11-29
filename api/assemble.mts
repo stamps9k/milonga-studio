@@ -234,7 +234,7 @@ export function assembleFigure(figureId: number): Figure {
       : {}),
     ...(step.swivel !== null ? { swivel: step.swivel } : {}),
     ...(step.body_arc === 1 ? { bodyArc: true } : {}),
-    ...(step.steady_body === 1 ? { steadyBody: true } : {}),
+    ...(step.steady_body === 0 ? { steadyBody: false as const } : {}),
     ...(step.chest_turn !== 0 ? { chestTurn: step.chest_turn } : {}),
     rise: step.rise,
     ...(step.body_offset_x !== 0 || step.body_offset_y !== 0
