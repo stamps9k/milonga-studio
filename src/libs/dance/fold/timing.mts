@@ -184,28 +184,33 @@ export function swivelStandingFoot(
  * (26 cm) long, centred on the foot's position; the ball is about 7 cm
  * behind the tip of the toes, as in the body proportions
  * (src/libs/body/proportions.mts), and a turn on the heel pivots about
- * 4 cm in from its back. Provisional.
+ * 4 cm in from its back. A foot turned flat ("middle") turns about its
+ * position. Provisional.
  */
 export const SWIVEL_POINT_AHEAD: Record<SwivelPoint, number> = {
   ball: 0.06,
   heel: -0.09,
+  middle: 0,
 };
+
+/** Where a foot turning on the floor pivots when the step leaves
+ *  `swivel` out: dancers turn on the ball (provisional). */
+export const DEFAULT_SWIVEL_POINT: SwivelPoint = "ball";
 
 /**
  * How far the middle of a foot (its position) moves as the foot, on the
  * floor, turns from pointing `before` to pointing `after` (compass
  * headings) about the point `about` (DanceStep.swivel). The pivot P lies
  * SWIVEL_POINT_AHEAD along the foot from its middle and stays put, so the
- * middle goes from P - k·before to P - k·after. Nothing moves when no
- * swivel point is given: the foot turns about its middle.
+ * middle goes from P - k·before to P - k·after. Left out, the ball
+ * (DEFAULT_SWIVEL_POINT); "middle" moves nothing.
  */
 export function swivelShift(
   about: SwivelPoint | undefined,
   before: number,
   after: number,
 ): Point2D {
-  if (about === undefined) return { x: 0, y: 0 };
-  const ahead = SWIVEL_POINT_AHEAD[about];
+  const ahead = SWIVEL_POINT_AHEAD[about ?? DEFAULT_SWIVEL_POINT];
   const from = headingToUnitVector(before);
   const to = headingToUnitVector(after);
   return { x: ahead * (from.x - to.x), y: ahead * (from.y - to.y) };
@@ -250,7 +255,6 @@ export function standingSwivelShift(
   bodyAfter: number,
   share: number,
 ): Point2D {
-  if (about === undefined) return { x: 0, y: 0 };
   const directionNow = swivelStandingFoot(
     directionBefore,
     bodyBefore,

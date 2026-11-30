@@ -3,7 +3,7 @@
   "name": "Ocho",
   "style": "argentine tango",
   "time": "4/4",
-  "notes": "A pair of alternating back ochos for the follow: a pivot to her left, back on her right, a pivot to her right, back on her left, while the lead takes small steps to follow her. Starts from closed hold after a Weight Change, so she pivots on the foot she's standing on. Ends mid-stride. Originally from the old seed. Reviewed by the owner (2026-11-19).",
+  "notes": "A pair of alternating back ochos for the follow: a pivot to her left, back on her right, a pivot to her right, back on her left, while the lead takes small steps to follow her. Starts from closed hold after a Weight Change, so she pivots on the foot she's standing on. Ends mid-stride. Originally from the old seed. Reviewed by the owner (2026-11-19). Provisional: turns flat (\"middle\" swivel) until refitted for the ball.",
   "steps": [
     {
       "lead": {
@@ -19,7 +19,8 @@
         "turn": {
           "left": "1/12"
         },
-        "label": "pivot left on left"
+        "label": "pivot left on left",
+        "swivel": "middle"
       },
       "length": "Q"
     },
@@ -44,7 +45,8 @@
         "turn": {
           "right": "1/6"
         },
-        "label": "pivot right on right"
+        "label": "pivot right on right",
+        "swivel": "middle"
       },
       "length": "Q"
     },

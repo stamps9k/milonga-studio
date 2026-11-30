@@ -3,7 +3,7 @@
   "name": "Outside Change ending in Promenade Position",
   "style": "waltz",
   "time": "3/4",
-  "notes": "Standard name (International Style waltz), the nearest book figure; the owner's version closes on count 2 instead of passing back. Links Open Natural Turn (ends closed) to Weave from Promenade Position (starts in \"promenade apart\"), with the promenade travelling back up the line the lead backed down. Owner's description, confirmed by sketch 2026-11-20: lead LF back, RF closes, LF forward in promenade; the follow curves round to his right side on count 2. The lead's turn mostly on count 2 is provisional: needed to keep hold as she comes round. Flat, like the Open Natural Turn.",
+  "notes": "Standard name (International Style waltz), the nearest book figure; the owner's version closes on count 2 instead of passing back. Links Open Natural Turn (ends closed) to Weave from Promenade Position (starts in \"promenade apart\"), with the promenade travelling back up the line the lead backed down. Owner's description, confirmed by sketch 2026-11-20: lead LF back, RF closes, LF forward in promenade; the follow curves round to his right side on count 2. The lead's turn mostly on count 2 is provisional: needed to keep hold as she comes round. Flat, like the Open Natural Turn. Provisional: turns flat (\"middle\" swivel) until refitted for the ball.",
   "start": "closed",
   "expectBeats": 3,
   "expectEnd": {
@@ -45,7 +45,8 @@
         "turn": {
           "right": "3/32"
         },
-        "label": "back, closing to the left foot"
+        "label": "back, closing to the left foot",
+        "swivel": "middle"
       },
       "follow": {
         "go": {
@@ -59,7 +60,8 @@
         "duration": 1,
         "label": "round him to his right side, turning into promenade",
         "path": "around the front",
-        "pathSetOff": -45
+        "pathSetOff": -45,
+        "swivel": "middle"
       }
     },
     {
@@ -88,7 +90,8 @@
         "turn": {
           "right": "1/32"
         },
-        "label": "forward in promenade"
+        "label": "forward in promenade",
+        "swivel": "middle"
       },
       "follow": {
         "go": {

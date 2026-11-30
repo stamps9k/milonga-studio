@@ -76,6 +76,28 @@ test("persistence: a version 2 dance keeps its bodies going straight", () => {
     true,
   );
 });
+test("persistence: a version 3 dance keeps its feet turning flat", () => {
+  // Before version 4 a foot turned about its middle unless the step said
+  // "ball" or "heel"; now it turns about its ball unless it says otherwise.
+  const old = { ...sampleDance(), schemaVersion: 3 };
+  const step = old.sequence.entries[0].figure.steps[0];
+  delete step.swivel;
+  const parsed = parseDance(structuredClone(old));
+  assert.equal(parsed.schemaVersion, DANCE_SCHEMA_VERSION);
+  assert.equal(parsed.sequence.entries[0].figure.steps[0].swivel, "middle");
+  Object.assign(step, { swivel: "heel" });
+  assert.equal(
+    parseDance(structuredClone(old)).sequence.entries[0].figure.steps[0].swivel,
+    "heel",
+  );
+  // A current dance leaves the default out.
+  const current = sampleDance();
+  delete current.sequence.entries[0].figure.steps[0].swivel;
+  assert.equal(
+    "swivel" in parseDance(current).sequence.entries[0].figure.steps[0],
+    false,
+  );
+});
 test("persistence: derived poses are recomputed from saved placement, not trusted from input", () => {
   const dance = sampleDance();
   dance.sequence.entries[0].transform = {

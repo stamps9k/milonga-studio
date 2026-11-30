@@ -220,6 +220,10 @@ test("assembleFigure: a step's swivel point, body arc, steady body and chest tur
   const [turned, plain] = assemble.assembleFigure(figureId).steps;
   assert.equal(turned.swivel, "ball");
   assert.equal("swivel" in plain, false);
+  db.prepare("UPDATE dance_steps SET swivel = 'middle' WHERE id = ?").run(
+    firstStep.id,
+  );
+  assert.equal(assemble.assembleFigure(figureId).steps[0].swivel, "middle");
   db.prepare("UPDATE dance_steps SET body_arc = 1 WHERE id = ?").run(
     firstStep.id,
   );

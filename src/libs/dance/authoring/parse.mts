@@ -242,7 +242,7 @@ export function parseFigureDefinition(
       checkNumber(`${path}pathSetOff.follow`, object.pathSetOff.follow);
     } else checkNumber(`${path}pathSetOff`, object.pathSetOff);
     checkBoolean(`${path}cross`, object.cross);
-    checkOneOf(`${path}swivel`, object.swivel, ["ball", "heel"]);
+    checkOneOf(`${path}swivel`, object.swivel, ["ball", "heel", "middle"]);
     checkBoolean(`${path}bodyArc`, object.bodyArc);
     checkBoolean(`${path}steadyBody`, object.steadyBody);
   }

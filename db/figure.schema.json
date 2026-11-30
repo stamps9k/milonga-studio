@@ -168,8 +168,8 @@
       "description": "How far the chest, shoulders and hold are turned from the hips at the end of the step, as a turn ({ \"right\": \"1/4\" }), at most a quarter either way. Changes steadily over the step and goes back to none on the next step that leaves it out. For one partner only, on a step that takes weight: the follow walking forward round the lead in a twist turn with her chest towards him."
     },
     "swivel": {
-      "enum": ["ball", "heel"],
-      "description": "Where on the foot a turn on the floor pivots during this step: the step's own foot when it turns on the spot (\"in place\" or \"pivot\"), and the standing foot as it swivels with the body until it moves off. Default: about the middle of the foot."
+      "enum": ["ball", "heel", "middle"],
+      "description": "Where on the foot a turn on the floor pivots during this step: the step's own foot when it turns on the spot (\"in place\" or \"pivot\"), and the standing foot as it swivels with the body until it moves off. Default: the ball. \"middle\": the foot turns flat, about the middle of its footprint, which stays put."
     },
     "riseTiming": {
       "enum": ["even", "late"],

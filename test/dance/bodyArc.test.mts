@@ -128,10 +128,17 @@ test("bodyArc: on a step that doesn't turn, it is refused", () => {
 test("bodyArc: left out, the body goes straight unless the partner turns the same way", () => {
   const steps = (followTurn: "right" | "left"): StepRow[] => [
     {
-      lead: { go: "forward", by: 0.4, turn: { right: "1/4" } },
+      // Standing feet turning flat, so only the arc offsets the body.
+      lead: {
+        go: "forward",
+        by: 0.4,
+        turn: { right: "1/4" },
+        swivel: "middle",
+      },
       follow: {
         go: "back",
         by: 0.4,
+        swivel: "middle",
         turn: followTurn === "right" ? { right: "1/8" } : { left: "1/8" },
       },
       length: "S",

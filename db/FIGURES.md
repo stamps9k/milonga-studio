@@ -199,7 +199,7 @@ just an action, or inside a partner object.
 | `"by"`                | Distance in metres.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `"turn"`              | `{ "right": "1/8" }` (clockwise, natural) or `{ "left": "3/8" }` (anticlockwise, reverse). A plain number such as `0.125` also works.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `"pointing"`          | How much further round than the body the moving foot points when it lands, written like `turn` and measured from the body's facing after the step's turn. A chart's "3/8 between 1 and 2, body turns less" is `"turn": { "right": "1/4" }` (the body) with `"pointing": { "right": "1/8" }` (the foot the rest of the way). On a row it can be one each: `{ "follow": { "right": "1/8" } }`. Default: the way the body faces. See "Foot direction" below.                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `"swivel"`            | `"ball"` or `"heel"`: where a foot turning on the floor pivots during the step, so the middle of the foot moves round that point. See "Foot direction" below. Default: about the middle of the foot.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `"swivel"`            | `"ball"`, `"heel"` or `"middle"`: where a foot turning on the floor pivots during the step, so the middle of the foot moves round that point (`"middle"`: a flat turn, the foot stays put). See "Foot direction" below. Default: the ball.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `"bodyArc"`           | How the body travels on a step that turns and takes weight. Default: while the partner turns the same way, round an arc turning with the step, by up to an eighth of a turn; otherwise straight. `true`: the arc takes the step's whole `turn`. `false`: straight. See "Body path" below.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `"steadyBody": false` | The weight moves across at an even rate however the foot travels, so the body swings out with a curved `path`. See "Body path" below. Default: the weight waits while the foot curves out, keeping the body near the straight line.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `"chest"`             | How far the chest, shoulders and hold are turned from the hips at the end of the step, written like `turn`, at most a quarter either way. Only inside a partner object. See "Upper body" below. Default: square to the hips.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
@@ -296,29 +296,29 @@ points it stays put (the body catches up, a chart's "body completes the
 turn"); once the body faces the way it points, or turns away from it, it
 swivels with the body.
 
-A foot turning on the floor turns about the middle of its footprint unless
-the step says `"swivel"`: `"ball"` or `"heel"`. Then that point stays still
-and the middle of the foot moves round it (about 6 cm in front of the middle
-for the ball, 9 cm behind it for the heel). It applies to the step's own foot
-when the step turns it on the spot (`"in place"` or `"pivot"`), and to the
-standing foot as it swivels with the body during the step, until that foot
-moves off on a step of its own. A later step is measured from where the foot
-ended up. While the foot turns, the weight on it is over the ball or heel, so
-the body stays still over it; the weight moves there gradually from when the
-step that puts the foot down begins, and back to the middle of the foot by the
-time it moves off or the figure ends. A twist on the ball of the right foot, the left foot unwinding with
-it:
+A foot turning on the floor turns about its ball: the ball stays still and the
+middle of the foot moves round it (the ball is about 6 cm in front of the
+middle). It applies to the step's own foot when the step turns it on the spot
+(`"in place"` or `"pivot"`), and to the standing foot as it swivels with the
+body during the step, until that foot moves off on a step of its own. A step
+can say `"swivel": "heel"` (9 cm behind the middle) or `"middle"`, a flat turn
+that keeps the foot where it is.
+
+Feet are still written where they come to rest: where the foot is when it next
+moves off, or at the end of the figure. A foot is put down short of that place
+by the swivels still to come, which carry it there. A foot standing from the
+start of the figure can't be put down short, so its swivels move it off the
+stance's spot; a figure that must end with it there turns it flat. While a foot
+turns, the weight on it is over the ball or heel, so the body stays still over
+it; the weight moves there gradually from when the step that puts the foot down
+begins, and back to the middle of the foot by the time it moves off or the
+figure ends. A heel turn, the standing foot turning on its heel as the other
+closes:
 
 ```json
 {
-  "lead": {
-    "go": "in place",
-    "foot": "R",
-    "turn": { "right": "5/16" },
-    "swivel": "ball",
-    "duration": 0.5
-  },
-  "beat": 4
+  "lead": { "go": "close", "turn": { "right": "3/8" }, "swivel": "heel" },
+  "beat": 2
 }
 ```
 

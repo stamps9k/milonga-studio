@@ -1025,7 +1025,10 @@ test("in place changes weight without moving; pivot turns on the standing foot",
   assert.equal(recover.endPose.lead.left.weight, 0);
 
   const pivot = figure([
-    { follow: { go: "pivot", turn: { left: 1 / 8 } }, length: "Q" },
+    {
+      follow: { go: "pivot", turn: { left: 1 / 8 }, swivel: "middle" },
+      length: "Q",
+    },
   ]);
   const step = pivot.steps[0];
   // The follow stands on her left by default, so that's the pivot foot.
@@ -1581,7 +1584,7 @@ test("hold: closed with the follow turned 1/8 right is explicit and uses the ord
   };
   const turned = (eighths: number): StepRow => ({
     lead: "in place",
-    follow: { go: "pivot", turn: { right: `${eighths}/8` } },
+    follow: { go: "pivot", turn: { right: `${eighths}/8` }, swivel: "middle" },
     hold: "closed, follow turned 1/8 right",
     length: "Q",
   });
@@ -1655,9 +1658,10 @@ test("hold: a transition lies between the holds either side of it, within one be
   });
   const noTurn: PartnerMove = { ...(last.follow as PartnerMove) };
   delete noTurn.turn;
+  delete noTurn.swivel;
   const swivel = (turn: PartnerMove["turn"]): StepRow => ({
     beat: 3.75,
-    follow: { go: "pivot", turn, duration: 0.25 },
+    follow: { go: "pivot", turn, duration: 0.25, swivel: "middle" },
   });
 
   assert.doesNotThrow(() =>

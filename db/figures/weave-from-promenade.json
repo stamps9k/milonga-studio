@@ -28,7 +28,8 @@
           "forward": 0.005000000000000001,
           "right": 0.008660254037844387
         },
-        "cross": true
+        "cross": true,
+        "swivel": "middle"
       },
       "follow": {
         "go": {
@@ -52,7 +53,8 @@
           "right": -0.008660254037844385
         },
         "cross": true,
-        "duration": 1
+        "duration": 1,
+        "swivel": "middle"
       }
     },
     {
@@ -82,7 +84,8 @@
         "footwork": "T",
         "label": "forward, turning left",
         "path": "around the front",
-        "pathSetOff": -22
+        "pathSetOff": -22,
+        "swivel": "middle"
       },
       "follow": {
         "go": {
@@ -97,7 +100,8 @@
         "footwork": "T",
         "label": "side and slightly back, turning left to closed position",
         "path": "around the front",
-        "pathSetOff": 20
+        "pathSetOff": 20,
+        "swivel": "middle"
       }
     },
     {
@@ -133,7 +137,8 @@
         "pathSetOff": 61,
         "pointing": {
           "left": "1/8"
-        }
+        },
+        "swivel": "middle"
       },
       "follow": {
         "go": {
@@ -146,7 +151,8 @@
         "rise": 0,
         "riseTiming": "late",
         "footwork": "TH",
-        "label": "side and slightly forward, turning left"
+        "label": "side and slightly forward, turning left",
+        "swivel": "middle"
       }
     },
     {
@@ -209,7 +215,8 @@
         "rise": 0,
         "riseTiming": "late",
         "footwork": "TH",
-        "label": "side and slightly forward, opening to promenade"
+        "label": "side and slightly forward, opening to promenade",
+        "swivel": "middle"
       },
       "follow": {
         "go": {
@@ -222,7 +229,8 @@
         "rise": 0,
         "riseTiming": "late",
         "footwork": "TH",
-        "label": "side, opening to promenade"
+        "label": "side, opening to promenade",
+        "swivel": "middle"
       }
     }
   ],
@@ -238,5 +246,5 @@
     },
     "leadStandingOn": "L"
   },
-  "notes": "Book Weave from PP (DanceCentral and Ballroom Guide charts) for counts 1-3: promenade, then closed as the follow closes round in front of the lead while he turns left. On 4-5 he backs the line of dance with her outside partner on 4 and closed on 5, then they open into promenade on 6: the less-turned variant the owner dances (about 5/8 in all). Provisional: her free foot drawn in late on 1 and 2, his foot pointed an eighth left on 3, and her count-5 left uncrossing wide behind her right. Usually followed by Promenade Walk and Close."
+  "notes": "Book Weave from PP (DanceCentral and Ballroom Guide charts) for counts 1-3: promenade, then closed as the follow closes round in front of the lead while he turns left. On 4-5 he backs the line of dance with her outside partner on 4 and closed on 5, then they open into promenade on 6: the less-turned variant the owner dances (about 5/8 in all). Provisional: her free foot drawn in late on 1 and 2, his foot pointed an eighth left on 3, and her count-5 left uncrossing wide behind her right. Usually followed by Promenade Walk and Close. Provisional: turns flat (\"middle\" swivel) until refitted for the ball."
 }

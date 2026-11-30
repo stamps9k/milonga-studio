@@ -298,29 +298,39 @@ the owner before building more on top of them.
   turns less" is `turn` 1/4 plus `pointing` 1/8. Turned-out feet, and a
   foot pointing differently from the step's facing at a join, aren't
   checked.
-- A foot turning on the floor turns about the middle of its footprint,
-  which keeps its position, unless the step gives a swivel point
-  (`DanceStep.swivel`, provisional): `"ball"` (6 cm in front of the middle)
-  or `"heel"` (9 cm behind it, `SWIVEL_POINT_AHEAD`). Then that point stays
-  still and the position moves round it (`swivelShift`): the step's own foot
-  when it turns on the spot (a pivot, "in place"), and the standing foot as
-  `swivelStandingFoot` turns it, until that foot sets off on a step of its
-  own (`standingShare`). The middle stays the default because the catalogue
-  was fitted with it; physically most swivels are on the ball. Every place
-  that folds foot positions applies it the same way: playback, the trails,
-  the passing routes and `defineFigure`'s own tracking of where the feet
-  are, so later steps are measured from where the foot ended up. While a
-  foot swivels, the weight on it bears on the swivel point, not the middle
-  of the footprint (`swivelSupport` in `fold/playback.mts`, provisional),
-  so a body turning on the ball stays still instead of following the
-  middle round with the heel. Bearing on the ball as soon as the swivel
-  began would jump the body up to 6 cm, so the weight moves onto the point
-  steadily from the start of the step that puts the foot down to the first
-  swivel, and back to the middle by the time the foot sets off again or
-  the figure ends (over the first or second half of a swivel where there's
-  no time either side). Joins and the moments a foot sets off are as
-  before. It is added to the pose's `bodyOffset`, so everything that reads
-  `bodyPosition` (the hold check, both renderers, the body solver) agrees.
+- A foot turning on the floor turns about its ball unless the step says
+  otherwise (`DanceStep.swivel`, `DEFAULT_SWIVEL_POINT`, provisional):
+  `"ball"` is 6 cm in front of the middle of the footprint, `"heel"` 9 cm
+  behind it (`SWIVEL_POINT_AHEAD`), and `"middle"` turns the foot flat,
+  keeping its position. The swivel point stays still and the position
+  moves round it (`swivelShift`): the step's own foot when it turns on the
+  spot (a pivot, "in place"), and the standing foot as `swivelStandingFoot`
+  turns it, until that foot sets off on a step of its own
+  (`standingShare`). Playback, the trails and the passing routes apply it
+  the same way.
+  A figure file says where each foot comes to rest: where it is when it
+  next sets off, or at the end. `defineFigure` tracks those places, and
+  `placeForSwivels` (`authoring/swivelLandings.mts`) then puts each foot
+  down short of its place by the swivels it stands through, which carry
+  it there, so holds, stances and joins keep their numbers. A foot the
+  figure never puts down (standing from the start) can't be placed that
+  way: its swivels move it off the stance's spot, and its next step lands
+  where the file says from wherever it got to. Figures that turn on such a
+  foot and must end on a stance's spot turn it flat (the Contra Check and
+  its recoveries). Figures not yet refitted for the ball keep `"middle"`
+  on their turning steps; their notes say so.
+  While a foot swivels, the weight on it bears on the swivel point, not
+  the middle of the footprint (`swivelSupport` in `fold/playback.mts`,
+  provisional), so a body turning on the ball stays still instead of
+  following the middle round with the heel. Bearing on the ball as soon
+  as the swivel began would jump the body up to 6 cm, so the weight moves
+  onto the point steadily from the start of the step that puts the foot
+  down to the first swivel, and back to the middle by the time the foot
+  sets off again or the figure ends (over the first or second half of a
+  swivel where there's no time either side). Joins and the moments a foot
+  sets off are unchanged. It is added to the pose's `bodyOffset`, so
+  everything that reads `bodyPosition` (the hold check, both renderers,
+  the body solver) agrees.
 - On a turning step that takes weight, while the partner turns the same
   way on a step of their own (`turnsWithPartner`: the couple rotating
   about a shared centre), the body goes round a circular arc whose

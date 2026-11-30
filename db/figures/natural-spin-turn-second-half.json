@@ -75,7 +75,8 @@
         "bodyOffset": {
           "right": 0,
           "forward": 0.09
-        }
+        },
+        "swivel": "middle"
       }
     },
     {
@@ -97,7 +98,8 @@
         "bodyOffset": {
           "right": 0,
           "forward": 0.09
-        }
+        },
+        "swivel": "middle"
       }
     },
     {
@@ -127,7 +129,8 @@
         "weight": true,
         "rise": 0,
         "riseTiming": "late",
-        "label": "pivot continues"
+        "label": "pivot continues",
+        "swivel": "middle"
       }
     },
     {
@@ -166,7 +169,8 @@
         "bodyOffset": {
           "right": 0,
           "forward": 0.09
-        }
+        },
+        "swivel": "middle"
       }
     },
     {
@@ -209,7 +213,8 @@
           "forward": -0.102538136967
         },
         "path": "around the front",
-        "pathSetOff": 26
+        "pathSetOff": 26,
+        "swivel": "middle"
       }
     },
     {
@@ -232,7 +237,8 @@
         "bodyOffset": {
           "right": 0.07763450823,
           "forward": 0.013372962188
-        }
+        },
+        "swivel": "middle"
       }
     },
     {
@@ -308,7 +314,8 @@
         "bodyOffset": {
           "right": 0,
           "forward": 0.05
-        }
+        },
+        "swivel": "middle"
       }
     },
     {
@@ -328,7 +335,8 @@
         "bodyOffset": {
           "right": 0,
           "forward": 0.05
-        }
+        },
+        "swivel": "middle"
       }
     },
     {
@@ -351,7 +359,8 @@
         "bodyOffset": {
           "right": -0.089208262996,
           "forward": 0.002392470494
-        }
+        },
+        "swivel": "middle"
       }
     },
     {
@@ -374,12 +383,13 @@
         "bodyOffset": {
           "right": -0.089208262996,
           "forward": 0.002392470494
-        }
+        },
+        "swivel": "middle"
       }
     }
   ],
   "expectBeats": 3,
-  "notes": "Spinning half of the Natural Spin Turn (counts 4–6) in the owner's \"bird\" shape, confirmed by sketch 2026-11-20: the lead's LF goes back, setting off straight and curving left into a pivot on his left; he turns 90° on it while the RF draws in to about 15 cm beside it, then the RF goes forward curving back onto the line he started on, mirroring count 4, for 90° more. The follow's count-4 route is provisional: shaped to clear his RF, not yet closely reviewed. Ends in the \"spin turn finish\" stance. Reference: https://secure.ballroomdancers.com/Dances/info.asp?sid=130",
+  "notes": "Spinning half of the Natural Spin Turn (counts 4–6) in the owner's \"bird\" shape, confirmed by sketch 2026-11-20: the lead's LF goes back, setting off straight and curving left into a pivot on his left; he turns 90° on it while the RF draws in to about 15 cm beside it, then the RF goes forward curving back onto the line he started on, mirroring count 4, for 90° more. The follow's count-4 route is provisional: shaped to clear his RF, not yet closely reviewed. Ends in the \"spin turn finish\" stance. Reference: https://secure.ballroomdancers.com/Dances/info.asp?sid=130 Provisional: turns flat (\"middle\" swivel) until refitted for the ball.",
   "expectEnd": {
     "stance": "spin turn finish",
     "moved": {

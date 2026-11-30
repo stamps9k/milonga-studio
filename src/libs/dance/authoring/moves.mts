@@ -15,7 +15,7 @@ import {
   scalePoint,
   subPoints,
 } from "../heading.mts";
-import { swivelShift, swivelStandingFoot } from "../fold.mts";
+import { swivelStandingFoot } from "../fold.mts";
 import type { Point2D } from "../pose.mts";
 import type { DanceStep, Foot, Movement, Partner } from "../step.mts";
 import { DIRECTION_DEGREES, FigureError } from "./definition.mts";
@@ -516,17 +516,12 @@ export function applyMove(
   }
   // Which way the feet point after the step (as in poseAtBeat): the
   // stepping foot where the step points it, the other swivelled with the
-  // body (swivelStandingFoot). A foot turned on the spot about its ball
-  // or heel moves its middle (swivelShift); the standing foot's own
-  // swivel about it is settled by defineFigure, which knows when that
-  // foot next moves (see settleSwivel there).
+  // body (swivelStandingFoot). The positions tracked here are where the
+  // feet come to rest, so a foot turning about its ball or heel doesn't
+  // move them: defineFigure puts each foot down short of its place by
+  // the swivels to come (placeForSwivels in swivelLandings.mts).
   const pointing = normalizeDegrees(after + turnDegrees(move.pointing));
-  if ((move.go === "in place" || move.go === "pivot") && !air) {
-    state.position[foot] = addPoints(
-      state.position[foot],
-      swivelShift(move.swivel, state.direction[foot], pointing),
-    );
-  } else if (move.swivel !== undefined && before === after) {
+  if (move.swivel !== undefined && before === after) {
     throw new FigureError(
       `${where}: "swivel" says where a foot turns on the floor, and this step turns neither foot`,
     );

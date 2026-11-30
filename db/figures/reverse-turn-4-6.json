@@ -4,7 +4,7 @@
   "style": "waltz",
   "time": "3/4",
   "start": "spin turn finish",
-  "notes": "Owner's description: from where the Underturned Natural Spin Turn (4–6) ends (\"spin turn finish\"), the lead goes straight back on his right, takes a long side step on his left that does most of the turn, then closes, a quarter turn to the left in all, ending in closed hold. Named after the book's 4–6 of the Reverse Turn (the book turns 3/8). Turns 15°, 60° and 15°. The follow's count 1 angles slightly to her left to clear his left foot (she starts slightly to his left); his count-2 foot goes \"around the standing foot\" to get past his right.",
+  "notes": "Owner's description: from where the Underturned Natural Spin Turn (4–6) ends (\"spin turn finish\"), the lead goes straight back on his right, takes a long side step on his left that does most of the turn, then closes, a quarter turn to the left in all, ending in closed hold. Named after the book's 4–6 of the Reverse Turn (the book turns 3/8). Turns 15°, 60° and 15°. The follow's count 1 angles slightly to her left to clear his left foot (she starts slightly to his left); his count-2 foot goes \"around the standing foot\" to get past his right. Provisional: turns flat (\"middle\" swivel) until refitted for the ball.",
   "steps": [
     {
       "beat": 1,
@@ -20,7 +20,8 @@
         "label": "back, starting to turn",
         "pointing": {
           "right": "1/24"
-        }
+        },
+        "swivel": "middle"
       }
     },
     {
@@ -37,7 +38,8 @@
         "label": "forward, starting to turn",
         "pointing": {
           "right": "1/24"
-        }
+        },
+        "swivel": "middle"
       }
     },
     {
@@ -52,7 +54,8 @@
           "left": "1/6"
         },
         "label": "side, turning",
-        "path": "around the standing foot"
+        "path": "around the standing foot",
+        "swivel": "middle"
       }
     },
     {
@@ -66,7 +69,8 @@
         "turn": {
           "left": "1/6"
         },
-        "label": "side, turning"
+        "label": "side, turning",
+        "swivel": "middle"
       }
     },
     {
@@ -77,7 +81,8 @@
         "turn": {
           "left": "1/24"
         },
-        "label": "close"
+        "label": "close",
+        "swivel": "middle"
       }
     },
     {
@@ -88,7 +93,8 @@
         "turn": {
           "left": "1/24"
         },
-        "label": "close"
+        "label": "close",
+        "swivel": "middle"
       }
     }
   ],

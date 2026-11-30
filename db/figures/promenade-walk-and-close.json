@@ -28,7 +28,8 @@
           "forward": 0.005000000000000001,
           "right": 0.008660254037844387
         },
-        "cross": true
+        "cross": true,
+        "swivel": "middle"
       },
       "follow": {
         "go": {
@@ -51,7 +52,8 @@
           "forward": 0.0050000000000000044,
           "right": -0.008660254037844385
         },
-        "cross": true
+        "cross": true,
+        "swivel": "middle"
       }
     },
     {
@@ -72,7 +74,8 @@
         "bodyOffset": {
           "forward": 0.014142135623730932,
           "right": 0.07071067811865475
-        }
+        },
+        "swivel": "middle"
       },
       "follow": {
         "go": {
@@ -90,7 +93,8 @@
         "bodyOffset": {
           "forward": -0.04242640687119284,
           "right": -0.07071067811865477
-        }
+        },
+        "swivel": "middle"
       }
     },
     {
@@ -103,7 +107,8 @@
         "rise": 0,
         "riseTiming": "late",
         "footwork": "TH",
-        "label": "close, facing partner"
+        "label": "close, facing partner",
+        "swivel": "middle"
       },
       "follow": {
         "go": "close",
@@ -113,7 +118,8 @@
         "rise": 0,
         "riseTiming": "late",
         "footwork": "TH",
-        "label": "close, facing partner"
+        "label": "close, facing partner",
+        "swivel": "middle"
       }
     }
   ],
@@ -126,5 +132,5 @@
     },
     "leadStandingOn": "R"
   },
-  "notes": "Owner's class ending, danced after the Weave: inner feet forward through promenade on 1, outer feet side and uncrossing on 2, inner feet close on 3 into closed hold, lead on his right. A separate figure, not part of the weave. Descriptive name, not a syllabus title. Reviewed by the owner (2026-11-19)."
+  "notes": "Owner's class ending, danced after the Weave: inner feet forward through promenade on 1, outer feet side and uncrossing on 2, inner feet close on 3 into closed hold, lead on his right. A separate figure, not part of the weave. Descriptive name, not a syllabus title. Reviewed by the owner (2026-11-19). Provisional: turns flat (\"middle\" swivel) until refitted for the ball."
 }
