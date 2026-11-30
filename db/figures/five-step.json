@@ -4,7 +4,7 @@
   "style": "tango",
   "time": "2/4",
   "slow": 1,
-  "notes": "Book Five Step (Q Q Q Q S), as the owner dances it after the Open Reverse Turn; the owner approved the shape from a sketch. He turns 1/4 left between 1 and 2, then steps straight back while she walks forward, outside him on 3. On 5 neither changes weight: he places his left foot to the side and she turns 1/4 right into the Progressive Link's promenade, so her steps 3 and 4 drift to his right. Steps 1 and 2 are laid out as in the Open Reverse Turn. Provisional: step sizes, foot routes and how far outside him she is on 3. Provisional: turns flat (\"middle\" swivel) until refitted for the ball.",
+  "notes": "Book Five Step (Q Q Q Q S), as the owner dances it after the Open Reverse Turn; the owner approved the shape from a sketch. He turns 1/4 left between 1 and 2, then steps straight back while she walks forward, outside him on 3. On 5 neither changes weight: he places his left foot to the side and she turns 1/4 right into the Progressive Link's promenade, so her steps 3 and 4 drift to his right. Steps 1 and 2 are laid out as in the Open Reverse Turn. Provisional: step sizes, foot routes and how far outside him she is on 3. Provisional: her quarter turn into promenade on 5 is flat; on the ball her left foot lands on her right.",
   "steps": [
     {
       "length": "Q",
@@ -35,8 +35,7 @@
           "left": "1/8"
         },
         "label": "side and slightly back",
-        "path": "around the standing foot",
-        "swivel": "middle"
+        "path": "around the standing foot"
       },
       "follow": {
         "go": {
@@ -50,8 +49,7 @@
           "left": "1/8"
         },
         "label": "side and slightly forward",
-        "path": "around the standing foot",
-        "swivel": "middle"
+        "path": "around the standing foot"
       }
     },
     {
