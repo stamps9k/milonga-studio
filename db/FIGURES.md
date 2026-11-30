@@ -303,7 +303,10 @@ for the ball, 9 cm behind it for the heel). It applies to the step's own foot
 when the step turns it on the spot (`"in place"` or `"pivot"`), and to the
 standing foot as it swivels with the body during the step, until that foot
 moves off on a step of its own. A later step is measured from where the foot
-ended up. A twist on the ball of the right foot, the left foot unwinding with
+ended up. While the foot turns, the weight on it is over the ball or heel, so
+the body stays still over it; the weight moves there gradually from when the
+step that puts the foot down begins, and back to the middle of the foot by the
+time it moves off or the figure ends. A twist on the ball of the right foot, the left foot unwinding with
 it:
 
 ```json

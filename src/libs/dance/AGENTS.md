@@ -309,7 +309,18 @@ the owner before building more on top of them.
   was fitted with it; physically most swivels are on the ball. Every place
   that folds foot positions applies it the same way: playback, the trails,
   the passing routes and `defineFigure`'s own tracking of where the feet
-  are, so later steps are measured from where the foot ended up.
+  are, so later steps are measured from where the foot ended up. While a
+  foot swivels, the weight on it bears on the swivel point, not the middle
+  of the footprint (`swivelSupport` in `fold/playback.mts`, provisional),
+  so a body turning on the ball stays still instead of following the
+  middle round with the heel. Bearing on the ball as soon as the swivel
+  began would jump the body up to 6 cm, so the weight moves onto the point
+  steadily from the start of the step that puts the foot down to the first
+  swivel, and back to the middle by the time the foot sets off again or
+  the figure ends (over the first or second half of a swivel where there's
+  no time either side). Joins and the moments a foot sets off are as
+  before. It is added to the pose's `bodyOffset`, so everything that reads
+  `bodyPosition` (the hold check, both renderers, the body solver) agrees.
 - On a turning step that takes weight, while the partner turns the same
   way on a step of their own (`turnsWithPartner`: the couple rotating
   about a shared centre), the body goes round a circular arc whose

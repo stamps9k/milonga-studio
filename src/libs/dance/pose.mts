@@ -51,7 +51,10 @@ export interface PartnerPose {
   /** Vertical displacement, matching DanceStep.rise. */
   rise: number;
   /** Horizontal pelvis displacement from the weighted feet, in metres in
-   * floor space. Optional zero keeps legacy poses unchanged. */
+   * floor space: the step's bodyOffset, its body arc and, around a
+   * swivel on the ball or heel, how far the weight bears from the middle
+   * of the feet (poseAtBeat). Optional zero keeps legacy poses
+   * unchanged. */
   bodyOffset?: Point2D;
 }
 
