@@ -155,7 +155,7 @@ CREATE TABLE dance_steps (
 	orientation REAL    NOT NULL, -- degrees, absolute frame heading at end of step
 	foot_direction REAL, -- degrees, which way the stepping foot points at the end; NULL = orientation (DanceStep.footDirection)
 	swivel      TEXT CHECK (swivel IN ('ball', 'heel')), -- where a foot turning on the floor pivots (DanceStep.swivel); NULL = the middle of the foot
-	body_arc    INTEGER NOT NULL DEFAULT 0 CHECK (body_arc IN (0, 1)), -- 1: the body travels round an arc with the step's turn (DanceStep.bodyArc)
+	body_arc    INTEGER CHECK (body_arc IN (0, 1)), -- NULL: the body arcs with up to 1/8 of the step's turn; 1: with all of it; 0: straight (DanceStep.bodyArc)
 	steady_body INTEGER NOT NULL DEFAULT 1 CHECK (steady_body IN (0, 1)), -- 1: the body ignores the stepping foot's detour from a straight line; 0: it follows the weighted feet (DanceStep.steadyBody false)
 	chest_turn  REAL    NOT NULL DEFAULT 0 CHECK (chest_turn BETWEEN -90 AND 90), -- degrees the upper body is turned from the hips at the end of the step (DanceStep.chestTurn); 0 = square
 	rise        REAL    NOT NULL,

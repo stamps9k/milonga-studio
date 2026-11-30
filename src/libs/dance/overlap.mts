@@ -1,5 +1,5 @@
 /** Structural timing for one supporting action and its free-foot follows. */
-import { lerpAngleDegrees } from "./heading.mts";
+import { angleBetweenDegrees, lerpAngleDegrees } from "./heading.mts";
 import type { Pose } from "./pose.mts";
 import type { DanceStep } from "./step.mts";
 
@@ -72,6 +72,37 @@ export function stepOverlapError(
 }
 
 /** Actual body frame when an action starts. Free-foot follows do not drive it. */
+/**
+ * Whether a step's body goes round an arc by default (DanceStep.bodyArc
+ * left out): it takes weight on the floor and turns, and while it does
+ * the partner, on a step of their own that takes weight, turns the same
+ * way. Turning together, the couple rotates about a shared centre and
+ * each body travels round it; where the partners turn opposite ways
+ * (opening into or closing from promenade) or only one turns, the turn
+ * is a change of shape, not travel round a centre, and the body goes
+ * straight. Provisional.
+ */
+export function turnsWithPartner(
+  step: Omit<DanceStep, "id">,
+  steps: readonly Omit<DanceStep, "id">[],
+  start: Pose,
+): boolean {
+  const turn = (s: Omit<DanceStep, "id">) =>
+    s.weight > 0 && s.contact !== "air" && !isFreeFootFollow(s, steps)
+      ? angleBetweenDegrees(bodyHeadingBefore(s, steps, start), s.orientation)
+      : 0;
+  const mine = turn(step);
+  if (Math.abs(mine) < 1e-6) return false;
+  return steps.some(
+    (other) =>
+      other.partner !== step.partner &&
+      other.beat < step.beat + step.duration - 1e-9 &&
+      other.beat + other.duration > step.beat + 1e-9 &&
+      Math.sign(turn(other)) === Math.sign(mine) &&
+      Math.abs(turn(other)) >= 1e-6,
+  );
+}
+
 export function bodyHeadingBefore(
   step: Omit<DanceStep, "id">,
   steps: readonly Omit<DanceStep, "id">[],

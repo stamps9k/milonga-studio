@@ -25,6 +25,8 @@ const step = (changes: Partial<DanceStep>): DanceStep => ({
   rise: 0.1,
   beat: 1,
   duration: 1,
+  // Straight, so the body is where the weighted feet put it.
+  bodyArc: false,
   ...changes,
 });
 function fixture(steps: DanceStep[]): Figure {

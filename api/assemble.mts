@@ -193,7 +193,7 @@ interface DanceStepRow {
   orientation: number;
   foot_direction: number | null;
   swivel: SwivelPoint | null;
-  body_arc: number;
+  body_arc: number | null;
   steady_body: number;
   chest_turn: number;
   rise: number;
@@ -233,7 +233,7 @@ export function assembleFigure(figureId: number): Figure {
       ? { footDirection: step.foot_direction }
       : {}),
     ...(step.swivel !== null ? { swivel: step.swivel } : {}),
-    ...(step.body_arc === 1 ? { bodyArc: true } : {}),
+    ...(step.body_arc === null ? {} : { bodyArc: step.body_arc === 1 }),
     ...(step.steady_body === 0 ? { steadyBody: false as const } : {}),
     ...(step.chest_turn !== 0 ? { chestTurn: step.chest_turn } : {}),
     rise: step.rise,

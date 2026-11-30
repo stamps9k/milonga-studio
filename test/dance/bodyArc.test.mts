@@ -5,6 +5,7 @@ import { FigureError, defineFigure } from "../../src/libs/dance/authoring.mts";
 import type { StepRow } from "../../src/libs/dance/authoring.mts";
 import {
   bodyArcOffset,
+  DEFAULT_BODY_ARC_TURN,
   figureDurationBeats,
   poseAtBeat,
 } from "../../src/libs/dance/fold.mts";
@@ -12,19 +13,23 @@ import type { Point2D } from "../../src/libs/dance/pose.mts";
 import type { Figure } from "../../src/libs/dance/step.mts";
 import { bodyPosition } from "../../src/libs/dance/weight.mts";
 
-// A step with `bodyArc` takes the body round an arc that turns with the
-// step's turn, instead of straight from where the weighted feet leave it
-// to where they put it. It starts and ends in the same places.
+// A turning step takes the body round an arc that turns with the body:
+// by up to an eighth of a turn by default when the partner turns the
+// same way, by the whole turn with `bodyArc: true`, or straight from
+// where the weighted feet leave it to where they put it with
+// `bodyArc: false`. It starts and ends in the same places.
 
-function figure(bodyArc: boolean): Figure {
+function figure(bodyArc: boolean | undefined): Figure {
   const steps: StepRow[] = [
     {
       lead: {
         go: "forward",
         by: 0.4,
         turn: { right: "1/4" },
-        ...(bodyArc ? { bodyArc: true } : {}),
+        ...(bodyArc === undefined ? {} : { bodyArc }),
       },
+      // Turning the same way, so the couple turns together.
+      follow: { go: "back", by: 0.4, turn: { right: "1/4" } },
       length: "S",
     },
   ];
@@ -71,10 +76,14 @@ test("bodyArc: between, it rounds a circular arc turning with the step", () => {
   const travel = { x: to.x - from.x, y: to.y - from.y };
   // The weight moves evenly through the step, so halfway in time the
   // body is halfway round.
+  const usual = figure(undefined);
   for (const share of [0.25, 0.5, 0.75]) {
-    const off = bodyArcOffset(travel, 90, share);
     const s = body(straight, share * end);
+    const off = bodyArcOffset(travel, 90, share);
     near(body(curved, share * end), { x: s.x + off.x, y: s.y + off.y });
+    // Left out, the arc takes only the first eighth of the quarter turn.
+    const eighth = bodyArcOffset(travel, DEFAULT_BODY_ARC_TURN, share);
+    near(body(usual, share * end), { x: s.x + eighth.x, y: s.y + eighth.y });
   }
   // Halfway round a quarter circle the arc is (chord / 2) · tan(22.5°)
   // off the chord, on the outside of the turn: turning right, the body
@@ -114,4 +123,40 @@ test("bodyArc: on a step that doesn't turn, it is refused", () => {
       error instanceof FigureError &&
       /needs a step that turns/.test(error.message),
   );
+});
+
+test("bodyArc: left out, the body goes straight unless the partner turns the same way", () => {
+  const steps = (followTurn: "right" | "left"): StepRow[] => [
+    {
+      lead: { go: "forward", by: 0.4, turn: { right: "1/4" } },
+      follow: {
+        go: "back",
+        by: 0.4,
+        turn: followTurn === "right" ? { right: "1/8" } : { left: "1/8" },
+      },
+      length: "S",
+    },
+  ];
+  const lead = (followTurn: "right" | "left") => {
+    const authored = defineFigure({
+      name: "Arc",
+      style: "test",
+      time: "4/4",
+      steps: steps(followTurn),
+      skipChecks: ["crossed feet", "own feet", "partner spacing", "hold"],
+    });
+    const f: Figure = {
+      ...authored,
+      id: "arc",
+      steps: authored.steps.map((step, index) => ({
+        ...step,
+        id: String(index),
+      })),
+    };
+    return poseAtBeat(f, figureDurationBeats(f) / 2).lead.bodyOffset;
+  };
+  // Turning together, the couple rotates and his body arcs.
+  assert.ok(lead("right") !== undefined);
+  // Turning apart (opening, say), it goes straight.
+  assert.equal(lead("left"), undefined);
 });

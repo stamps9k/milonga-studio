@@ -4,7 +4,11 @@
  * renderers need), and which steps are in progress.
  */
 
-import { isFreeFootFollow, bodyHeadingBefore } from "../overlap.mts";
+import {
+  isFreeFootFollow,
+  bodyHeadingBefore,
+  turnsWithPartner,
+} from "../overlap.mts";
 import { applyTransform } from "../floor.mts";
 import {
   addPoints,
@@ -26,6 +30,7 @@ import {
   risePhase,
   stepPhases,
   bodyArcOffset,
+  defaultBodyArcTurn,
   standingShare,
   standingSwivelShift,
   swivelShift,
@@ -39,6 +44,8 @@ interface FollowContext {
   frames: Map<DanceStep, number>;
   directions: Map<DanceStep, number>;
   pivots: Set<DanceStep>;
+  /** Steps whose body arcs by default (turnsWithPartner). */
+  arcs: Set<DanceStep>;
 }
 const followContexts = new WeakMap<Figure, FollowContext>();
 
@@ -57,6 +64,11 @@ export function poseAtBeat(
       frames: new Map(),
       directions: new Map(),
       pivots: new Set(),
+      arcs: new Set(
+        figure.steps.filter((step) =>
+          turnsWithPartner(step, figure.steps, figure.startPose),
+        ),
+      ),
     };
     if (free.size) {
       for (const step of figure.steps)
@@ -263,7 +275,12 @@ function foldPoseAtBeat(
     const footProgress = context.pivots.has(step)
       ? footPhase
       : easeFoot(footPhase);
-    if (step.bodyArc && !free && step.contact !== "air") {
+    if (
+      (step.bodyArc === true ||
+        (step.bodyArc === undefined && context.arcs.has(step))) &&
+      !free &&
+      step.contact !== "air"
+    ) {
       // From where the weighted feet had the body to where they will
       // have it, round the arc the body turns along, the weight's share
       // of the way.
@@ -283,7 +300,10 @@ function foldPoseAtBeat(
         bodyArcs[step.partner],
         bodyArcOffset(
           travel,
-          angleBetweenDegrees(orientations[step.partner], step.orientation),
+          defaultBodyArcTurn(
+            angleBetweenDegrees(orientations[step.partner], step.orientation),
+            step.bodyArc === true,
+          ),
           weightProgress,
         ),
       );

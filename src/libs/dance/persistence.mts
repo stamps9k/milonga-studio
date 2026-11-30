@@ -11,8 +11,11 @@ import { entriesToSequence } from "./serialize.mts";
 /** Version 2: a step's body ignores the stepping foot's detour unless the
  *  step says `steadyBody: false` (DanceStep.steadyBody); version 1 and
  *  bare Sequence exports followed the weighted feet unless a step said
- *  `steadyBody: true`, so their steps are read with that old default. */
-export const DANCE_SCHEMA_VERSION = 2;
+ *  `steadyBody: true`, so their steps are read with that old default.
+ *  Version 3: a turning step's body goes round an arc unless the step
+ *  says `bodyArc: false` (DanceStep.bodyArc); earlier versions went
+ *  straight unless a step said `bodyArc: true`. */
+export const DANCE_SCHEMA_VERSION = 3;
 // Resource limits for files, local records and decompressed links. They bound
 // renderer work, not dance technique. In particular, total beats are bounded
 // because the metronome allocates a click for every half beat.
@@ -94,6 +97,18 @@ function chestTurn(value: unknown, path: string): { chestTurn?: number } {
   const degrees = number(value, path, -90, 90);
   return degrees === 0 ? {} : { chestTurn: degrees };
 }
+/** DanceStep.bodyArc. Before version 3 a step without it went straight
+ *  and false meant the same, so those read as false. */
+function bodyArc(
+  value: unknown,
+  path: string,
+  version: number,
+): { bodyArc?: boolean } {
+  if (value !== undefined && typeof value !== "boolean") invalid(path);
+  if (value === true) return { bodyArc: true };
+  if (value === false || version < 3) return { bodyArc: false };
+  return {};
+}
 /** DanceStep.steadyBody, stored only when it differs from the default
  *  (true): a version 1 step without it followed the weighted feet. */
 function steadyBody(
@@ -162,11 +177,7 @@ function step(value: unknown, path: string, version: number): DanceStep {
     ...(row.swivel === undefined
       ? {}
       : { swivel: choice(row.swivel, ["ball", "heel"], `${path}.swivel`) }),
-    ...(row.bodyArc === undefined || row.bodyArc === false
-      ? {}
-      : row.bodyArc === true
-        ? { bodyArc: true }
-        : invalid(`${path}.bodyArc`)),
+    ...bodyArc(row.bodyArc, `${path}.bodyArc`, version),
     ...steadyBody(row.steadyBody, `${path}.steadyBody`, version),
     ...chestTurn(row.chestTurn, `${path}.chestTurn`),
     ...(row.weightTiming === undefined
@@ -289,7 +300,12 @@ export function parseDance(value: unknown): Dance {
       sequence: sequence(row, 1),
     };
   }
-  if (row.schemaVersion !== 1 && row.schemaVersion !== DANCE_SCHEMA_VERSION)
+  if (
+    typeof row.schemaVersion !== "number" ||
+    !Number.isInteger(row.schemaVersion) ||
+    row.schemaVersion < 1 ||
+    row.schemaVersion > DANCE_SCHEMA_VERSION
+  )
     throw new Error(
       `Unsupported dance version. This app supports versions 1 to ${DANCE_SCHEMA_VERSION}.`,
     );

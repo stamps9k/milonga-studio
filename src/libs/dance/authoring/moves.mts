@@ -531,9 +531,9 @@ export function applyMove(
       `${where}: "swivel" says where a foot turns on the floor, and this step turns neither foot`,
     );
   }
-  if (move.bodyArc === true && (before === after || targetWeight === 0)) {
+  if (move.bodyArc !== undefined && (before === after || targetWeight === 0)) {
     throw new FigureError(
-      `${where}: "bodyArc" bends the body's path with its turn, so it needs a step that turns and takes weight`,
+      `${where}: "bodyArc" says how the body's path bends with its turn, so it needs a step that turns and takes weight`,
     );
   }
   if (move.steadyBody !== undefined && (targetWeight === 0 || air)) {
@@ -581,7 +581,7 @@ export function applyMove(
       ? { footDirection: normalizeDegrees(after + turnDegrees(move.pointing)) }
       : {}),
     ...(move.swivel !== undefined ? { swivel: move.swivel } : {}),
-    ...(move.bodyArc === true ? { bodyArc: true } : {}),
+    ...(move.bodyArc === undefined ? {} : { bodyArc: move.bodyArc }),
     ...(chestTurn !== 0 ? { chestTurn } : {}),
     ...(move.steadyBody === false ? { steadyBody: false as const } : {}),
     rise: move.rise ?? 0,
