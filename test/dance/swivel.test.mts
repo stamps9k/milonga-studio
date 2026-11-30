@@ -16,6 +16,7 @@ import {
 } from "../../src/libs/dance/fold.mts";
 import { headingToUnitVector } from "../../src/libs/dance/heading.mts";
 import { footHeading } from "../../src/libs/dance/pose.mts";
+import { bodyPosition } from "../../src/libs/dance/weight.mts";
 import type { PartnerPose, Point2D } from "../../src/libs/dance/pose.mts";
 import type { Figure, Foot, SwivelPoint } from "../../src/libs/dance/step.mts";
 
@@ -104,6 +105,54 @@ test("swivel: a pivot on the ball keeps the ball still, a pivot on the heel the 
     { follow: { go: "pivot", turn: { left: "1/4" } }, length: "Q" },
   ]);
   near(plain.endPose.follow.left.position, { x: 0.2, y: 0.4 });
+});
+
+test("swivel: the weight is over the ball while the foot turns on it, and moves there and back gradually", () => {
+  // She stands on her left foot while he walks: a beat, then a quarter
+  // turn left on its ball over the next, then two more beats.
+  const rows = (swivel?: "ball"): StepRow[] => [
+    { beat: 1, lead: { go: "forward", by: 0.1 } },
+    {
+      beat: 2,
+      follow: {
+        go: "pivot",
+        turn: { left: "1/4" },
+        duration: 1,
+        ...(swivel ? { swivel } : {}),
+      },
+    },
+    { beat: 3, lead: { go: "forward", by: 0.1 } },
+  ];
+  const f = figure(rows("ball"));
+  const end = figureDurationBeats(f);
+  const body = (beat: number) => bodyPosition(poseAtBeat(f, beat).follow);
+  // All her weight is on the left foot, whose ball is 6 cm in front of
+  // its middle (0.2, 0.4) as she faces south.
+  const ball = { x: 0.2, y: 0.4 - SWIVEL_POINT_AHEAD.ball };
+  for (let i = 0; i <= 16; i++) near(body(1 + i / 16), ball);
+  // Over the middle at the start and at the end, as the stances are.
+  near(body(0), { x: 0.2, y: 0.4 });
+  near(body(end), f.endPose.follow.left.position);
+  // Half way there and half way back.
+  near(body(0.5), { x: 0.2, y: 0.4 - SWIVEL_POINT_AHEAD.ball / 2 });
+  // Continuous: no sample jumps more than the steady ramp moves.
+  let previous = body(0);
+  for (let i = 1; i <= 96; i++) {
+    const now = body((end * i) / 96);
+    assert.ok(
+      Math.hypot(now.x - previous.x, now.y - previous.y) <=
+        SWIVEL_POINT_AHEAD.ball / 24 + 1e-9,
+      `the body jumps at beat ${(end * i) / 96}`,
+    );
+    previous = now;
+  }
+  // Turning about the middle, the weight stays over the middle.
+  const plain = figure(rows());
+  for (let i = 0; i <= 32; i++)
+    near(
+      bodyPosition(poseAtBeat(plain, i / 8).follow),
+      poseAtBeat(plain, i / 8).follow.left.position,
+    );
 });
 
 test("swivel: the standing foot turns about its ball as the body turns over it", () => {

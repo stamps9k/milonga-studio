@@ -15,7 +15,9 @@ import {
   angleBetweenDegrees,
   lerp,
   lerpAngleDegrees,
+  headingToUnitVector,
   lerpPoint,
+  scalePoint,
   subPoints,
 } from "../heading.mts";
 import { footHeading } from "../pose.mts";
@@ -49,7 +51,166 @@ interface FollowContext {
 }
 const followContexts = new WeakMap<Figure, FollowContext>();
 
+/**
+ * Interpolated Pose at a continuous local-beat position within one
+ * figure (see figureDurationBeats). While a foot swivels about its ball
+ * or heel, the weight on it is over that point (swivelSupport).
+ */
 export function poseAtBeat(
+  figure: Figure,
+  localBeat: number,
+  options: PoseOptions = {},
+): Pose {
+  const pose = footPoseAtBeat(figure, localBeat, options);
+  if (!swivelsMoveFeet(figure)) return pose;
+  const supported = (partner: Partner): PartnerPose => {
+    const before = pose[partner];
+    let shift: Point2D = { x: 0, y: 0 };
+    for (const foot of ["left", "right"] as const) {
+      const ahead = swivelSupport(figure, partner, foot, localBeat);
+      if (ahead === 0) continue;
+      shift = addPoints(
+        shift,
+        scalePoint(
+          headingToUnitVector(footHeading(before, foot)),
+          ahead * before[foot].weight,
+        ),
+      );
+    }
+    if (Math.hypot(shift.x, shift.y) < 1e-12) return before;
+    const offset = addPoints(before.bodyOffset ?? { x: 0, y: 0 }, shift);
+    return { ...before, bodyOffset: offset };
+  };
+  return { lead: supported("lead"), follow: supported("follow") };
+}
+
+/** Poses at step boundaries, per figure, for swivelSupport: only
+ *  completed steps matter there, so the options don't. */
+const boundaryPoses = new WeakMap<Figure, Map<number, Pose>>();
+
+function boundaryPose(figure: Figure, localBeat: number): Pose {
+  let poses = boundaryPoses.get(figure);
+  if (!poses) boundaryPoses.set(figure, (poses = new Map()));
+  let pose = poses.get(localBeat);
+  if (!pose) poses.set(localBeat, (pose = footPoseAtBeat(figure, localBeat)));
+  return pose;
+}
+
+/** Whether any step of the figure turns a foot about a point other than
+ *  its middle, which moves the foot (swivelShift). */
+function swivelsMoveFeet(figure: Figure): boolean {
+  return figure.steps.some((step) => {
+    const shift = swivelShift(step.swivel, 0, 90);
+    return Math.hypot(shift.x, shift.y) > 1e-12;
+  });
+}
+
+/**
+ * How far in front of the middle of a foot its weight bears at
+ * `localBeat`, in metres along the way the foot points (negative:
+ * behind). 0 except around a swivel.
+ *
+ * A foot turning on the floor about its ball or heel (DanceStep.swivel)
+ * keeps that point still and swings the rest of the foot round it. A
+ * dancer turning on the ball has their weight over the ball, so while a
+ * foot swivels the weight on it bears on its swivel point
+ * (SWIVEL_POINT_AHEAD in timing.mts). The body, the weighted average of
+ * where the feet bear, then stays still while the foot turns under it,
+ * where bearing on the middle would carry it round with the heel.
+ *
+ * The weight moves there and back gradually, so the body doesn't jump
+ * as a swivel starts and ends: from the middle of the foot as the step
+ * that puts it down begins, steadily onto the swivel point by the time
+ * its first swivel starts, and back to the middle by the time the foot
+ * sets off again (a pivot or an "in place" step turns the foot where it
+ * stands, so doesn't count) or the figure ends; where there's no time
+ * before or after the swivels for that, over the first half of the
+ * first swivel or the second half of the last. A foot standing from the
+ * start of the figure starts on its middle. So at every join, and
+ * wherever a foot sets off, the weight is where it always was.
+ *
+ * A swivel is a step of the same partner during which the foot, down on
+ * the floor, turns about a point other than its middle: the step's own
+ * foot turning on the spot, or the other foot standing while the body
+ * turns (standingShare: only while it stays down). Provisional: how
+ * quickly a dancer moves their weight onto the ball isn't modelled.
+ */
+function swivelSupport(
+  figure: Figure,
+  partner: Partner,
+  foot: Foot,
+  localBeat: number,
+): number {
+  const own = figure.steps
+    .filter((step) => step.partner === partner)
+    .sort((a, b) => a.beat - b.beat);
+  const moves = own.filter(
+    (step) => step.foot === foot && !turnsOnTheSpot(step),
+  );
+  const startOf = (step: DanceStep) => step.beat - 1;
+  const endOf = (step: DanceStep) => step.beat - 1 + step.duration;
+  // The time from the start of the step that puts the foot down to when
+  // it next sets off: the foot's weight leaves the middle and comes back
+  // within it.
+  const placing = [...moves]
+    .reverse()
+    .find((step) => startOf(step) < localBeat - 1e-12);
+  const from = placing ? startOf(placing) : 0;
+  const landed = placing ? endOf(placing) : 0;
+  const next = moves.find(
+    (step) => startOf(step) >= Math.max(landed, localBeat) - 1e-12,
+  );
+  const until = next ? startOf(next) : figureDurationBeats(figure);
+  if (!(until > from)) return 0;
+
+  const swivels = own.flatMap((step) => {
+    const ownFoot = step.foot === foot;
+    if (ownFoot ? !turnsOnTheSpot(step) : isFreeFootFollow(step, figure.steps))
+      return [];
+    // How far ahead of the middle the step's swivel point is: turning a
+    // foot from north to south about it moves the middle twice that.
+    const ahead = swivelShift(step.swivel, 0, 180).y / 2;
+    if (Math.abs(ahead) < 1e-12) return [];
+    const start = startOf(step);
+    const end = ownFoot
+      ? endOf(step)
+      : start + step.duration * standingShare(step, figure.steps);
+    if (end <= Math.max(from, landed) + 1e-12 || start >= until - 1e-12)
+      return [];
+    // Only a swivel that turns the foot.
+    const turned = Math.abs(
+      angleBetweenDegrees(
+        footHeading(boundaryPose(figure, start)[partner], foot),
+        footHeading(boundaryPose(figure, end)[partner], foot),
+      ),
+    );
+    return turned > 1e-9 ? [{ start, end, ahead }] : [];
+  });
+  if (swivels.length === 0) return 0;
+  const first = swivels[0];
+  const last = swivels[swivels.length - 1];
+  // The weight is fully on the swivel point from `on` to `off`. Where a
+  // swivel starts as the foot's step does, or lasts until the foot sets
+  // off or the figure ends, the weight moves over its first or second
+  // half instead.
+  const on =
+    first.start - from > 1e-9 ? first.start : (first.start + first.end) / 2;
+  const off = until - last.end > 1e-9 ? last.end : (last.start + last.end) / 2;
+  const share =
+    localBeat < on
+      ? Math.max(0, localBeat - from) / (on - from)
+      : localBeat > off
+        ? Math.max(0, until - localBeat) / (until - off)
+        : 1;
+  // Which swivel point: the swivel under way, else the nearest before.
+  const point =
+    [...swivels].reverse().find((swivel) => swivel.start <= localBeat) ?? first;
+  return point.ahead * Math.min(1, share);
+}
+
+/** Where a foot is and how its weight is spread, at a local beat, with
+ *  the weight on each foot bearing on the middle of its footprint. */
+function footPoseAtBeat(
   figure: Figure,
   localBeat: number,
   options: PoseOptions = {},
