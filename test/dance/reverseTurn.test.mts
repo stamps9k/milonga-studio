@@ -105,15 +105,19 @@ test("Reverse Turn (4–6): a quarter turn left, mostly on a long count-2 stride
     at3.right.position.y - at2.right.position.y,
   );
   assert.ok(closing > 0.2, `close travels ${closing}`);
-  // Count 1 is straight back for the lead: no sideways movement.
+  // Count 1 is straight back for the lead: no sideways movement, to
+  // where his right foot comes to rest as count 3 starts (it lands a
+  // little short and its swivel on the ball during count 2 carries it
+  // there).
   const lead1 = reverse.steps.find(
     (s) => s.partner === "lead" && s.foot === "right",
   )!;
   assert.equal(lead1.movement.type, "straight");
+  const rest = poseAtBeat(reverse, 2).lead.right.position;
   const back = rotatePoint(
     {
-      x: one.right.position.x - reverse.startPose.lead.right.position.x,
-      y: one.right.position.y - reverse.startPose.lead.right.position.y,
+      x: rest.x - reverse.startPose.lead.right.position.x,
+      y: rest.y - reverse.startPose.lead.right.position.y,
     },
     -reverse.startPose.lead.orientation,
   );
