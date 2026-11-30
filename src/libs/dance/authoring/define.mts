@@ -567,7 +567,16 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
       },
     ];
   });
-  if (autos.length > 0) steps = routeAutoPaths(name, figureOf, steps, autos);
+  // Automatic routes are chosen on the figure as it will play, with the
+  // feet placed for their swivels, so they steer round the standing feet
+  // where those really are.
+  if (autos.length > 0)
+    steps = routeAutoPaths(
+      name,
+      (candidate) => figureOf(placeForSwivels(name, figureOf, candidate)),
+      steps,
+      autos,
+    );
   // Put each foot down short of where the file puts it by the swivels
   // it then stands through, so it comes to rest there.
   steps = placeForSwivels(name, figureOf, steps);
