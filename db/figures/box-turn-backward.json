@@ -3,20 +3,19 @@
   "name": "Box Turn (backward half)",
   "style": "waltz",
   "time": "3/4",
-  "notes": "Owner's description: follows Box Turn (forward half); back on the lead's left, side, close, turning a quarter to the right; no rise. Turn timing from the book: the partner going forward commences to turn on 1, then 1/8 between 1 and 2 and 1/8 between 2 and 3; the partner going back turns 1/4 between 1 and 2 and completes it on 3. The book's \"body turns less\" for the lead isn't drawn: pointing his count-2 foot further round lands its toes on the other foot. Reviewed by the owner (2026-11-19). Provisional: turns flat (\"middle\" swivel) until refitted for the ball.",
+  "notes": "Owner's description: follows Box Turn (forward half); back on the lead's left, side, close, turning a quarter to the right; no rise. Turn timing from the book: the partner going forward commences to turn on 1, then 1/8 between 1 and 2 and 1/8 between 2 and 3; the partner going back turns 1/4 between 1 and 2 and completes it on 3. The book's \"body turns less\" for the lead isn't drawn: pointing his count-2 foot further round lands its toes on the other foot. Reviewed by the owner (2026-11-19).",
   "steps": [
     {
       "both": {
-        "forward": -0.4,
-        "right": -0.3
+        "forward": -0.368,
+        "right": -0.284
       },
       "foot": "L",
       "turn": {
         "right": "1/24"
       },
       "beat": 1,
-      "label": "back, starting to turn",
-      "swivel": "middle"
+      "label": "back, starting to turn"
     },
     {
       "both": {
@@ -27,16 +26,14 @@
         "right": "1/8"
       },
       "beat": 2,
-      "label": "side, turning",
-      "swivel": "middle"
+      "label": "side, turning"
     },
     {
       "both": "close",
       "turn": {
         "right": "1/12"
       },
-      "beat": 3,
-      "swivel": "middle"
+      "beat": 3
     }
   ],
   "expectBeats": 3,
