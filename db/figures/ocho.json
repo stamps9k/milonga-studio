@@ -3,7 +3,7 @@
   "name": "Ocho",
   "style": "argentine tango",
   "time": "4/4",
-  "notes": "A pair of alternating back ochos for the follow: a pivot to her left, back on her right, a pivot to her right, back on her left, while the lead takes small steps to follow her. Starts from closed hold after a Weight Change, so she pivots on the foot she's standing on. Ends mid-stride. Originally from the old seed. Reviewed by the owner (2026-11-19). Provisional: turns flat (\"middle\" swivel) until refitted for the ball.",
+  "notes": "A pair of alternating back ochos for the follow: a pivot to her left, back on her right, a pivot to her right, back on her left, while the lead takes small steps to follow her. Starts from closed hold after a Weight Change, so she pivots on the foot she's standing on. Ends mid-stride. Originally from the old seed. Reviewed by the owner (2026-11-19). She pivots on the ball; 1-2 cm of body shaping keeps the hold through the pivots.",
   "steps": [
     {
       "lead": {
@@ -11,7 +11,11 @@
           "right": 0.05,
           "forward": 0.12
         },
-        "label": "small lead step, allowing the pivot"
+        "label": "small lead step, allowing the pivot",
+        "bodyOffset": {
+          "forward": -0.0123,
+          "right": 0.0085
+        }
       },
       "follow": {
         "go": "pivot",
@@ -20,7 +24,10 @@
           "left": "1/12"
         },
         "label": "pivot left on left",
-        "swivel": "middle"
+        "bodyOffset": {
+          "forward": -0.0204,
+          "right": 0.0042
+        }
       },
       "length": "Q"
     },
@@ -38,7 +45,11 @@
       "lead": {
         "go": -10,
         "by": 0.2,
-        "label": "small lead step"
+        "label": "small lead step",
+        "bodyOffset": {
+          "forward": 0.0042,
+          "right": -0.0009
+        }
       },
       "follow": {
         "go": "pivot",
@@ -46,7 +57,10 @@
           "right": "1/6"
         },
         "label": "pivot right on right",
-        "swivel": "middle"
+        "bodyOffset": {
+          "forward": -0.0152,
+          "right": -0.0035
+        }
       },
       "length": "Q"
     },
