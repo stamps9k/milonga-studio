@@ -18,13 +18,12 @@
         "rise": 0.02,
         "riseTiming": "late",
         "footwork": "HT",
-        "label": "forward, commencing natural turn",
-        "swivel": "middle"
+        "label": "forward, commencing natural turn"
       },
       "follow": {
         "go": {
-          "right": -0.24999999999999978,
-          "forward": -0.4000000000000002
+          "right": -0.258,
+          "forward": -0.379
         },
         "foot": "L",
         "turn": {
@@ -33,8 +32,7 @@
         "rise": 0.02,
         "riseTiming": "late",
         "footwork": "TH",
-        "label": "back, commencing natural turn",
-        "swivel": "middle"
+        "label": "back, commencing natural turn"
       }
     },
     {
@@ -59,8 +57,7 @@
         "bodyOffset": {
           "right": 0.039790699037296755,
           "forward": -0.004086596398382356
-        },
-        "swivel": "middle"
+        }
       },
       "follow": {
         "go": {
@@ -78,8 +75,7 @@
         "footwork": "T",
         "label": "side, continuing turn",
         "path": "around the front",
-        "pathSetOff": 135,
-        "swivel": "middle"
+        "pathSetOff": 135
       }
     },
     {
@@ -93,8 +89,7 @@
         "rise": 0,
         "riseTiming": "late",
         "footwork": "TH",
-        "label": "close in closed hold",
-        "swivel": "middle"
+        "label": "close in closed hold"
       },
       "follow": {
         "go": "close",
@@ -105,8 +100,7 @@
         "rise": 0,
         "riseTiming": "late",
         "footwork": "TH",
-        "label": "close in closed hold",
-        "swivel": "middle"
+        "label": "close in closed hold"
       }
     }
   ],
@@ -122,5 +116,5 @@
     },
     "leadStandingOn": "R"
   },
-  "notes": "First three counts of the standard Natural Spin Turn: the first half of a Natural Turn, ending collected in closed hold ready for steps 4–6. Reference: https://dance.djurredeboer.nl/standard/waltz/spin_turn.html . Dimensions, rise sizes and within-count turn distribution are provisional for visual review. Provisional: turns flat (\"middle\" swivel) until refitted for the ball."
+  "notes": "First three counts of the standard Natural Spin Turn: the first half of a Natural Turn, ending collected in closed hold ready for steps 4–6. Reference: https://dance.djurredeboer.nl/standard/waltz/spin_turn.html . Dimensions, rise sizes and within-count turn distribution are provisional for visual review."
 }
