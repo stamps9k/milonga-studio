@@ -270,6 +270,25 @@ export function turnsOnTheSpot(step: DanceStep): boolean {
 }
 
 /**
+ * The most of a step's turn its body's arc takes when the step leaves
+ * bodyArc out, in degrees: a step turning further than an eighth turns
+ * the rest as a pivot over the foot. A step's turn doesn't say how much
+ * of it is travel round a curve rather than pivot, and an arc taking the
+ * whole of a half-turn pivot (the Weave's) swings the body far off its
+ * feet. Provisional.
+ */
+export const DEFAULT_BODY_ARC_TURN = 45;
+
+/** The turn a step's body arc takes (bodyArcOffset): all of the step's
+ *  turn when the step asks for it (`whole`, bodyArc true), otherwise up
+ *  to DEFAULT_BODY_ARC_TURN either way. */
+export function defaultBodyArcTurn(turn: number, whole: boolean): number {
+  return whole
+    ? turn
+    : Math.max(-DEFAULT_BODY_ARC_TURN, Math.min(DEFAULT_BODY_ARC_TURN, turn));
+}
+
+/**
  * How far a dancer's body is off the straight line from where a step
  * starts it (B0) to where it ends it (B1), `share` of the way along (0 to
  * 1), when the step asks for the body to travel round an arc

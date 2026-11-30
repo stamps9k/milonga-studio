@@ -310,16 +310,20 @@ the owner before building more on top of them.
   that folds foot positions applies it the same way: playback, the trails,
   the passing routes and `defineFigure`'s own tracking of where the feet
   are, so later steps are measured from where the foot ended up.
-- A body travels straight between where the weighted feet put it at the
-  start and end of a step, unless the step says `bodyArc` (provisional):
-  then it goes round a circular arc whose direction turns with the step's
-  turn (`bodyArcOffset`, added to the pose's `bodyOffset` in playback), as
-  a dancer walking round the partner does. The ends are unchanged, so
-  feet, holds at row ends and joins are too. It is opt-in because the
-  catalogue was fitted with straight bodies and a step's turn alone
-  doesn't say how much of it is travel round a curve rather than a pivot
-  over the foot: applied to every turning step, half-turn pivots like the
-  Weave's swung the body far off its feet.
+- On a turning step that takes weight, while the partner turns the same
+  way on a step of their own (`turnsWithPartner`: the couple rotating
+  about a shared centre), the body goes round a circular arc whose
+  direction turns with the step (`bodyArcOffset`, added to the pose's
+  `bodyOffset` in playback), by up to `DEFAULT_BODY_ARC_TURN` (an eighth;
+  provisional). A step's turn doesn't say how much of it is travel round a
+  curve rather than a pivot over the foot, so more than an eighth is taken
+  as pivot; an arc taking a whole half-turn pivot (the Weave's) swings the
+  body far off its feet. Where the partners turn opposite ways (opening
+  into or closing from promenade) or only one turns, the turn changes the
+  couple's shape and the body goes straight. `bodyArc: true` gives the arc
+  the step's whole turn (the follow walking round the lead in a twist
+  turn); `bodyArc: false` keeps it straight. The ends are unchanged, so
+  feet, holds at row ends and joins are too.
 - The body is the weighted average of the feet. While a weighted step's
   foot curves round the standing foot or passes it, the weight is retimed
   (provisional): it moves onto the foot only as far as brings the body

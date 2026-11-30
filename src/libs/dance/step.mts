@@ -134,12 +134,14 @@ export interface DanceStep {
    *  field existed. See swivelShift in fold.mts. */
   swivel?: SwivelPoint;
 
-  /** true when the body travels round an arc during this step, its
-   *  direction turning with the body's turn, instead of straight from
-   *  where the weighted feet leave it to where they put it (as a dancer
-   *  walking round a partner does). It starts and ends where it would
-   *  anyway. Left out, the body goes straight. See bodyArcOffset in
-   *  fold.mts. */
+  /** How the body travels on a step that turns and takes weight. Left
+   *  out, it goes round an arc whose direction turns with the body, by
+   *  the step's turn up to DEFAULT_BODY_ARC_TURN (the rest of a bigger
+   *  turn is taken as a pivot over the foot). true: the arc takes the
+   *  whole turn, as a dancer walking round a partner does. false: the
+   *  body goes straight from where the weighted feet leave it to where
+   *  they put it. It starts and ends where it would anyway. See
+   *  bodyArcOffset in fold.mts. */
   bodyArc?: boolean;
 
   /** false when the body follows the weighted feet the whole way,

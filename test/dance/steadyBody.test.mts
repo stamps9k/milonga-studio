@@ -21,6 +21,8 @@ function figure(path: CurvedPath | undefined, steadyBody: boolean): Figure {
         turn: { right: "1/4" },
         ...(path ? { path } : {}),
         ...(steadyBody ? {} : { steadyBody: false }),
+        // Straight, so the body is where the weighted feet put it.
+        bodyArc: false,
       },
       length: "S",
     },

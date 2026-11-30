@@ -173,12 +173,12 @@ export interface MoveOptions {
    *  the right foot: `{ "go": "in place", "foot": "R", "turn": ...,
    *  "swivel": "ball" }`. */
   swivel?: SwivelPoint;
-  /** true: the body travels round an arc during this step, its
-   *  direction turning with the step's turn (DanceStep.bodyArc), instead
-   *  of straight from where the weighted feet leave it to where they put
-   *  it. For a dancer walking round the partner, as the follow round the
-   *  lead in a twist turn. Needs a step that turns and takes weight.
-   *  Default: straight. */
+  /** How the body travels on a step that turns and takes weight
+   *  (DanceStep.bodyArc). Default: round an arc turning with the step,
+   *  by up to an eighth of a turn (more is a pivot over the foot). true:
+   *  the arc takes the step's whole turn, for a dancer walking round the
+   *  partner, as the follow round the lead in a twist turn. false:
+   *  straight. Either needs a step that turns and takes weight. */
   bodyArc?: boolean;
   /** false: the body follows the weighted feet the whole way, swinging
    *  out with a curved `path` or the foot's passing by the standing foot

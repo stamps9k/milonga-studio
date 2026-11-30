@@ -157,7 +157,7 @@
     },
     "bodyArc": {
       "type": "boolean",
-      "description": "true: the body travels round an arc during the step, its direction turning with the step's turn, instead of straight between where the weighted feet put it (a follow walking round the lead in a twist turn). Needs a step that turns and takes weight."
+      "description": "How the body travels on a step that turns and takes weight. Default: round an arc turning with the step, by up to an eighth of a turn (more is a pivot over the foot). true: the arc takes the step's whole turn (a follow walking round the lead in a twist turn). false: straight. Either needs a step that turns and takes weight."
     },
     "steadyBody": {
       "type": "boolean",

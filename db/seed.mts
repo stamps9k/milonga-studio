@@ -228,7 +228,7 @@ function seedFigure(figure: AuthoredFigure): SeededFigure {
       step.orientation,
       step.footDirection ?? null,
       step.swivel ?? null,
-      step.bodyArc ? 1 : 0,
+      step.bodyArc === undefined ? null : step.bodyArc ? 1 : 0,
       step.steadyBody === false ? 0 : 1,
       step.chestTurn ?? 0,
       step.rise,

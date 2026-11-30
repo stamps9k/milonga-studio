@@ -46,6 +46,8 @@ export {
   standingSwivelShift,
   turnsOnTheSpot,
   bodyArcOffset,
+  defaultBodyArcTurn,
+  DEFAULT_BODY_ARC_TURN,
 } from "./fold/timing.mts";
 export type { EntrySpan, ActiveStepInfo } from "./fold/playback.mts";
 export {

@@ -223,9 +223,16 @@ test("assembleFigure: a step's swivel point, body arc, steady body and chest tur
   db.prepare("UPDATE dance_steps SET body_arc = 1 WHERE id = ?").run(
     firstStep.id,
   );
-  const [curved, straight] = assemble.assembleFigure(figureId).steps;
+  const [curved, usual] = assemble.assembleFigure(figureId).steps;
   assert.equal(curved.bodyArc, true);
-  assert.equal("bodyArc" in straight, false);
+  assert.equal("bodyArc" in usual, false);
+  db.prepare("UPDATE dance_steps SET body_arc = 0 WHERE id = ?").run(
+    firstStep.id,
+  );
+  assert.equal(assemble.assembleFigure(figureId).steps[0].bodyArc, false);
+  db.prepare("UPDATE dance_steps SET body_arc = 1 WHERE id = ?").run(
+    firstStep.id,
+  );
   db.prepare(
     "UPDATE dance_steps SET steady_body = 0, chest_turn = 90 WHERE id = ?",
   ).run(firstStep.id);

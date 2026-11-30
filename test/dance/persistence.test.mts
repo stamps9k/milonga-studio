@@ -61,6 +61,21 @@ test("persistence: a version 1 dance keeps its bodies following the weighted fee
     false,
   );
 });
+test("persistence: a version 2 dance keeps its bodies going straight", () => {
+  // Before version 3 a turning step went straight unless it said
+  // bodyArc: true; now it arcs by default unless it says false.
+  const old = { ...sampleDance(), schemaVersion: 2 };
+  const step = old.sequence.entries[0].figure.steps[0];
+  delete step.bodyArc;
+  const parsed = parseDance(structuredClone(old));
+  assert.equal(parsed.schemaVersion, DANCE_SCHEMA_VERSION);
+  assert.equal(parsed.sequence.entries[0].figure.steps[0].bodyArc, false);
+  Object.assign(step, { bodyArc: true });
+  assert.equal(
+    parseDance(old).sequence.entries[0].figure.steps[0].bodyArc,
+    true,
+  );
+});
 test("persistence: derived poses are recomputed from saved placement, not trusted from input", () => {
   const dance = sampleDance();
   dance.sequence.entries[0].transform = {
