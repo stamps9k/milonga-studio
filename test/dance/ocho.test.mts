@@ -7,13 +7,17 @@ import {
   stancePose,
 } from "../../src/libs/dance/authoring.mts";
 import {
+  SWIVEL_POINT_AHEAD,
   figureDurationBeats,
   poseAtBeat,
   footEase,
   footprintGap,
 } from "../../src/libs/dance/fold.mts";
 import { footHeading } from "../../src/libs/dance/pose.mts";
-import { rotatePoint } from "../../src/libs/dance/heading.mts";
+import {
+  headingToUnitVector,
+  rotatePoint,
+} from "../../src/libs/dance/heading.mts";
 import { bodyPosition } from "../../src/libs/dance/weight.mts";
 import { solveSkeleton } from "../../src/libs/body/skeleton.mts";
 import { assessLateralBalance } from "../../src/libs/body/balance.mts";
@@ -77,19 +81,33 @@ test("Ocho: pivot on left, walk back on right, pivot the other way, walk back on
     p4 = poseAtBeat(ocho, 4);
   close(p1.follow.orientation, 150);
   close(p3.follow.orientation, 210);
-  // Both pivots keep the feet placed and weight over the actual pivot foot.
+  // Both pivots turn on the ball of the pivot foot, with the weight on it.
   assert.equal(p1.follow.left.weight, 1);
   assert.equal(p3.follow.right.weight, 1);
-  for (const side of ["left", "right"] as const) {
-    assert.deepEqual(p1.follow[side].position, p0.follow[side].position);
-    assert.deepEqual(p3.follow[side].position, p2.follow[side].position);
-  }
-  for (const [start, end, side, lateral] of [
-    [p1, p2, "right", -0.1],
-    [p3, p4, "left", 0],
+  const ball = (pose: typeof p0, side: "left" | "right") => {
+    const along = headingToUnitVector(footHeading(pose.follow, side));
+    const at = pose.follow[side].position;
+    return {
+      x: at.x + SWIVEL_POINT_AHEAD.ball * along.x,
+      y: at.y + SWIVEL_POINT_AHEAD.ball * along.y,
+    };
+  };
+  for (const [before, after, side] of [
+    [p0, p1, "left"],
+    [p2, p3, "right"],
   ] as const) {
-    const a = start.follow[side].position,
-      b = end.follow[side].position;
+    close(ball(after, side).x, ball(before, side).x);
+    close(ball(after, side).y, ball(before, side).y);
+  }
+  // Each back step, from where the foot stood at the start to where it
+  // comes to rest at the end (both feet stand from the start, so the
+  // pivots carry them off their stance spots on the way).
+  for (const [start, side, lateral] of [
+    [p1, "right", -0.1],
+    [p3, "left", 0],
+  ] as const) {
+    const a = p0.follow[side].position,
+      b = p4.follow[side].position;
     const own = rotatePoint(
       { x: b.x - a.x, y: b.y - a.y },
       -start.follow.orientation,
@@ -106,7 +124,10 @@ test("Ocho: pivot on left, walk back on right, pivot the other way, walk back on
   );
 });
 
-test("Ocho: compact pivots retain the unchanged hold limits and flat rise without shaping", () => {
+test("Ocho: compact pivots retain the unchanged hold limits and flat rise, with under 3 cm of shaping", () => {
+  for (const step of ocho.steps)
+    if (step.bodyOffset)
+      assert.ok(Math.hypot(step.bodyOffset.x, step.bodyOffset.y) < 0.03);
   for (const options of [{}, { footEasing: footEase }])
     for (let beat = 0; beat <= 4; beat += 1 / 256) {
       const p = poseAtBeat(ocho, beat, options),
@@ -116,8 +137,6 @@ test("Ocho: compact pivots retain the unchanged hold limits and flat rise withou
       assert.ok(p.follow.orientation >= 150 && p.follow.orientation <= 210);
       close(p.lead.rise, 0);
       close(p.follow.rise, 0);
-      assert.equal(p.lead.bodyOffset, undefined);
-      assert.equal(p.follow.bodyOffset, undefined);
       assert.ok(
         Math.hypot(f.x - l.x - 0.1, f.y - l.y - 0.4) <= 0.2,
         `Hold error at ${beat}`,
