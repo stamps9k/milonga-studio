@@ -227,10 +227,10 @@ test("assembleFigure: a step's swivel point, body arc, steady body and chest tur
   assert.equal(curved.bodyArc, true);
   assert.equal("bodyArc" in straight, false);
   db.prepare(
-    "UPDATE dance_steps SET steady_body = 1, chest_turn = 90 WHERE id = ?",
+    "UPDATE dance_steps SET steady_body = 0, chest_turn = 90 WHERE id = ?",
   ).run(firstStep.id);
   const [steady, plainBody] = assemble.assembleFigure(figureId).steps;
-  assert.equal(steady.steadyBody, true);
+  assert.equal(steady.steadyBody, false);
   assert.equal(steady.chestTurn, 90);
   assert.equal("steadyBody" in plainBody, false);
   assert.equal("chestTurn" in plainBody, false);

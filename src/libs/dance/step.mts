@@ -142,17 +142,14 @@ export interface DanceStep {
    *  fold.mts. */
   bodyArc?: boolean;
 
-  /** true when the body travels as if the stepping foot went straight
-   *  to where it lands, rather than swinging out with the foot's curve
-   *  (Movement "arc") or its passing by the standing foot. The weight
-   *  still moves across as usual; only the moving foot's detour from the
-   *  straight line is kept out of the body's position. For a foot curving
-   *  round the standing foot on a step that takes weight, as the follow
-   *  walking round the lead in a twist turn: a real foot carries little
-   *  weight until it lands, so the body doesn't follow its curve. Left
-   *  out, the body is where the weighted feet put it, the curve
-   *  included. */
-  steadyBody?: boolean;
+  /** false when the body follows the weighted feet the whole way,
+   *  swinging out with the stepping foot's curve (Movement "arc") or its
+   *  passing by the standing foot. Left out, the body travels as if the
+   *  stepping foot went straight to where it lands: the weight still
+   *  moves across as usual, but the moving foot's detour from that
+   *  straight line is kept out of the body's position, since a real foot
+   *  carries little weight until it lands. */
+  steadyBody?: false;
 
   /** How far the chest, shoulders and hold are turned from the hips at
    *  the end of this step, in degrees clockwise (negative anticlockwise),

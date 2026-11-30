@@ -320,14 +320,15 @@ the owner before building more on top of them.
   doesn't say how much of it is travel round a curve rather than a pivot
   over the foot: applied to every turning step, half-turn pivots like the
   Weave's swung the body far off its feet.
-- The body is the weighted average of the feet, so a weighted step's foot
-  curving round the standing foot (or passing it) pulls the body out with
-  it, by its share of the weight. A step that says `steadyBody`
-  (provisional) moves the body as if the foot went straight to where it
-  lands (added to `bodyOffset` in playback), because a real foot carries
-  little weight until it lands. It is opt-in because the catalogue was
-  fitted with bodies that follow the feet: applied to every step, 16 tests
-  across about eight figures failed, mostly by small margins.
+- The body is the weighted average of the feet. While a weighted step's
+  foot curves round the standing foot or passes it, the weight is retimed
+  (provisional): it moves onto the foot only as far as brings the body
+  nearest where it would be had the foot gone straight to its landing
+  (playback), because a real foot carries little weight until it lands.
+  Retiming the weight rather than offsetting the body keeps support under
+  the body, so the balance check still measures a real lean. A step can
+  say `steadyBody: false` to move the weight at an even rate, the body
+  then swinging out with the foot.
 - Each dancer has one facing for the hips and feet (`orientation`); a step's
   `chestTurn` (provisional, at most 90° either way, `MAX_CHEST_TURN`) turns
   the chest, shoulders and hold from it, changing steadily over the step and

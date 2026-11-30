@@ -229,7 +229,7 @@ function seedFigure(figure: AuthoredFigure): SeededFigure {
       step.footDirection ?? null,
       step.swivel ?? null,
       step.bodyArc ? 1 : 0,
-      step.steadyBody ? 1 : 0,
+      step.steadyBody === false ? 0 : 1,
       step.chestTurn ?? 0,
       step.rise,
       step.riseTiming ?? "even",

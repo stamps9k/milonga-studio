@@ -161,7 +161,7 @@
     },
     "steadyBody": {
       "type": "boolean",
-      "description": "true: the body travels as if the stepping foot went straight to where it lands, instead of swinging out with a curved path or the foot's passing by the standing foot. For a foot curving round the standing foot on a step that takes weight (the follow walking round the lead in a twist turn). Needs a step that takes weight."
+      "description": "false: the body follows the weighted feet the whole way, swinging out with a curved path or the foot's passing by the standing foot. Default (true): the body travels as if the stepping foot went straight to where it lands. Only on a step that takes weight."
     },
     "chest": {
       "$ref": "#/definitions/turn",

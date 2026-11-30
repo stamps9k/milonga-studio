@@ -78,7 +78,7 @@
         },
         "label": "forward in CBMP, outside partner",
         "bodyOffset": {
-          "right": 0.08
+          "right": 0.07
         },
         "path": "auto"
       }

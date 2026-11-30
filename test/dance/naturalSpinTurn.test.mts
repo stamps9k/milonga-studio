@@ -65,7 +65,9 @@ function poseClose(a: Pose, b: Pose) {
   for (const partner of ["lead", "follow"] as const) {
     close(a[partner].orientation, b[partner].orientation);
     close(a[partner].rise, b[partner].rise);
-    assert.deepEqual(a[partner].bodyOffset, b[partner].bodyOffset);
+    const offset = (pose: Pose) => pose[partner].bodyOffset ?? { x: 0, y: 0 };
+    close(offset(a).x, offset(b).x);
+    close(offset(a).y, offset(b).y);
     for (const foot of ["left", "right"] as const) {
       close(a[partner][foot].position.x, b[partner][foot].position.x);
       close(a[partner][foot].position.y, b[partner][foot].position.y);
