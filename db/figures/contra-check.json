@@ -3,7 +3,7 @@
   "style": "waltz",
   "time": "3/4",
   "name": "Contra Check",
-  "notes": "Owner's beginner practice version: a compact LF forward / follow RF back check in CBMP on 1, held through 2 and 3, with the bodies turned slightly left and a small lowering. This is the check only, not the standard exit to promenade; follow it with either Contra Check Recovery. The cross marks the deliberate CBMP foot order. Reviewed by the owner (2026-11-19).",
+  "notes": "Owner's beginner practice version: a compact LF forward / follow RF back check in CBMP on 1, held through 2 and 3, with the bodies turned slightly left and a small lowering. This is the check only, not the standard exit to promenade; follow it with either Contra Check Recovery. The cross marks the deliberate CBMP foot order. Reviewed by the owner (2026-11-19). Provisional: its turns are flat (\"middle\" swivel), keeping the standing feet on the stance's spots.",
   "steps": [
     {
       "lead": {
@@ -21,7 +21,8 @@
         "footwork": "HT",
         "cross": true,
         "label": "forward in CBMP, check",
-        "rise": -0.03
+        "rise": -0.03,
+        "swivel": "middle"
       },
       "follow": {
         "go": {
@@ -38,7 +39,8 @@
         "footwork": "TH",
         "cross": true,
         "label": "back in CBMP, check",
-        "rise": -0.03
+        "rise": -0.03,
+        "swivel": "middle"
       },
       "beat": 1
     },

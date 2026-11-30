@@ -27,7 +27,7 @@ export type Contact = "floor" | "air";
 
 /** The point of the foot a turn on the floor pivots about (see
  *  DanceStep.swivel). */
-export type SwivelPoint = "ball" | "heel";
+export type SwivelPoint = "ball" | "heel" | "middle";
 
 /**
  * When, within a step, the weight moves onto the stepping foot:
@@ -126,12 +126,12 @@ export interface DanceStep {
   footDirection?: number;
 
   /** Where on the foot a foot turning on the floor pivots during this
-   *  step: the ball or the heel. It applies to the step's own foot when
-   *  the step turns it on the spot (a pivot, or "in place"), and to the
-   *  standing foot as it swivels with the body during the step, until
-   *  that foot sets off on a step of its own. Left out, a foot turns
-   *  about the middle of its footprint, as every step did before this
-   *  field existed. See swivelShift in fold.mts. */
+   *  step. It applies to the step's own foot when the step turns it on
+   *  the spot (a pivot, or "in place"), and to the standing foot as it
+   *  swivels with the body during the step, until that foot sets off on
+   *  a step of its own. Left out, the ball (DEFAULT_SWIVEL_POINT);
+   *  "middle" turns the foot flat, about the middle of its footprint,
+   *  which keeps its position. See swivelShift in fold.mts. */
   swivel?: SwivelPoint;
 
   /** How the body travels on a step that turns and takes weight. Left

@@ -4,7 +4,7 @@
   "style": "tango",
   "time": "2/4",
   "slow": 1,
-  "notes": "Book Open Reverse Turn, Lady Outside, with the closed finish (Q Q S Q Q S, 3/4 turn to the left), as the owner dances it after the Back Corté; the lead-in steps in the owner's video aren't danced. The owner approved the shape from a sketch. The follow pivots on her right on 2 and steps forward in CBMP outside the lead on 3. Provisional: step sizes, the turn split (1/4 on 2, 1/8 on 3, 1/4 on 4, 1/8 on 5, none on the close), foot pointing on 2, the pelvis offsets on 3 and 4, and the foot routes.",
+  "notes": "Book Open Reverse Turn, Lady Outside, with the closed finish (Q Q S Q Q S, 3/4 turn to the left), as the owner dances it after the Back Corté; the lead-in steps in the owner's video aren't danced. The owner approved the shape from a sketch. The follow pivots on her right on 2 and steps forward in CBMP outside the lead on 3. Provisional: step sizes, the turn split (1/4 on 2, 1/8 on 3, 1/4 on 4, 1/8 on 5, none on the close), foot pointing on 2, the pelvis offsets on 3 and 4, and the foot routes. Provisional: turns flat (\"middle\" swivel) until refitted for the ball.",
   "steps": [
     {
       "length": "Q",
@@ -37,7 +37,8 @@
           "left": "1/8"
         },
         "label": "side",
-        "path": "around the standing foot"
+        "path": "around the standing foot",
+        "swivel": "middle"
       },
       "follow": {
         "go": {
@@ -51,7 +52,8 @@
           "left": "1/8"
         },
         "label": "side and slightly forward",
-        "path": "around the standing foot"
+        "path": "around the standing foot",
+        "swivel": "middle"
       }
     },
     {
@@ -66,7 +68,8 @@
         },
         "label": "back in CBMP, partner outside",
         "path": "around the front",
-        "pathSetOff": 180
+        "pathSetOff": 180,
+        "swivel": "middle"
       },
       "follow": {
         "go": {
@@ -80,7 +83,8 @@
         "bodyOffset": {
           "right": 0.07
         },
-        "path": "auto"
+        "path": "auto",
+        "swivel": "middle"
       }
     },
     {
@@ -97,7 +101,8 @@
         "bodyOffset": {
           "right": -0.02
         },
-        "path": "auto"
+        "path": "auto",
+        "swivel": "middle"
       },
       "follow": {
         "go": {
@@ -107,7 +112,8 @@
         "turn": {
           "left": "1/4"
         },
-        "label": "forward, turning left"
+        "label": "forward, turning left",
+        "swivel": "middle"
       }
     },
     {
@@ -120,7 +126,8 @@
         "turn": {
           "left": "1/8"
         },
-        "label": "side and slightly forward"
+        "label": "side and slightly forward",
+        "swivel": "middle"
       },
       "follow": {
         "go": {
@@ -132,7 +139,8 @@
         },
         "label": "side and slightly back",
         "path": "around the back",
-        "pathSetOff": 180
+        "pathSetOff": 180,
+        "swivel": "middle"
       }
     },
     {

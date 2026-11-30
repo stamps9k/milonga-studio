@@ -1,11 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import {
-  FigureError,
-  STANCE_WIDTH,
-  defineFigure,
-} from "../../src/libs/dance/authoring.mts";
+import { FigureError, defineFigure } from "../../src/libs/dance/authoring.mts";
 import type { StepRow } from "../../src/libs/dance/authoring.mts";
 import {
   SWIVEL_POINT_AHEAD,
@@ -100,17 +96,27 @@ test("swivel: a pivot on the ball keeps the ball still, a pivot on the heel the 
     });
     trailsAgree(f);
   }
-  // Without one, the foot turns about its middle, as before.
-  const plain = figure([
-    { follow: { go: "pivot", turn: { left: "1/4" } }, length: "Q" },
-  ]);
-  near(plain.endPose.follow.left.position, { x: 0.2, y: 0.4 });
+  // Left out, the foot turns about its ball; "middle" turns it flat,
+  // keeping its position.
+  const pivot = (swivel?: SwivelPoint) =>
+    figure([
+      {
+        follow: {
+          go: "pivot",
+          turn: { left: "1/4" },
+          ...(swivel ? { swivel } : {}),
+        },
+        length: "Q",
+      },
+    ]).endPose.follow.left.position;
+  near(pivot(), pivot("ball"));
+  near(pivot("middle"), { x: 0.2, y: 0.4 });
 });
 
 test("swivel: the weight is over the ball while the foot turns on it, and moves there and back gradually", () => {
   // She stands on her left foot while he walks: a beat, then a quarter
   // turn left on its ball over the next, then two more beats.
-  const rows = (swivel?: "ball"): StepRow[] => [
+  const rows = (swivel: "ball" | "middle"): StepRow[] => [
     { beat: 1, lead: { go: "forward", by: 0.1 } },
     {
       beat: 2,
@@ -118,7 +124,7 @@ test("swivel: the weight is over the ball while the foot turns on it, and moves 
         go: "pivot",
         turn: { left: "1/4" },
         duration: 1,
-        ...(swivel ? { swivel } : {}),
+        swivel,
       },
     },
     { beat: 3, lead: { go: "forward", by: 0.1 } },
@@ -147,7 +153,7 @@ test("swivel: the weight is over the ball while the foot turns on it, and moves 
     previous = now;
   }
   // Turning about the middle, the weight stays over the middle.
-  const plain = figure(rows());
+  const plain = figure(rows("middle"));
   for (let i = 0; i <= 32; i++)
     near(
       bodyPosition(poseAtBeat(plain, i / 8).follow),
@@ -216,50 +222,45 @@ test("swivel: a standing foot stops turning about its ball once it moves off on 
   trailsAgree(f);
 });
 
-test("swivel: steps after one are measured from where the foot ended up", () => {
-  // His right foot turns a quarter right about its ball, then his left
-  // closes to it: it lands beside the right foot where it now is.
+test("swivel: a foot is put down short of its place by the swivels to come, and comes to rest there", () => {
+  // He steps forward onto his left foot, then turns a quarter right on
+  // its ball. The file puts the foot at (-0.1, 0.3).
   const f = figure([
+    { lead: { go: "forward", foot: "L", by: 0.3 }, length: "Q" },
     {
-      lead: {
-        go: "in place",
-        foot: "R",
-        turn: { right: "1/4" },
-        swivel: "ball",
-      },
+      lead: { go: "pivot", foot: "L", turn: { right: "1/4" } },
       length: "Q",
     },
-    { lead: "close", length: "Q" },
   ]);
-  const right = f.endPose.lead.right.position;
-  near(right, {
-    x: 0.1 - SWIVEL_POINT_AHEAD.ball,
-    y: SWIVEL_POINT_AHEAD.ball,
+  // Turning from north to east about a ball 6 cm ahead moves the middle
+  // 6 cm west and 6 cm north, so it lands that far short.
+  const ahead = SWIVEL_POINT_AHEAD.ball;
+  near(poseAtBeat(f, 1).lead.left.position, {
+    x: -0.1 + ahead,
+    y: 0.3 - ahead,
   });
-  // Facing east, his left is north.
-  near(f.endPose.lead.left.position, { x: right.x, y: right.y + STANCE_WIDTH });
+  near(f.endPose.lead.left.position, { x: -0.1, y: 0.3 });
+  // The ball stays where it was put down while he turns.
+  for (const pose of samples(f, 1, 2))
+    near(pivotPoint(pose.lead, "left", "ball"), { x: -0.1 + ahead, y: 0.3 });
   trailsAgree(f);
 });
 
-test("swivel: a close after the standing foot turned about its ball lands beside it", () => {
+test("swivel: a foot standing from the start of the figure moves off its stance spot", () => {
+  // His left foot stands from the start while he steps forward onto his
+  // right, turning a quarter right. The figure never puts it down, so it
+  // can't be placed for the swivel: it ends a ball's turn from where the
+  // stance has it.
   const f = figure([
     {
-      lead: {
-        go: "forward",
-        foot: "R",
-        by: 0.3,
-        turn: { right: "1/4" },
-        swivel: "ball",
-      },
+      lead: { go: "forward", foot: "R", by: 0.3, turn: { right: "1/4" } },
       length: "Q",
     },
-    { lead: { go: "in place", foot: "L" }, length: "Q" },
-    { lead: "close", length: "Q" },
   ]);
-  const left = f.endPose.lead.left.position;
-  near(left, { x: -0.1 - SWIVEL_POINT_AHEAD.ball, y: SWIVEL_POINT_AHEAD.ball });
-  // Facing east, his right is south.
-  near(f.endPose.lead.right.position, { x: left.x, y: left.y - STANCE_WIDTH });
+  near(f.endPose.lead.left.position, {
+    x: -0.1 - SWIVEL_POINT_AHEAD.ball,
+    y: SWIVEL_POINT_AHEAD.ball,
+  });
   trailsAgree(f);
 });
 

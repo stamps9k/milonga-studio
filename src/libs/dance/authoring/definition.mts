@@ -165,13 +165,12 @@ export interface MoveOptions {
    *  (swivelStandingFoot in fold.mts). Owner's request, 2026-11-17. */
   pointing?: Turn;
   /** Where on the foot a turn on the floor pivots during this step:
-   *  "ball" or "heel" (DanceStep.swivel). It turns the step's own foot
-   *  about that point when the step turns it on the spot ("in place" or
-   *  "pivot"), and the standing foot as it swivels with the body, until
-   *  that foot moves off on a step of its own. Default: about the middle
-   *  of the foot, which keeps its position. A twist turn on the ball of
-   *  the right foot: `{ "go": "in place", "foot": "R", "turn": ...,
-   *  "swivel": "ball" }`. */
+   *  "ball", "heel" or "middle" (DanceStep.swivel). It turns the step's
+   *  own foot about that point when the step turns it on the spot ("in
+   *  place" or "pivot"), and the standing foot as it swivels with the
+   *  body, until that foot moves off on a step of its own. Default: the
+   *  ball. "middle" turns the foot flat, keeping its position. A heel
+   *  turn: `{ "go": "close", "turn": ..., "swivel": "heel" }`. */
   swivel?: SwivelPoint;
   /** How the body travels on a step that turns and takes weight
    *  (DanceStep.bodyArc). Default: round an arc turning with the step,

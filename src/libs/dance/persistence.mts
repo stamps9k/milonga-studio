@@ -1,6 +1,6 @@
 import { stepOverlapError } from "./overlap.mts";
 import type { Dance } from "./dance.mts";
-import type { Figure, DanceStep, Movement } from "./step.mts";
+import type { Figure, DanceStep, Movement, SwivelPoint } from "./step.mts";
 import type { Pose, PartnerPose, FootState, Point2D } from "./pose.mts";
 import type { FloorTransform, Sequence } from "./sequence.mts";
 import { applyTransform } from "./floor.mts";
@@ -14,8 +14,11 @@ import { entriesToSequence } from "./serialize.mts";
  *  `steadyBody: true`, so their steps are read with that old default.
  *  Version 3: a turning step's body goes round an arc unless the step
  *  says `bodyArc: false` (DanceStep.bodyArc); earlier versions went
- *  straight unless a step said `bodyArc: true`. */
-export const DANCE_SCHEMA_VERSION = 3;
+ *  straight unless a step said `bodyArc: true`.
+ *  Version 4: a foot turning on the floor turns about its ball unless the
+ *  step says otherwise (DanceStep.swivel); earlier versions turned it
+ *  about its middle unless a step said "ball" or "heel". */
+export const DANCE_SCHEMA_VERSION = 4;
 // Resource limits for files, local records and decompressed links. They bound
 // renderer work, not dance technique. In particular, total beats are bounded
 // because the metronome allocates a click for every half beat.
@@ -120,6 +123,16 @@ function steadyBody(
   const steady = value ?? version >= 2;
   return steady ? {} : { steadyBody: false };
 }
+/** DanceStep.swivel. Before version 4 a step without it turned the foot
+ *  about its middle, so those read as "middle". */
+function swivel(
+  value: unknown,
+  path: string,
+  version: number,
+): { swivel?: SwivelPoint } {
+  if (value === undefined) return version < 4 ? { swivel: "middle" } : {};
+  return { swivel: choice(value, ["ball", "heel", "middle"], path) };
+}
 function pose(value: unknown, path: string): Pose {
   const row = record(value, path);
   return {
@@ -174,9 +187,7 @@ function step(value: unknown, path: string, version: number): DanceStep {
     ...(row.footDirection === undefined
       ? {}
       : { footDirection: angle(row.footDirection, `${path}.footDirection`) }),
-    ...(row.swivel === undefined
-      ? {}
-      : { swivel: choice(row.swivel, ["ball", "heel"], `${path}.swivel`) }),
+    ...swivel(row.swivel, `${path}.swivel`, version),
     ...bodyArc(row.bodyArc, `${path}.bodyArc`, version),
     ...steadyBody(row.steadyBody, `${path}.steadyBody`, version),
     ...chestTurn(row.chestTurn, `${path}.chestTurn`),

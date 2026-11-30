@@ -30,6 +30,8 @@ function bigTurn(turn: number, apart: number, path?: string) {
               go,
               foot: "L",
               turn: { left: `${turn}/360` },
+              // The standing foot turns flat, so the geometry above holds.
+              swivel: "middle",
               ...(path ? { path } : {}),
             },
           },

@@ -4,14 +4,14 @@
   "time": "2/4",
   "slow": 1,
   "start": "tango promenade",
-  "notes": "The book Natural Twist Turn (owner's request): the man crosses behind and twists 5/8 over 5-6 while the lady walks round him: RF fwd facing LOD, LF fwd facing about DW, RF fwd in CBMP outside him, LF fwd and swivel to PP. Owner-approved deviation: on 5 she faces about 15 degrees past Wall (and on 4 a little short of DW), so 6 can turn 3/8 and swivel almost the full 1/4. Provisional: her chest turning up to about 15 degrees towards him (the chart gives no chest angle), and the split of his 5/8 (1/4 then 5/16).",
+  "notes": "The book Natural Twist Turn (owner's request): the man crosses behind and twists 5/8 over 5-6 while the lady walks round him: RF fwd facing LOD, LF fwd facing about DW, RF fwd in CBMP outside him, LF fwd and swivel to PP. Owner-approved deviation: on 5 she faces about 15 degrees past Wall (and on 4 a little short of DW), so 6 can turn 3/8 and swivel almost the full 1/4. Provisional: her chest turning up to about 15 degrees towards him (the chart gives no chest angle), and the split of his 5/8 (1/4 then 5/16). Provisional: turns flat (\"middle\" swivel) until refitted for the ball.",
   "steps": [
     {
       "beat": 1,
       "lead": {
         "go": {
-          "forward": 0.2983990616607231,
-          "right": -0.29839906166072305
+          "forward": 0.2983990616606706,
+          "right": -0.29839906166069463
         },
         "label": "to side"
       },
@@ -27,8 +27,8 @@
       "beat": 2,
       "lead": {
         "go": {
-          "forward": 0.6718483758531404,
-          "right": -0.8130615792887368
+          "forward": 0.6718483758530893,
+          "right": -0.8130615792887156
         },
         "cross": true,
         "label": "forward and across in CBMP"
@@ -50,25 +50,27 @@
       "hold": "closed, follow turned 1/8 right",
       "lead": {
         "go": {
-          "forward": 0.6134493141924173,
-          "right": -0.3146625176280137
+          "forward": 0.5083784678296556,
+          "right": -0.2579959993000612
         },
         "turn": {
           "right": "1/4"
         },
         "path": "around the standing foot",
-        "label": "to side"
+        "label": "to side",
+        "swivel": "middle"
       },
       "follow": {
         "go": {
-          "forward": 0.20341346260190793,
-          "right": 0.37406508486590334
+          "forward": 0.2034134626019079,
+          "right": 0.37406508486590323
         },
         "turn": {
           "right": "1/8"
         },
         "label": "forward",
-        "path": "around the back"
+        "path": "around the back",
+        "swivel": "middle"
       }
     },
     {
@@ -76,8 +78,8 @@
       "hold": "closed, follow turned 1/8 right",
       "lead": {
         "go": {
-          "forward": 0.16970562748477128,
-          "right": -0.5745584412271572
+          "forward": 0.21213203413072537,
+          "right": -0.4721320344372687
         },
         "turn": {
           "right": "3/16"
@@ -88,12 +90,13 @@
         "weight": 0.5,
         "cross": true,
         "path": "around the back",
-        "label": "crosses behind, split weight"
+        "label": "crosses behind, split weight",
+        "swivel": "middle"
       },
       "follow": {
         "go": {
           "forward": 0.19760646369064833,
-          "right": -0.3043354912722494
+          "right": -0.30433549127224935
         },
         "turn": {
           "right": 0.10627876928322988
@@ -102,7 +105,8 @@
           "right": 0.005669398724683157
         },
         "label": "forward",
-        "bodyArc": true
+        "bodyArc": true,
+        "swivel": "middle"
       }
     },
     {
@@ -120,8 +124,8 @@
       },
       "follow": {
         "go": {
-          "forward": 0.30713123312354973,
-          "right": -0.43554985125289636
+          "forward": 0.30713123312354956,
+          "right": -0.435549851252896
         },
         "turn": {
           "right": 0.18534327944310133
@@ -132,7 +136,8 @@
         "label": "forward in CBMP, outside partner",
         "path": "around the back",
         "bodyArc": true,
-        "cross": true
+        "cross": true,
+        "swivel": "middle"
       }
     },
     {
@@ -151,8 +156,8 @@
       },
       "follow": {
         "go": {
-          "forward": 0.7650487082668341,
-          "right": -0.19067893599680188
+          "forward": 0.765048708266834,
+          "right": -0.1906789359968021
         },
         "turn": {
           "right": 0.33863030997311416
@@ -163,15 +168,16 @@
         "duration": 0.3652604762750898,
         "label": "forward",
         "path": "around the standing foot",
-        "bodyArc": true
+        "bodyArc": true,
+        "swivel": "middle"
       }
     },
     {
       "beat": 4.8481,
       "lead": {
         "go": {
-          "forward": 0.3372028807139674,
-          "right": -0.044534484030239796
+          "forward": 0.33720288076669863,
+          "right": -0.04453448394133271
         },
         "foot": "L",
         "weight": false,
@@ -188,15 +194,16 @@
           "right": 0.24474764130055462
         },
         "duration": 0.13473952372491022,
-        "label": "swivel into promenade"
+        "label": "swivel into promenade",
+        "swivel": "middle"
       }
     },
     {
       "beat": 4.86526047627509,
       "follow": {
         "go": {
-          "forward": -0.1551027432289982,
-          "right": 0.2538034207572045
+          "forward": -0.1551027432289981,
+          "right": 0.25380342075720447
         },
         "foot": "R",
         "weight": false,

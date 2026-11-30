@@ -4,7 +4,7 @@
   "style": "tango",
   "time": "2/4",
   "slow": 1,
-  "notes": "Owner's description: walk forward slow, slow; then quick, quick into promenade. Walks and Progressive Link as in the book (the owner's video matches): on the first quick he steps forward in CBMP and she back; on the second his right foot lands beside and slightly behind his left with little travel, while she steps to the side turning 1/4 right into promenade. He doesn't turn. Walks are straight (real tango walks curve gradually left), with no rise. Provisional: step sizes, and her back step setting off straight back past his right foot. 2/4: a slow is one beat.",
+  "notes": "Owner's description: walk forward slow, slow; then quick, quick into promenade. Walks and Progressive Link as in the book (the owner's video matches): on the first quick he steps forward in CBMP and she back; on the second his right foot lands beside and slightly behind his left with little travel, while she steps to the side turning 1/4 right into promenade. He doesn't turn. Walks are straight (real tango walks curve gradually left), with no rise. Provisional: step sizes, and her back step setting off straight back past his right foot. 2/4: a slow is one beat. Provisional: turns flat (\"middle\" swivel) until refitted for the ball.",
   "steps": [
     {
       "both": "forward",
@@ -65,7 +65,8 @@
         "turn": {
           "right": "1/4"
         },
-        "label": "side and slightly back, turning to promenade"
+        "label": "side and slightly back, turning to promenade",
+        "swivel": "middle"
       }
     }
   ],

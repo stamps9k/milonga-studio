@@ -585,9 +585,12 @@ test("poseAtBeat: steps are applied in beat order regardless of the order they'r
 });
 
 test("poseAtBeat: a pivot (zero-distance step) turns the frame without moving the foot", () => {
+  // Turning flat, about the middle of the foot (a pivot on the ball,
+  // the default, moves the middle: swivel.test.mts).
   const pivot = singleLeadStepFigure({
     movement: { type: "straight", direction: 0, distance: 0 },
     orientation: 90,
+    swivel: "middle",
   });
   const mid = poseAtBeat(pivot, 0.5);
   pointClose(mid.lead.left.position, { x: 0, y: 0 });
