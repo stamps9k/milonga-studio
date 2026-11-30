@@ -4,7 +4,7 @@
   "style": "tango",
   "time": "2/4",
   "slow": 1,
-  "notes": "Owner's description: S Q Q S from tango promenade (after Two Walks and Progressive Link) into closed hold, ready for the Back Corté. As in the book: side in promenade, forward and across in CBMP, then he steps side and slightly forward while she steps side and slightly back turning 1/4 left into closed position, and they close. He doesn't turn. The inner feet step through with the hips kept close. Provisional: step sizes and the curved routes of both outer feet on step 3. 2/4: a slow is one beat. Provisional: turns flat (\"middle\" swivel) until refitted for the ball.",
+  "notes": "Owner's description: S Q Q S from tango promenade (after Two Walks and Progressive Link) into closed hold, ready for the Back Corté. As in the book: side in promenade, forward and across in CBMP, then he steps side and slightly forward while she steps side and slightly back turning 1/4 left into closed position, and they close. He doesn't turn. The inner feet step through with the hips kept close. Provisional: step sizes and the curved routes of both outer feet on step 3. 2/4: a slow is one beat.",
   "start": "tango promenade",
   "steps": [
     {
@@ -16,8 +16,8 @@
           "right": -0.29497474683058317
         },
         "bodyOffset": {
-          "forward": 0.0878226622233692,
-          "right": 0.08782266222336922
+          "forward": 0.0861,
+          "right": 0.0964
         },
         "pointing": {
           "left": "1/8"
@@ -29,8 +29,8 @@
           "right": 0.42296464556281665
         },
         "bodyOffset": {
-          "forward": 0.08782266222336922,
-          "right": -0.08782266222336921
+          "forward": 0.0788,
+          "right": -0.0743
         },
         "pointing": {
           "right": "1/8"
@@ -47,8 +47,8 @@
         },
         "cross": true,
         "bodyOffset": {
-          "forward": -0.03889087296526011,
-          "right": -0.03889087296526012
+          "forward": -0.0158,
+          "right": -0.0797
         },
         "pointing": {
           "left": "1/8"
@@ -61,8 +61,8 @@
         },
         "cross": true,
         "bodyOffset": {
-          "forward": -0.03889087296526012,
-          "right": 0.038890872965260115
+          "forward": -0.0629,
+          "right": 0.0658
         },
         "pointing": {
           "right": "1/8"
@@ -90,8 +90,7 @@
         },
         "label": "side and slightly back, turning to closed position",
         "path": "around the back",
-        "pathSetOff": 70,
-        "swivel": "middle"
+        "pathSetOff": 70
       }
     },
     {
