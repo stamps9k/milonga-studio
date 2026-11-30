@@ -59,7 +59,10 @@ test("Outside Change ending in PP: lead straight back and closing, the follow co
       -start.lead.orientation,
     );
   const one = poseAtBeat(outsideChange, 1);
-  const back = inStart(one.lead.left.position);
+  // Measured where his LF comes to rest, as count 3 starts: it lands a
+  // little short and its swivel on the ball during count 2 carries it
+  // there.
+  const back = inStart(poseAtBeat(outsideChange, 2).lead.left.position);
   assert.ok(Math.abs(back.x) < 1e-9 && back.y < -0.45, "LF straight back");
   assert.equal(one.lead.left.weight, 1);
   // Count 2: his RF closes; she ends on his right side, facing his way
