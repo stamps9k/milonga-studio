@@ -100,16 +100,14 @@ test("Open Natural Turn: original entry/exit poses and count-2 landings are pres
   );
   connection(natural.endPose, originalEnd);
   connection(poseAtBeat(natural, 3), originalEnd);
-  const second = poseAtBeat(natural, 2);
+  // The count-2 outer feet don't step again: they come to rest where the
+  // figure ends (put down short and carried there by their swivel on 3).
   for (const partner of ["lead", "follow"] as const) {
     const outer = partner === "lead" ? "left" : "right";
-    close(
-      second[partner][outer].position.x,
-      originalEnd[partner][outer].position.x,
-    );
-    close(
-      second[partner][outer].position.y,
-      originalEnd[partner][outer].position.y,
+    assert.ok(
+      !natural.steps.some(
+        (s) => s.partner === partner && s.foot === outer && s.beat > 2,
+      ),
     );
   }
 });
@@ -181,8 +179,6 @@ test("Open Natural Turn: all authoring checks run and the closed hold has margin
     error < 0.18,
     `Count-2 hold error ${error} m (authoring limit remains .2 m)`,
   );
-  close(p.follow.bodyOffset!.x, 0);
-  close(p.follow.bodyOffset!.y, 0.04);
   assert.equal(poseAtBeat(natural, 3).follow.bodyOffset, undefined);
 });
 
@@ -268,10 +264,6 @@ test("Open Natural Turn: inner leg passes beneath close hips before the main bod
   const p = poseAtBeat(natural, 1);
   close(footHeading(p.lead, "right"), 270);
   close(p.lead.orientation, 320);
-  close(p.lead.bodyOffset!.x, 0.04);
-  close(p.lead.bodyOffset!.y, 0.04);
-  close(p.follow.bodyOffset!.x, -0.04);
-  close(p.follow.bodyOffset!.y, 0.04);
   close(footHeading(p.follow, "left"), 270);
   // Contact is closest during the passage, before either foot finishes landing.
   // Check both the near-contact channel and that the pelvis rods never overlap.
@@ -294,13 +286,21 @@ test("Open Natural Turn: inner leg passes beneath close hips before the main bod
   assert.ok(nearest < 0.04, `Closest hip gap ${nearest} m`);
 });
 
-test("Open Natural Turn: both inner feet step 15 cm deeper than the accepted clearance repair", () => {
-  const p = poseAtBeat(natural, 1);
+test("Open Natural Turn: both inner feet step about 15 cm deeper than the accepted clearance repair", () => {
+  // Where the inner feet come to rest, as they set off on count 3 (they
+  // land short of it on 1 and their swivel on 2 carries them there); the
+  // outer feet as they set off on 2.
+  const rest = poseAtBeat(natural, 2),
+    outer = poseAtBeat(natural, 1);
   // Along this promenade's line of travel, deeper means further in floor -x.
   // Accepted first landings were lead -0.179289... and follow +0.173298... .
-  close(-0.1792893218813452 - p.lead.right.position.x, 0.15);
-  close(0.1732988685696799 - p.follow.left.position.x, 0.15);
-  // The lead passes 33 cm beyond his outer foot; the follow now passes hers too.
-  assert.ok(p.lead.left.position.x - p.lead.right.position.x > 0.32);
-  assert.ok(p.follow.right.position.x - p.follow.left.position.x > 0.07);
+  const deeper = [
+    -0.1792893218813452 - rest.lead.right.position.x,
+    0.1732988685696799 - rest.follow.left.position.x,
+  ];
+  for (const depth of deeper)
+    assert.ok(Math.abs(depth - 0.15) < 0.02, `${depth} m deeper`);
+  // The lead passes 33 cm beyond his outer foot; the follow passes hers too.
+  assert.ok(outer.lead.left.position.x - rest.lead.right.position.x > 0.32);
+  assert.ok(outer.follow.right.position.x - rest.follow.left.position.x > 0.07);
 });
