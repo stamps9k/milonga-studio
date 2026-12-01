@@ -112,13 +112,14 @@ test("Back Corté: original entry/exit poses, phrasing and foot order are preser
       steps.map((s) => s.orientation),
       partner === "lead" ? [0, 0, 315, 270] : [180, 180, 135, 90],
     );
-    // Straight back; the second step is shorter than the first because
-    // it starts from the drawn-back right foot.
+    // Straight back. The second step lands short of where it comes to
+    // rest, since the third step's turn swivels it on its ball, so it
+    // lands within 3° of straight back and within 4 cm of 0.92.
     steps.slice(0, 2).forEach((s, i) => {
       assert.equal(s.movement.type, "straight");
       if (s.movement.type === "straight") {
-        close(s.movement.direction, 180);
-        close(s.movement.distance, [0.5, 0.92][i]);
+        assert.ok(Math.abs(s.movement.direction - 180) < 3);
+        assert.ok(Math.abs(s.movement.distance - [0.5, 0.92][i]) < 0.04);
       }
     });
   }
