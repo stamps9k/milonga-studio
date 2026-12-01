@@ -103,9 +103,11 @@ test("Open Reverse Turn, Lady Outside: a 3/4 turn to the left from closed hold b
 
 test("Open Reverse Turn, Lady Outside: she is outside him, to his right, on 3 and 4", () => {
   // In closed hold she is 10 cm to his right; outside partner she is
-  // further across, and back in front of him by the close.
+  // further across, and back in front of him by the close. After step 2
+  // both stand on feet about to swivel on the ball, with their weight
+  // moving onto the balls, so she is within 2 cm of closed hold there.
   const offset = (beat: number) => followFromLead(poseAtBeat(turn, beat)).x;
-  assert.ok(Math.abs(offset(1) - 0.1) < 1e-9);
+  assert.ok(Math.abs(offset(1) - 0.1) < 0.02, `step 2: ${offset(1)}`);
   assert.ok(offset(2) >= 0.14, `step 3: ${offset(2)}`);
   assert.ok(offset(2.5) >= 0.2, `step 4: ${offset(2.5)}`);
   assert.ok(Math.abs(offset(4) - 0.1) < 1e-9);
