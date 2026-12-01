@@ -4,7 +4,7 @@
   "time": "2/4",
   "slow": 1,
   "start": "tango promenade",
-  "notes": "The book Natural Twist Turn (owner's request): the man crosses behind and twists 5/8 over 5-6 while the lady walks round him: RF fwd facing LOD, LF fwd facing about DW, RF fwd in CBMP outside him, LF fwd and swivel to PP. Owner-approved deviation: on 5 she faces about 15 degrees past Wall (and on 4 a little short of DW), so 6 can turn 3/8 and swivel almost the full 1/4. Provisional: her chest turning up to about 15 degrees towards him (the chart gives no chest angle), and the split of his 5/8 (1/4 then 5/16). Provisional: turns flat (\"middle\" swivel) until refitted for the ball.",
+  "notes": "The book Natural Twist Turn (owner's request): the man crosses behind and twists 5/8 over 5-6 while the lady walks round him: RF fwd facing LOD, LF fwd facing about DW, RF fwd in CBMP outside him, LF fwd and swivel to PP. Owner-approved deviation: on 5 she faces about 15 degrees past Wall (and on 4 a little short of DW), so 6 can turn 3/8 and swivel almost the full 1/4. Provisional: her chest turning up to about 15 degrees towards him (the chart gives no chest angle), and the split of his 5/8 (1/4 then 5/16).",
   "steps": [
     {
       "beat": 1,
@@ -58,7 +58,10 @@
         },
         "path": "around the standing foot",
         "label": "to side",
-        "swivel": "middle"
+        "bodyOffset": {
+          "forward": 0.037,
+          "right": -0.062
+        }
       },
       "follow": {
         "go": {
@@ -70,7 +73,10 @@
         },
         "label": "forward",
         "path": "around the back",
-        "swivel": "middle"
+        "bodyOffset": {
+          "forward": -0.056,
+          "right": -0.027
+        }
       }
     },
     {
@@ -91,7 +97,10 @@
         "cross": true,
         "path": "around the back",
         "label": "crosses behind, split weight",
-        "swivel": "middle"
+        "bodyOffset": {
+          "forward": 0.017,
+          "right": 0.031
+        }
       },
       "follow": {
         "go": {
@@ -106,7 +115,10 @@
         },
         "label": "forward",
         "bodyArc": true,
-        "swivel": "middle"
+        "bodyOffset": {
+          "forward": -0.049,
+          "right": -0.008
+        }
       }
     },
     {
@@ -120,7 +132,11 @@
         },
         "label": "twist",
         "swivel": "ball",
-        "cross": true
+        "cross": true,
+        "bodyOffset": {
+          "forward": 0.041,
+          "right": -0.044
+        }
       },
       "follow": {
         "go": {
@@ -137,7 +153,10 @@
         "path": "around the back",
         "bodyArc": true,
         "cross": true,
-        "swivel": "middle"
+        "bodyOffset": {
+          "forward": -0.02,
+          "right": 0.022
+        }
       }
     },
     {
@@ -169,7 +188,10 @@
         "label": "forward",
         "path": "around the standing foot",
         "bodyArc": true,
-        "swivel": "middle"
+        "bodyOffset": {
+          "forward": -0.035,
+          "right": -0.03
+        }
       }
     },
     {
@@ -195,7 +217,10 @@
         },
         "duration": 0.13473952372491022,
         "label": "swivel into promenade",
-        "swivel": "middle"
+        "bodyOffset": {
+          "forward": -0.003,
+          "right": -0.025
+        }
       }
     },
     {
