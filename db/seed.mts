@@ -77,6 +77,7 @@ interface PartnerPoseSpec {
   orientation: number;
   rise: number;
   bodyOffset?: { x: number; y: number };
+  chestTurn?: number;
   left: [number, number, number, number | null]; // [x, y, weight, direction]
   right: [number, number, number, number | null];
 }
@@ -88,7 +89,7 @@ interface PoseSpec {
 
 const insertPose = db.prepare("INSERT INTO poses DEFAULT VALUES");
 const insertPartnerPose = db.prepare(
-  "INSERT INTO partner_poses (pose_id, partner, orientation, rise, body_offset_x, body_offset_y) VALUES (?, ?, ?, ?, ?, ?)",
+  "INSERT INTO partner_poses (pose_id, partner, orientation, rise, body_offset_x, body_offset_y, chest_turn) VALUES (?, ?, ?, ?, ?, ?, ?)",
 );
 const insertFootState = db.prepare(
   "INSERT INTO foot_states (pose_id, partner, foot, x, y, weight, direction) VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -136,6 +137,7 @@ function seedPose(spec: PoseSpec): number {
       p.rise,
       p.bodyOffset?.x ?? 0,
       p.bodyOffset?.y ?? 0,
+      p.chestTurn ?? 0,
     );
     for (const foot of ["left", "right"] as const) {
       const [x, y, weight, direction] = p[foot];
@@ -166,6 +168,7 @@ function poseToSpec(pose: Pose): PoseSpec {
     orientation: p.orientation,
     rise: p.rise,
     ...(p.bodyOffset ? { bodyOffset: p.bodyOffset } : {}),
+    ...(p.chestTurn !== undefined ? { chestTurn: p.chestTurn } : {}),
     left: [
       p.left.position.x,
       p.left.position.y,

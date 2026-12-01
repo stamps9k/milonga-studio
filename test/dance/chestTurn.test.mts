@@ -145,3 +145,21 @@ test("chest: refused on a step that takes no weight, beyond a quarter turn, and 
     /still turned 45° from the hips at the end/,
   );
 });
+
+test("chest: an unweighted in-place step holds the body and can keep the chest turned", () => {
+  // Like holding a check: step forward with the chest turned, hold for a
+  // slow with the free foot down and no weight change, then walk on
+  // square.
+  const figure = define([
+    { lead: { go: "forward", by: 0.3, chest: { right: "1/8" } }, length: "S" },
+    {
+      lead: { go: "in place", weight: false, chest: { right: "1/8" } },
+      length: "S",
+    },
+    { lead: { go: "forward", by: 0.3 }, length: "S" },
+  ]);
+  const slow = figureDurationBeats(figure) / 3;
+  for (const share of [0, 0.5, 1])
+    assert.equal(poseAtBeat(figure, slow * (1 + share)).lead.chestTurn, 45);
+  assert.equal(figure.endPose.lead.chestTurn, undefined);
+});

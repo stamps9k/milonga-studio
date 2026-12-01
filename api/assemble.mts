@@ -43,6 +43,7 @@ interface PartnerPoseRow {
   rise: number;
   body_offset_x: number;
   body_offset_y: number;
+  chest_turn: number;
 }
 
 interface FootStateRow {
@@ -55,7 +56,7 @@ interface FootStateRow {
 }
 
 const partnerPoseStmt = db.prepare(
-  "SELECT partner, orientation, rise, body_offset_x, body_offset_y FROM partner_poses WHERE pose_id = ?",
+  "SELECT partner, orientation, rise, body_offset_x, body_offset_y, chest_turn FROM partner_poses WHERE pose_id = ?",
 );
 const footStateStmt = db.prepare(
   "SELECT partner, foot, x, y, weight, direction FROM foot_states WHERE pose_id = ?",
@@ -104,6 +105,10 @@ export function assemblePose(poseId: number): Pose {
               y: partnerRow.body_offset_y,
             },
           }
+        : {}),
+      // 0 means square, which PartnerPose leaves out.
+      ...(partnerRow.chest_turn !== 0
+        ? { chestTurn: partnerRow.chest_turn }
         : {}),
     };
   };

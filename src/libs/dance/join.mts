@@ -15,6 +15,9 @@ import { normalizeDegrees } from "./heading.mts";
  * - facing change: how far either partner's frame would snap round at
  *   the join (the lead's is 0 by construction, since fitTransform aligns
  *   it; the follow's can differ, as after the Ocho);
+ * - chest change: how far either partner's upper body would snap round
+ *   from the hips (PartnerPose.chestTurn), when one figure ends with the
+ *   chest turned differently from how the next starts it;
  * - weighted foot: the next figure's first travelling step for a partner
  *   moves a fully loaded foot, after accounting for any explicit stationary
  *   weight changes before it. A dancer must release support before travelling.
@@ -48,6 +51,13 @@ export type JoinIssue =
       kind: "facing-change";
       partner: Partner;
       /** Signed turn in degrees, in (-180, 180]; positive is clockwise. */
+      degrees: number;
+    }
+  | {
+      kind: "chest-change";
+      partner: Partner;
+      /** Signed turn of the upper body from the hips, in degrees, in
+       *  (-180, 180]; positive is clockwise. */
       degrees: number;
     }
   | {
@@ -137,6 +147,15 @@ export function assessJoin(previousEnd: Pose, next: Figure): JoinAssessment {
     facingChange[partner] = degrees;
     if (Math.abs(degrees) > JOIN_FACING_TOLERANCE) {
       issues.push({ kind: "facing-change", partner, degrees });
+    }
+    // The chest turn is measured from the hips, so placing the figure
+    // on the floor doesn't change it.
+    const chest = signedTurn(
+      previousEnd[partner].chestTurn ?? 0,
+      placedStart[partner].chestTurn ?? 0,
+    );
+    if (Math.abs(chest) > JOIN_FACING_TOLERANCE) {
+      issues.push({ kind: "chest-change", partner, degrees: chest });
     }
   }
 

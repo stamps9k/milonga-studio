@@ -28,6 +28,13 @@ function describeFacing(issue: Extract<JoinIssue, { kind: "facing-change" }>) {
   )}° ${direction}`;
 }
 
+function describeChest(issue: Extract<JoinIssue, { kind: "chest-change" }>) {
+  const direction = issue.degrees > 0 ? "clockwise" : "anticlockwise";
+  return `${PARTNER_NAME[issue.partner]}'s upper body would snap ${Math.round(
+    Math.abs(issue.degrees),
+  )}° ${direction}`;
+}
+
 function describeWeightedFoot(
   issue: Extract<JoinIssue, { kind: "weighted-foot" }>,
 ) {
@@ -37,7 +44,8 @@ function describeWeightedFoot(
 /**
  * One line per problem, most visible first: the foot gap (as a single
  * line with the largest jump, rather than one line per foot), then
- * facing snaps, then weighted-foot starts. Empty when the join fits.
+ * facing and upper-body snaps, then weighted-foot starts. Empty when the
+ * join fits.
  */
 export function describeJoin(assessment: JoinAssessment): string[] {
   const lines: string[] = [];
@@ -48,6 +56,7 @@ export function describeJoin(assessment: JoinAssessment): string[] {
   }
   for (const issue of assessment.issues) {
     if (issue.kind === "facing-change") lines.push(describeFacing(issue));
+    if (issue.kind === "chest-change") lines.push(describeChest(issue));
   }
   for (const issue of assessment.issues) {
     if (issue.kind === "weighted-foot") lines.push(describeWeightedFoot(issue));

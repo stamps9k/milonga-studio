@@ -376,10 +376,13 @@ walking forward round the lead in a twist turn with her chest towards him.
 It's written like `turn`, at most a quarter either way, and gives the turn at
 the end of the step; it changes steadily over the step, and over the next
 step that leaves it out the chest comes back square to the hips. It needs a
-step that takes weight and goes inside a partner object, not on a row. The
+step that takes weight, or an `"in place"` step without weight, which holds
+the body where it is (a check held through its counts), and goes inside a
+partner object, not on a row. The
 hold check and the 3D view take the hold with the upper bodies, and a figure
-must end with every chest square to the hips, as the stance the next figure
-starts from is:
+must end with every chest turned as the stance it ends in has it, since the
+next figure starts from that stance. Stances are square to the hips unless
+they say otherwise:
 
 ```json
 {
@@ -589,7 +592,8 @@ The reset stops, listing every problem with its file and location, if:
   order;
 - one partner has two steps starting at the same time;
 - the steps don't end where `expectEnd` says, or don't last as many beats as
-  `expectBeats` says, or leave a dancer's chest turned from the hips;
+  `expectBeats` says, or leave a dancer's chest turned differently from the
+  stance they end in;
 - at any moment, a dancer's left foot is to the right of their right foot, in
   their own frame (the feet are crossed). Crossing is allowed during a step
   marked `"cross": true` and until the feet uncross afterwards, or from the
