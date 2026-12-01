@@ -4,7 +4,7 @@
   "style": "tango",
   "time": "2/4",
   "slow": 1,
-  "notes": "Book Five Step (Q Q Q Q S), as the owner dances it after the Open Reverse Turn; the owner approved the shape from a sketch. He turns 1/4 left between 1 and 2, then steps straight back while she walks forward, outside him on 3. On 5 neither changes weight: he places his left foot to the side and she turns 1/4 right into the Progressive Link's promenade, so her steps 3 and 4 drift to his right. Steps 1 and 2 are laid out as in the Open Reverse Turn. Provisional: step sizes, foot routes and how far outside him she is on 3. Provisional: her quarter turn into promenade on 5 is flat; on the ball her left foot lands on her right.",
+  "notes": "Book Five Step (Q Q Q Q S), as the owner dances it after the Open Reverse Turn; the owner approved the shape from a sketch. He turns 1/4 left between 1 and 2, then steps straight back while she walks forward, outside him on 3. On 5 neither changes weight: he places his left foot to the side and she turns 1/4 right into the Progressive Link's promenade, so her steps 3 and 4 drift to his right. Steps 1 and 2 are laid out as in the Open Reverse Turn. Provisional: step sizes, foot routes and how far outside him she is on 3.",
   "steps": [
     {
       "length": "Q",
@@ -61,13 +61,13 @@
         },
         "label": "back in CBMP, partner outside",
         "bodyOffset": {
-          "right": 0.0667
+          "right": 0.0267
         }
       },
       "follow": {
         "go": {
-          "forward": 0.45,
-          "right": -0.46
+          "forward": 0.36,
+          "right": -0.42
         },
         "label": "forward in CBMP, outside partner",
         "bodyOffset": {
@@ -112,16 +112,15 @@
       },
       "follow": {
         "go": {
-          "forward": 0.1378,
-          "right": 0.3207
+          "forward": 0.2278,
+          "right": 0.2807
         },
         "turn": {
           "right": "1/4"
         },
         "weight": false,
         "label": "to the side in promenade, without weight",
-        "path": "auto",
-        "swivel": "middle"
+        "path": "auto"
       }
     }
   ],

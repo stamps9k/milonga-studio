@@ -10,6 +10,7 @@ import {
   footEase,
   footprintGap,
   poseAtBeat,
+  SWIVEL_POINT_AHEAD,
 } from "../../src/libs/dance/fold.mts";
 import { footHeading, type Pose } from "../../src/libs/dance/pose.mts";
 import type { Figure } from "../../src/libs/dance/step.mts";
@@ -87,13 +88,24 @@ test("Five Step: no weight changes on the slow, so each ends on the foot of step
   assert.equal(before.follow.left.weight, 1);
   assert.equal(end.lead.right.weight, 1);
   assert.equal(end.follow.left.weight, 1);
-  // The standing feet don't move on the slow.
+  // The standing feet stay put on the slow. Hers turns 1/4 on its ball
+  // into promenade, so it is the ball that stays where it is.
+  const ball = (
+    pose: Pose,
+    partner: "lead" | "follow",
+    foot: "left" | "right",
+  ) => {
+    const p = pose[partner][foot].position,
+      h = (footHeading(pose[partner], foot) * Math.PI) / 180,
+      ahead = SWIVEL_POINT_AHEAD.ball;
+    return { x: p.x + ahead * Math.sin(h), y: p.y + ahead * Math.cos(h) };
+  };
   for (const [partner, foot] of [
     ["lead", "right"],
     ["follow", "left"],
   ] as const) {
-    const a = before[partner][foot].position,
-      b = end[partner][foot].position;
+    const a = ball(before, partner, foot),
+      b = ball(end, partner, foot);
     assert.ok(Math.hypot(a.x - b.x, a.y - b.y) < 1e-9);
   }
 });
