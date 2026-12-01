@@ -137,8 +137,9 @@ export function isDrawnBack(partner: Partner, foot: Foot): boolean {
  *   left); his left is where it would be in closed position and her
  *   right is still in front of it. See tangoPromenadePose.
  * - "contra check": the compact checked position in the original closed
- *   frame, lead LF / follow RF weighted, with 15° left contra rotation and
- *   3 cm lowering. See CONTRA_CHECK_* for the dimensions.
+ *   frame, lead LF / follow RF weighted, with the chests turned 15° left
+ *   from square hips (contra body movement) and 3 cm lowering. See
+ *   CONTRA_CHECK_* for the dimensions.
  * - "spin turn finish": where the owner's Underturned Natural Spin Turn
  *   (4–6) ends, so the Reverse Turn (4–6) can start there. Not the book's
  *   standard closed position: the lead stands on his left with his right
@@ -181,7 +182,7 @@ export const PROMENADE_SEPARATION = 0.05 * Math.SQRT2;
 
 /** The owner's compact contra check, in metres and degrees: how far
  *  the lead's left foot goes forward and inward from closed stance, the
- *  bodies' left turn and the lowering. Shared by Contra Check's end and
+ *  chests' left turn from the hips and the lowering. Shared by Contra Check's end and
  *  its recoveries' start. */
 export const CONTRA_CHECK_ADVANCE = 0.4;
 export const CONTRA_CHECK_INWARD = 0.14;
@@ -241,8 +242,10 @@ export function stancePose(
     case "tango promenade":
       return tangoPromenadePose(weight, shape);
     case "contra check":
-      // A compact CBMP check. Feet retain their forward/back line while the bodies turn 15° left.
-      // This is also the recovery's exact entry: no boundary repositioning.
+      // A compact CBMP check. The hips and feet stay square to the line
+      // and the chests turn 15° left from the hips (contra body
+      // movement), so no foot turns. This is also the recoveries' exact
+      // entry: no boundary repositioning.
       return {
         lead: {
           left: {
@@ -257,7 +260,8 @@ export function stancePose(
             position: { x: half, y: 0 },
             weight: weight("lead", "right"),
           },
-          orientation: 360 - CONTRA_CHECK_TURN,
+          orientation: 0,
+          chestTurn: -CONTRA_CHECK_TURN,
           rise: -CONTRA_CHECK_LOWERING,
         },
         follow: {
@@ -273,7 +277,8 @@ export function stancePose(
             weight: weight("follow", "right"),
             direction: 180,
           },
-          orientation: 180 - CONTRA_CHECK_TURN,
+          orientation: 180,
+          chestTurn: -CONTRA_CHECK_TURN,
           rise: -CONTRA_CHECK_LOWERING,
         },
       };

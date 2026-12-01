@@ -455,10 +455,13 @@ the owner before building more on top of them.
 - The "contra check" stance is the owner's Contra Check ending and its
   recoveries' start, in the closed frame: lead LF / follow RF
   `CONTRA_CHECK_ADVANCE` (40 cm) forward/back and `CONTRA_CHECK_INWARD`
-  (14 cm) inward, bodies turned `CONTRA_CHECK_TURN` (15°) left and lowered
-  `CONTRA_CHECK_LOWERING` (3 cm). The moving feet keep pointing 0/180, so
-  the feet are crossed in the body frame (CBMP), and like crossed
-  promenade this stance may start crossed.
+  (14 cm) inward, lowered `CONTRA_CHECK_LOWERING` (3 cm), with the chests
+  turned `CONTRA_CHECK_TURN` (15°) left from the hips (`chestTurn`, the
+  only stance that turns the chest). Hips and feet stay square to the
+  line, as the owner confirmed for a real contra check, so no foot turns
+  and the standing feet keep their closed spots. The stepping foot is
+  across the line of the turned chest (CBMP), and like crossed promenade
+  this stance may start crossed.
 - A row may name its hold (authoring only, `RowHold`), and after that row
   the hold check expects that hold alone, with the usual tolerances:
   `"opposed promenade"` puts the follow side by side and facing the other

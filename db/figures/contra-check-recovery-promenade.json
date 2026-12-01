@@ -4,32 +4,24 @@
   "style": "waltz",
   "time": "3/4",
   "start": "contra check",
-  "notes": "Owner's request: an alternative to the closed recovery from the same Contra Check. Replace weight on 1 and unwind the contra shape, step side into promenade on 2, and hold that shape through 3. Ends in promenade with the lead on his left, ready for Open Natural Turn. Descriptive name, not a syllabus title. Reviewed by the owner (2026-11-19). Provisional: its turns are flat (\"middle\" swivel), keeping the standing feet on the stance's spots.",
+  "notes": "Owner's request: an alternative to the closed recovery from the same Contra Check. Replace weight on 1 and unwind the contra shape, step side into promenade on 2, and hold that shape through 3. Ends in promenade with the lead on his left, ready for Open Natural Turn. Descriptive name, not a syllabus title. Reviewed by the owner (2026-11-19). The unwinding is in the upper bodies. Provisional: the turn into promenade on 2 is flat (\"middle\" swivel); on the ball the standing feet would end off the promenade stance.",
   "steps": [
     {
       "lead": {
         "go": "in place",
         "foot": "R",
-        "turn": {
-          "right": "1/24"
-        },
         "footwork": "TH",
         "label": "recover back",
         "cross": true,
-        "rise": 0,
-        "swivel": "middle"
+        "rise": 0
       },
       "follow": {
         "go": "in place",
         "foot": "L",
-        "turn": {
-          "right": "1/24"
-        },
         "footwork": "HT",
         "label": "recover forward",
         "cross": true,
-        "rise": 0,
-        "swivel": "middle"
+        "rise": 0
       },
       "beat": 1
     },
