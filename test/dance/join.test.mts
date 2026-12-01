@@ -157,6 +157,21 @@ test("assessJoin: a follow turned away from the lead is reported as a facing cha
   assert.equal(result.fits, false);
 });
 
+test("assessJoin: a chest still turned from the hips is reported as an upper-body snap", () => {
+  // A figure ends with the lead's chest turned 15° left of his hips, and
+  // the next starts square: his upper body would snap 15° clockwise.
+  const turned: Pose = structuredClone(NEUTRAL);
+  turned.lead.chestTurn = -15;
+  const result = assessJoin(turned, figureFrom(NEUTRAL));
+  assert.deepEqual(
+    result.issues.filter((issue) => issue.kind === "chest-change"),
+    [{ kind: "chest-change", partner: "lead", degrees: 15 }],
+  );
+  assert.equal(result.fits, false);
+  // Starting with the chest turned the same way fits.
+  assert.equal(assessJoin(turned, figureFrom(turned)).fits, true);
+});
+
 test("assessJoin: facing changes report the shorter, signed way round", () => {
   const turnedAway: Pose = structuredClone(NEUTRAL);
   // From 200 to 180 is a 20-degree counterclockwise snap: -20.

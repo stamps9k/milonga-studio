@@ -451,6 +451,16 @@ test("assembleDance: a missing dance throws a descriptive error", () => {
   );
 });
 
+test("assemble: a pose's chest turn survives assembly; square stays optional", () => {
+  const poseId = insertPose();
+  assert.equal(assemble.assemblePose(poseId).lead.chestTurn, undefined);
+  db.prepare(
+    "UPDATE partner_poses SET chest_turn=-15 WHERE pose_id=? AND partner='lead'",
+  ).run(poseId);
+  assert.equal(assemble.assemblePose(poseId).lead.chestTurn, -15);
+  assert.equal(assemble.assemblePose(poseId).follow.chestTurn, undefined);
+});
+
 test("assemble: body offsets survive pose and step assembly; default zero stays optional", () => {
   const poseId = insertPose();
   assert.equal(assemble.assemblePose(poseId).lead.bodyOffset, undefined);

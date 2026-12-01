@@ -38,6 +38,7 @@ CREATE TABLE partner_poses (
 	rise        REAL    NOT NULL, -- vertical displacement, metres
 	body_offset_x REAL NOT NULL DEFAULT 0, -- horizontal pelvis offset, floor vector in metres
 	body_offset_y REAL NOT NULL DEFAULT 0,
+	chest_turn  REAL    NOT NULL DEFAULT 0 CHECK (chest_turn BETWEEN -90 AND 90), -- degrees the upper body is turned from the hips (PartnerPose.chestTurn); 0 = square
 	PRIMARY KEY (pose_id, partner)
 );
 

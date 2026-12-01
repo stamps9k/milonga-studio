@@ -360,8 +360,11 @@ the owner before building more on top of them.
   back to square over the next step that leaves it out, like `bodyOffset`.
   `chestFacing` is the upper body's facing, and the hold check, the body
   solver, the 2D pictograph and the 3D shoulder cameras use it; the feet
-  checks keep the hips' facing. A figure must end square, since every stance
-  is, so joins never meet a turned chest. For the follow walking forward
+  checks keep the hips' facing. A figure must end with each chest turned as
+  the stance it ends in has it, since the next figure starts from that
+  stance; every stance is square unless it says otherwise, and a pose keeps
+  its `chestTurn` (stored as `partner_poses.chest_turn`). `assessJoin`
+  reports a join whose chest turns differ as a `chest-change`. For the follow walking forward
   round the lead in a twist turn with her chest towards him (90°, from the
   owner's reference video; the book gives no hip-to-chest angle).
 - `assessJoin` applies explicit stationary support transfers before checking

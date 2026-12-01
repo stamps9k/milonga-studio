@@ -591,13 +591,27 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
     endPose: startPose,
   };
   const endPose = poseAtBeat(figure, figureDurationBeats(figure));
-  // Every figure starts from a stance with the upper bodies square to the
-  // hips, so one that ended with a chest turned ("chest") would jump at
-  // every join.
+  // A figure ends with each upper body turned from the hips as the stance
+  // it ends in has it, since that stance is where the next figure starts:
+  // anything else would snap the chest round at the join. Every stance
+  // is square except where it says otherwise (the contra check), and a
+  // figure that doesn't name its end stance must end square.
+  const expected =
+    definition.expectEnd && "stance" in definition.expectEnd
+      ? stancePose(
+          definition.expectEnd.stance,
+          { lead: "left", follow: "right" },
+          hold,
+        )
+      : undefined;
   for (const partner of ["lead", "follow"] as const) {
-    if (endPose[partner].chestTurn !== undefined) {
+    const actual = endPose[partner].chestTurn ?? 0;
+    const wanted = expected?.[partner].chestTurn ?? 0;
+    if (Math.abs(actual - wanted) > 1e-6) {
       throw new FigureError(
-        `${name}: the ${partner}'s chest is still turned ${Number(endPose[partner].chestTurn.toFixed(3))}° from the hips at the end; the last step that moves the body must leave "chest" out, so the figure ends square like the stance the next figure starts from`,
+        wanted === 0
+          ? `${name}: the ${partner}'s chest is still turned ${Number(actual.toFixed(3))}° from the hips at the end; the last step that moves the body must leave "chest" out, so the figure ends square like the stance the next figure starts from`
+          : `${name}: the ${partner}'s chest ends turned ${Number(actual.toFixed(3))}° from the hips, but the ${definition.expectEnd && "stance" in definition.expectEnd ? definition.expectEnd.stance : ""} stance it ends in has it turned ${wanted}°`,
       );
     }
   }

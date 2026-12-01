@@ -46,6 +46,15 @@ test("describeJoin: facing snaps name the partner, size and direction", () => {
   );
 });
 
+test("describeJoin: an upper-body snap names the partner, size and direction", () => {
+  assert.deepEqual(
+    describeJoin(
+      assessment([{ kind: "chest-change", partner: "lead", degrees: -15 }]),
+    ),
+    ["Lead's upper body would snap 15° anticlockwise"],
+  );
+});
+
 test("describeJoin: orders gaps, then facing, then weighted feet, regardless of issue order", () => {
   const lines = describeJoin(
     assessment(
