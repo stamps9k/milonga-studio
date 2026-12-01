@@ -194,18 +194,22 @@ test("Underturned Natural Spin Turn: a bird shape over counts 4–5 (LF back cur
       spin.startPose.lead.right.position.y - pivotEnd.lead.left.position.y,
     ) > 0.5,
   );
-  // The bird: the count-5 RF lands where the start LF mirrors across
-  // the pivot, on the line he started on, so both arms are the same.
+  // The bird: the count-5 RF comes to rest where the start LF mirrors
+  // across the pivot, on the line he started on, so both arms are the
+  // same. It lands short and turns on its ball through count 6, so it
+  // comes to rest at the end of the figure.
   const pivot = inStartFrame({
       x: pivotEnd.lead.left.position.x - left0.x,
       y: pivotEnd.lead.left.position.y - left0.y,
     }),
-    r5 = poseAtBeat(spin, 2).lead.right.position,
-    landed = inStartFrame({ x: r5.x - left0.x, y: r5.y - left0.y });
+    rest = spin.endPose.lead.right.position,
+    landed = inStartFrame({ x: rest.x - left0.x, y: rest.y - left0.y });
   close(landed.x, 0);
   close(landed.y, 2 * pivot.y);
-  // The arms curve: count 4 sets off straight back, count 5 lands
-  // heading straight down the line (the way he started backing).
+  // The arms curve: count 4 sets off straight back, count 5 arrives
+  // heading straight down the line (the way he started backing), into
+  // its landing at beat 1.65.
+  const r5 = poseAtBeat(spin, 1.65).lead.right.position;
   const heading = (a: { x: number; y: number }, b: { x: number; y: number }) =>
     Math.atan2(b.x - a.x, b.y - a.y);
   const l0 = poseAtBeat(spin, 0.02).lead.left.position;
