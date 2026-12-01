@@ -1,5 +1,5 @@
 import type { Figure, Foot, Partner } from "./step.mts";
-import type { Pose } from "./pose.mts";
+import { UPRIGHT, type Pose } from "./pose.mts";
 import type { FloorTransform, SequenceEntry } from "./sequence.mts";
 import { applyTransform, fitTransform } from "./floor.mts";
 import { normalizeDegrees } from "./heading.mts";
@@ -18,6 +18,8 @@ import { normalizeDegrees } from "./heading.mts";
  * - chest change: how far either partner's upper body would snap round
  *   from the hips (PartnerPose.chestTurn), when one figure ends with the
  *   chest turned differently from how the next starts it;
+ * - lean change: how far either partner's upper body would snap to a
+ *   different lean (PartnerPose.lean), beyond JOIN_LEAN_TOLERANCE;
  * - weighted foot: the next figure's first travelling step for a partner
  *   moves a fully loaded foot, after accounting for any explicit stationary
  *   weight changes before it. A dancer must release support before travelling.
@@ -37,6 +39,11 @@ export const JOIN_FOOT_GAP_TOLERANCE = 0.05;
  *  clean join. Provisional: small enough to flag a visible snap, large
  *  enough to ignore rounding in hand-typed orientations. */
 export const JOIN_FACING_TOLERANCE = 10;
+
+/** Largest change in a partner's lean, in degrees, still treated as a
+ *  clean join. Provisional: leans are a few degrees to a few tens, so
+ *  this is tighter than the facing's. */
+export const JOIN_LEAN_TOLERANCE = 3;
 
 /** One way a join fails to line up. */
 export type JoinIssue =
@@ -58,6 +65,13 @@ export type JoinIssue =
       partner: Partner;
       /** Signed turn of the upper body from the hips, in degrees, in
        *  (-180, 180]; positive is clockwise. */
+      degrees: number;
+    }
+  | {
+      kind: "lean-change";
+      partner: Partner;
+      /** How far the upper body would tip, in degrees: the angle between
+       *  the two leans (each a rotation vector, UpperBodyLean). */
       degrees: number;
     }
   | {
@@ -156,6 +170,15 @@ export function assessJoin(previousEnd: Pose, next: Figure): JoinAssessment {
     );
     if (Math.abs(chest) > JOIN_FACING_TOLERANCE) {
       issues.push({ kind: "chest-change", partner, degrees: chest });
+    }
+    const before = previousEnd[partner].lean ?? UPRIGHT,
+      after = placedStart[partner].lean ?? UPRIGHT;
+    const tip = Math.hypot(
+      after.forward - before.forward,
+      after.right - before.right,
+    );
+    if (tip > JOIN_LEAN_TOLERANCE) {
+      issues.push({ kind: "lean-change", partner, degrees: tip });
     }
   }
 

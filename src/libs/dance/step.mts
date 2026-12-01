@@ -1,4 +1,4 @@
-import type { Pose, Point2D } from "./pose.mts";
+import type { Pose, Point2D, UpperBodyLean } from "./pose.mts";
 
 /**
  * Core step-level data model for Milonga Studio.
@@ -163,6 +163,15 @@ export interface DanceStep {
    *  walking forward round the lead with her chest towards him. See
    *  chestFacing in pose.mts. */
   chestTurn?: number;
+
+  /** How far the upper body leans from upright at the end of this step,
+   *  from the hips, in degrees (UpperBodyLean: forward along the way the
+   *  chest faces, right to its right; each at most MAX_LEAN either way).
+   *  Changes steadily over the step from where the previous step left
+   *  it, like chestTurn; left out means upright, so the upper body
+   *  comes back upright over a step that leaves it out. For the follow
+   *  leaning back in a contra check, and later for sway. */
+  lean?: UpperBodyLean;
 
   /** Vertical displacement of the body at this step, relative to a neutral
    *  standing height, in metres. Structural for waltz-style rise and

@@ -2,7 +2,13 @@ import * as THREE from "three";
 
 import type { BodyProportions } from "../body/proportions.mts";
 import type { PartnerSkeleton } from "../body/skeleton.mts";
-import { headingVector, twoBoneJoint, vec } from "../body/vector3.mts";
+import {
+  add,
+  headingVector,
+  scale,
+  twoBoneJoint,
+  vec,
+} from "../body/vector3.mts";
 import type { Point3D } from "../body/vector3.mts";
 import type { Foot, Partner } from "../dance/step.mts";
 import { toThree } from "./scene3d.mts";
@@ -18,9 +24,9 @@ import { toThree } from "./scene3d.mts";
  * with knees and elbows worked out again for the model's own bone
  * lengths so its feet land exactly on our ankles and its hands on our
  * wrists. Spine, neck and head keep the model's rest pose, turned with
- * the body (our skeleton's torso is upright too), except that the top
- * of the spine turns with the skeleton's chest (chestFacing), carrying
- * the shoulders, neck and head with it.
+ * the body, except that the top of the spine turns with the skeleton's
+ * chest (chestFacing), carrying the shoulders, neck and head with it,
+ * and the bottom of the spine tips with the skeleton's lean.
  *
  * This file has no WebGL: it works on Three.js bones (plain objects), so
  * it is tested under node:test with a hand-built rig.
@@ -47,6 +53,9 @@ export const CHARACTER_MODELS: Record<Partner, { url: string; name: string }> =
  */
 export const MODEL_BONES = {
   pelvis: "pelvis",
+  /** The bottom of the spine, just above the pelvis: tipped where the
+   *  skeleton's upper body leans from the hips. */
+  spine: "spine_01",
   /** The top of the spine, below the neck and collarbones: turned where
    *  the skeleton's chest turns from the body's facing. */
   chest: "spine_03",
@@ -212,6 +221,7 @@ export class CharacterRig {
   readonly object = new THREE.Group();
   private readonly pelvis: THREE.Object3D;
   private readonly chest: THREE.Object3D;
+  private readonly spine: THREE.Object3D;
   private readonly limbs: Record<Foot, LimbBones>;
   private readonly fingers: Record<Foot, Record<Finger, THREE.Object3D[]>>;
   private readonly thumbs: Record<Foot, THREE.Object3D[]>;
@@ -227,6 +237,7 @@ export class CharacterRig {
     this.object.add(model);
     this.pelvis = bone(model, MODEL_BONES.pelvis);
     this.chest = bone(model, MODEL_BONES.chest);
+    this.spine = bone(model, MODEL_BONES.spine);
     const limb = (side: Foot): LimbBones => {
       const names = MODEL_BONES[side];
       return {
@@ -264,6 +275,7 @@ export class CharacterRig {
     this.thumbs = { left: thumb("left"), right: thumb("right") };
     for (const object of [
       this.pelvis,
+      this.spine,
       this.chest,
       ...Object.values(this.limbs.left),
       ...Object.values(this.limbs.right),
@@ -339,6 +351,28 @@ export class CharacterRig {
         new THREE.Quaternion().setFromAxisAngle(
           new THREE.Vector3(0, 1, 0),
           (-chestTurn * Math.PI) / 180,
+        ),
+      );
+    }
+
+    // The lean: the whole spine tipped from just above the pelvis, as
+    // the skeleton tips everything above its hips (leanUpperBody), about
+    // the horizontal axis at right angles to the way it leans.
+    const { forward: ahead, right: aside } = skeleton.lean;
+    const leanDegrees = Math.hypot(ahead, aside);
+    if (leanDegrees > 0) {
+      const towards = add(
+        scale(headingVector(skeleton.chestFacing), ahead),
+        scale(headingVector(skeleton.chestFacing + 90), aside),
+      );
+      const axis = new THREE.Vector3(
+        ...toThree(vec(-towards.y, towards.x, 0)),
+      ).normalize();
+      turnWorld(
+        this.spine,
+        new THREE.Quaternion().setFromAxisAngle(
+          axis,
+          (leanDegrees * Math.PI) / 180,
         ),
       );
     }

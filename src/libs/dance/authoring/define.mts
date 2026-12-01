@@ -17,7 +17,7 @@ import {
   scalePoint,
   subPoints,
 } from "../heading.mts";
-import { footHeading } from "../pose.mts";
+import { footHeading, UPRIGHT } from "../pose.mts";
 import type { Point2D } from "../pose.mts";
 import type {
   DanceStep,
@@ -591,8 +591,8 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
     endPose: startPose,
   };
   const endPose = poseAtBeat(figure, figureDurationBeats(figure));
-  // A figure ends with each upper body turned from the hips as the stance
-  // it ends in has it, since that stance is where the next figure starts:
+  // A figure ends with each upper body turned from the hips, and leaning,
+  // as the stance it ends in has it, since that stance is where the next figure starts:
   // anything else would snap the chest round at the join. Every stance
   // is square except where it says otherwise (the contra check), and a
   // figure that doesn't name its end stance must end square.
@@ -612,6 +612,17 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
         wanted === 0
           ? `${name}: the ${partner}'s chest is still turned ${Number(actual.toFixed(3))}° from the hips at the end; the last step that moves the body must leave "chest" out, so the figure ends square like the stance the next figure starts from`
           : `${name}: the ${partner}'s chest ends turned ${Number(actual.toFixed(3))}° from the hips, but the ${definition.expectEnd && "stance" in definition.expectEnd ? definition.expectEnd.stance : ""} stance it ends in has it turned ${wanted}°`,
+      );
+    }
+    // The same for the lean: every stance is upright for now.
+    const leant = endPose[partner].lean ?? UPRIGHT;
+    const wantedLean = expected?.[partner].lean ?? UPRIGHT;
+    if (
+      Math.abs(leant.forward - wantedLean.forward) > 1e-6 ||
+      Math.abs(leant.right - wantedLean.right) > 1e-6
+    ) {
+      throw new FigureError(
+        `${name}: the ${partner}'s upper body ends leaning ${Number(leant.forward.toFixed(3))}° forward and ${Number(leant.right.toFixed(3))}° right, but the stance it ends in has ${wantedLean.forward}° and ${wantedLean.right}°; the last step that moves the body must lean as that stance does (leave "lean" out to end upright)`,
       );
     }
   }

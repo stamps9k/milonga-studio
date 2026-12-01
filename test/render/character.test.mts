@@ -14,7 +14,7 @@ import { toThree } from "../../src/libs/render/scene3d.mts";
  * A small stand-in for a real character model: the bones CharacterRig
  * drives, named and laid out like Quaternius's Unreal-style rigs (facing
  * +Z, left side on +X, Y up, a 0.88 m leg, arms out in a T-pose), with a
- * spine bone the arms hang from.
+ * lower spine bone and an upper one the arms hang from.
  */
 function testModel(): THREE.Object3D {
   const make = (name: string, x: number, y: number, z: number) => {
@@ -26,8 +26,10 @@ function testModel(): THREE.Object3D {
   const armature = new THREE.Object3D();
   const pelvis = make("pelvis", 0, 0.95, 0);
   armature.add(pelvis);
-  const spine = make("spine_03", 0, 0.5, 0);
-  pelvis.add(spine);
+  const lowerSpine = make("spine_01", 0, 0.1, 0);
+  pelvis.add(lowerSpine);
+  const spine = make("spine_03", 0, 0.4, 0);
+  lowerSpine.add(spine);
   for (const [side, sign] of [
     ["l", 1],
     ["r", -1],
@@ -252,4 +254,30 @@ test("CharacterRig: the top of the spine turns with the skeleton's chest", () =>
   const heading = (v: THREE.Vector3) => (Math.atan2(v.x, -v.z) * 180) / Math.PI;
   const difference = ((heading(turned) - heading(square) + 540) % 360) - 180;
   assert.ok(Math.abs(difference - 30) < 1e-6, `turned ${difference} degrees`);
+});
+
+test("CharacterRig: the spine tips back from just above the pelvis with the skeleton's lean", () => {
+  const pose = stancePose("closed", { lead: "right", follow: "left" });
+  const skeleton = solveSkeleton(pose).lead;
+  const spine = (lean: { forward: number; right: number }) => {
+    const rig = new CharacterRig(testModel(), DEFAULT_PROPORTIONS.lead);
+    rig.pose({ ...skeleton, lean });
+    return at(rig, "spine_03").sub(at(rig, "spine_01"));
+  };
+  // The lead faces the line of dance (+y on the floor, -Z in Three.js).
+  // Leaning back 20 degrees tips the spine 20 degrees from vertical,
+  // towards +Z, behind him; leaning right 20 degrees tips it towards +X.
+  const upright = spine({ forward: 0, right: 0 });
+  const back = spine({ forward: -20, right: 0 });
+  const right = spine({ forward: 0, right: 20 });
+  const tilt = (v: THREE.Vector3) =>
+    (Math.acos(v.y / v.length()) * 180) / Math.PI;
+  assert.ok(tilt(upright) < 1e-6, `upright tilts ${tilt(upright)} degrees`);
+  assert.ok(
+    Math.abs(tilt(back) - 20) < 1e-6,
+    `back tilts ${tilt(back)} degrees`,
+  );
+  assert.ok(back.z > 0 && Math.abs(back.x) < 1e-9);
+  assert.ok(Math.abs(tilt(right) - 20) < 1e-6);
+  assert.ok(right.x > 0 && Math.abs(right.z) < 1e-9);
 });

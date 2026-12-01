@@ -172,6 +172,24 @@ test("assessJoin: a chest still turned from the hips is reported as an upper-bod
   assert.equal(assessJoin(turned, figureFrom(turned)).fits, true);
 });
 
+test("assessJoin: a lean that differs at the join is reported as the angle between the leans", () => {
+  // A figure ends with the follow leaning back 12° and 4° left, and the
+  // next starts her upright: her upper body would tip hypot(12, 4)°.
+  const leaning: Pose = structuredClone(NEUTRAL);
+  leaning.follow.lean = { forward: -12, right: -4 };
+  const result = assessJoin(leaning, figureFrom(NEUTRAL));
+  const issues = result.issues.filter((issue) => issue.kind === "lean-change");
+  assert.equal(issues.length, 1);
+  assert.equal(issues[0].partner, "follow");
+  assert.ok(Math.abs(issues[0].degrees - Math.hypot(12, 4)) < 1e-9);
+  // Starting with the same lean fits, and so does a difference within
+  // JOIN_LEAN_TOLERANCE (3°).
+  assert.equal(assessJoin(leaning, figureFrom(leaning)).fits, true);
+  const near: Pose = structuredClone(leaning);
+  near.follow.lean = { forward: -10, right: -4 };
+  assert.equal(assessJoin(leaning, figureFrom(near)).fits, true);
+});
+
 test("assessJoin: facing changes report the shorter, signed way round", () => {
   const turnedAway: Pose = structuredClone(NEUTRAL);
   // From 200 to 180 is a 20-degree counterclockwise snap: -20.

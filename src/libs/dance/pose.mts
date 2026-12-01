@@ -36,6 +36,27 @@ export interface FootState {
   pitch?: number;
 }
 
+/**
+ * How far the upper body leans from upright, from the hips, in degrees:
+ * `forward` towards the way the chest faces (negative leans back), and
+ * `right` to the chest's right (negative leans left, as in sway). The
+ * hips, legs and feet stay where they are; everything above the hips
+ * tips about the hip joints (body/skeleton.mts). Leaning forward and
+ * sideways together tips about the axis between the two, by the
+ * combined angle (UpperBodyLean is a rotation vector, not two turns one
+ * after the other).
+ */
+export interface UpperBodyLean {
+  forward: number;
+  right: number;
+}
+
+/** No lean: the upper body upright over the hips. */
+export const UPRIGHT: Readonly<UpperBodyLean> = Object.freeze({
+  forward: 0,
+  right: 0,
+});
+
 /** Resolved state of a single partner (lead or follow) at one instant. */
 export interface PartnerPose {
   left: FootState;
@@ -48,6 +69,9 @@ export interface PartnerPose {
    *  `orientation`, in degrees clockwise (DanceStep.chestTurn). Left out
    *  when the upper body faces the way the hips do. */
   chestTurn?: number;
+  /** How far the upper body leans from upright (DanceStep.lean). Left
+   *  out when it is upright. */
+  lean?: UpperBodyLean;
   /** Vertical displacement, matching DanceStep.rise. */
   rise: number;
   /** Horizontal pelvis displacement from the weighted feet, in metres in
