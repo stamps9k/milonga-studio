@@ -537,9 +537,16 @@ export function applyMove(
     );
   }
   const chestTurn = turnDegrees(move.chest);
-  if (move.chest !== undefined && (targetWeight === 0 || air)) {
+  // An "in place" step without weight holds the body where it is (a
+  // check held through its counts), so it can keep the chest turned too;
+  // otherwise, like the hips' rise and offset, the chest would come back
+  // square over it.
+  if (
+    move.chest !== undefined &&
+    (air || (targetWeight === 0 && move.go !== "in place"))
+  ) {
     throw new FigureError(
-      `${where}: "chest" turns the upper body from the hips over a step that moves the body, so it needs a step that takes weight`,
+      `${where}: "chest" turns the upper body from the hips over a step that moves the body, so it needs a step that takes weight, or an "in place" step that holds the body`,
     );
   }
   if (Math.abs(chestTurn) > MAX_CHEST_TURN + 1e-9) {

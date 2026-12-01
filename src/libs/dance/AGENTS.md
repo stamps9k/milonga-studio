@@ -358,6 +358,8 @@ the owner before building more on top of them.
   `chestTurn` (provisional, at most 90° either way, `MAX_CHEST_TURN`) turns
   the chest, shoulders and hold from it, changing steadily over the step and
   back to square over the next step that leaves it out, like `bodyOffset`.
+  It goes on a step that takes weight, or on an unweighted `"in place"`
+  step, which holds the body (a held check).
   `chestFacing` is the upper body's facing, and the hold check, the body
   solver, the 2D pictograph and the 3D shoulder cameras use it; the feet
   checks keep the hips' facing. A figure must end with each chest turned as

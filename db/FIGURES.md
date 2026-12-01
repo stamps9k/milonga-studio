@@ -376,7 +376,9 @@ walking forward round the lead in a twist turn with her chest towards him.
 It's written like `turn`, at most a quarter either way, and gives the turn at
 the end of the step; it changes steadily over the step, and over the next
 step that leaves it out the chest comes back square to the hips. It needs a
-step that takes weight and goes inside a partner object, not on a row. The
+step that takes weight, or an `"in place"` step without weight, which holds
+the body where it is (a check held through its counts), and goes inside a
+partner object, not on a row. The
 hold check and the 3D view take the hold with the upper bodies, and a figure
 must end with every chest turned as the stance it ends in has it, since the
 next figure starts from that stance. Stances are square to the hips unless
