@@ -4,7 +4,7 @@
   "style": "tango",
   "time": "2/4",
   "slow": 1,
-  "notes": "Owner's description: slow, quick, quick, slow, the lead stepping straight back and closing on the last slow, turning a quarter left over the last two steps; from Closed Promenade into closed hold. Standard name; the book starts on the lead's right with a side step on 3, the owner starts on his left (where Closed Promenade leaves him) and every travelling step goes back, the third slightly to the side, curving round outside his standing foot. Her third curves round the front of his right leg and points, like his, the way they face after the close. 2/4. Reviewed by the owner (2026-11-19). Provisional: the third step's turn is flat (on the ball the right feet pass too close).",
+  "notes": "Owner's description: slow, quick, quick, slow, the lead stepping straight back and closing on the last slow, turning a quarter left over the last two steps; from Closed Promenade into closed hold. Standard name; the book starts on the lead's right with a side step on 3, the owner starts on his left (where Closed Promenade leaves him) and every travelling step goes back, the third slightly to the side, curving round outside his standing foot. Her third curves round the front of his right leg and points, like his, the way they face after the close. 2/4. Reviewed by the owner (2026-11-19).",
   "steps": [
     {
       "both": "back",
@@ -17,11 +17,17 @@
       }
     },
     {
-      "both": "back",
+      "lead": {
+        "go": {
+          "forward": -0.92,
+          "right": 0.05
+        },
+        "label": "back"
+      },
+      "follow": "forward",
       "by": 0.92,
       "length": "Q",
       "label": {
-        "lead": "back",
         "follow": "forward"
       }
     },
@@ -53,8 +59,7 @@
         "follow": {
           "left": "1/8"
         }
-      },
-      "swivel": "middle"
+      }
     },
     {
       "both": "close",
