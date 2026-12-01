@@ -13,7 +13,11 @@ import {
   footprintGap,
   footEase,
 } from "../../src/libs/dance/fold.mts";
-import { footHeading, type Pose } from "../../src/libs/dance/pose.mts";
+import {
+  chestFacing,
+  footHeading,
+  type Pose,
+} from "../../src/libs/dance/pose.mts";
 import type { Figure } from "../../src/libs/dance/step.mts";
 import { bodyPosition } from "../../src/libs/dance/weight.mts";
 import { placeEntry } from "../../src/libs/dance/chain.mts";
@@ -56,6 +60,7 @@ const close = (a: number, b: number) =>
 function poseClose(a: Pose, b: Pose) {
   for (const partner of ["lead", "follow"] as const) {
     close(a[partner].orientation, b[partner].orientation);
+    close(a[partner].chestTurn ?? 0, b[partner].chestTurn ?? 0);
     close(a[partner].rise, b[partner].rise);
     assert.deepEqual(a[partner].bodyOffset, b[partner].bodyOffset);
     for (const foot of ["left", "right"] as const) {
@@ -104,10 +109,15 @@ test("Contra Check: compact forward/back CBMP, modest contra rotation and a held
   close(p.follow.right.position.y, 0.8);
   close(p.follow.left.position.x, 0.2);
   close(p.follow.left.position.y, 0.4);
-  close(p.lead.orientation, 345);
-  close(p.follow.orientation, 165);
-  close(footHeading(p.lead, "left"), 0);
-  close(footHeading(p.follow, "right"), 180);
+  // The contra rotation is in the upper bodies: the hips and feet keep
+  // facing the line, and the chests turn 15° left from them.
+  close(p.lead.orientation, 0);
+  close(p.follow.orientation, 180);
+  close(chestFacing(p.lead), 345);
+  close(chestFacing(p.follow), 165);
+  for (const partner of ["lead", "follow"] as const)
+    for (const foot of ["left", "right"] as const)
+      close(footHeading(p[partner], foot), partner === "lead" ? 0 : 180);
   for (const beat of [1, 1.5, 2, 2.5, 3]) poseClose(poseAtBeat(check, beat), p);
   poseClose(p, stancePose("contra check", { lead: "left", follow: "right" }));
   poseClose(check.endPose, recovery.startPose);
@@ -144,6 +154,8 @@ test("Closed Recovery: replace weight, side, close; finish ready for an LF figur
       );
     }
     close(recovered[partner].orientation, partner === "lead" ? 0 : 180);
+    // Recovering unwinds the upper body square to the hips.
+    assert.equal(recovered[partner].chestTurn, undefined);
   }
   const side = poseAtBeat(recovery, 2);
   close(side.lead.left.position.x, -0.3);
