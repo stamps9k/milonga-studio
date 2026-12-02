@@ -129,6 +129,28 @@ test("solvePartnerSkeleton: a rise lifts the body and the heels; the balls of th
   close(risen.feet.left.toeTip.z, 0);
 });
 
+test("solvePartnerSkeleton: a lowering bends the knees and leaves the feet flat on the floor", () => {
+  const flat = solvePartnerSkeleton(
+    lead([-0.1, 0], [0.1, 0], 0.5),
+    LEAD,
+    "lead",
+  );
+  const lowered = solvePartnerSkeleton(
+    lead([-0.1, 0], [0.1, 0], 0.5, -0.08),
+    LEAD,
+    "lead",
+  );
+  // The feet are a little apart, so the flat stance's hips already sit
+  // a fraction of a millimetre low to reach them.
+  close(lowered.joints.hips.z - flat.joints.hips.z, -0.08, 0.001);
+  for (const side of ["left", "right"] as const) {
+    close(lowered.feet[side].heel.z, 0);
+    close(lowered.feet[side].toeTip.z, 0);
+    close(lowered.joints[`${side}Foot`].z, flat.joints[`${side}Foot`].z);
+  }
+  assertBoneLengths(lowered);
+});
+
 test("solvePartnerSkeleton: in a long stride the back heel releases and the hips sink a little", () => {
   // All the weight on the left foot, 0.5 ahead of the right (a waltz
   // forward step just completed).

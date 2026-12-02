@@ -37,7 +37,7 @@ import type { Point3D } from "./vector3.mts";
  * their feet:
  * - the feet are planted where the model puts them, toes the way the
  *   foot direction specifies (defaulting to body facing), heels
- *   raised by the rise;
+ *   raised by a rise and left flat on the floor by a lowering;
  * - the hips use bodyPosition (weighted feet plus any authored horizontal
  *   offset, shared with the 2D marker), facing the body heading, at standing
  *   height plus the rise -- lowered just enough for both legs to reach their feet
@@ -434,13 +434,16 @@ export function solvePartnerSkeleton(
     const alongFoot = (from: Point3D, f: number, u: number): Point3D =>
       add(from, add(scale(toes, f), scale(UP, u)));
     const middle = vec(pose[side].position.x, pose[side].position.y, 0);
-    const heel = alongFoot(middle, -body.footLength / 2, pose.rise);
+    // A rise lifts the heel; a lowering (negative rise) bends the knees
+    // and leaves the foot flat on the floor.
+    const heelLift = Math.max(pose.rise, 0);
+    const heel = alongFoot(middle, -body.footLength / 2, heelLift);
     const ball = alongFoot(middle, body.footLength / 2 - body.ballFromToe, 0);
     const toeTip = alongFoot(middle, body.footLength / 2, 0);
     const ankle = alongFoot(
       middle,
       -body.footLength / 2 + body.ankleFromHeel,
-      body.ankleHeight + pose.rise,
+      body.ankleHeight + heelLift,
     );
     // Rolling the foot over its ball (lifting the heel) or back on its
     // heel (lifting the toes) by `degrees`, in the vertical plane along
