@@ -37,8 +37,7 @@
           "left": "1/8"
         },
         "label": "side",
-        "path": "around the standing foot",
-        "earlySetOff": false
+        "path": "around the standing foot"
       },
       "follow": {
         "go": {
@@ -52,8 +51,7 @@
           "left": "1/8"
         },
         "label": "side and slightly forward",
-        "path": "around the standing foot",
-        "earlySetOff": false
+        "path": "around the standing foot"
       }
     },
     {
@@ -72,8 +70,7 @@
         "bodyOffset": {
           "forward": -0.033027598380339446,
           "right": -0.005209715575138087
-        },
-        "earlySetOff": false
+        }
       },
       "follow": {
         "go": {
@@ -88,8 +85,7 @@
           "right": 0.07728078433168636,
           "forward": -0.025535216930173375
         },
-        "path": "auto",
-        "earlySetOff": false
+        "path": "auto"
       }
     },
     {
@@ -107,8 +103,7 @@
           "right": 0.00017608035717104134,
           "forward": -0.021466834587652
         },
-        "path": "auto",
-        "earlySetOff": false
+        "path": "auto"
       },
       "follow": {
         "go": {
@@ -136,8 +131,7 @@
         "turn": {
           "left": "1/8"
         },
-        "label": "side and slightly forward",
-        "earlySetOff": false
+        "label": "side and slightly forward"
       },
       "follow": {
         "go": {
@@ -149,8 +143,7 @@
         },
         "label": "side and slightly back",
         "path": "around the back",
-        "pathSetOff": 180,
-        "earlySetOff": false
+        "pathSetOff": 180
       }
     },
     {
@@ -160,16 +153,14 @@
           "forward": 0.056887561509595494,
           "right": -0.027023650170191565
         },
-        "label": "closes, slightly back",
-        "earlySetOff": false
+        "label": "closes, slightly back"
       },
       "follow": {
         "go": {
           "forward": -0.3321045363546441,
           "right": 0.34044612056332163
         },
-        "label": "closes, slightly forward",
-        "earlySetOff": false
+        "label": "closes, slightly forward"
       }
     }
   ],
