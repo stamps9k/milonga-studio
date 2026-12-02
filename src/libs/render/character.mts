@@ -1,6 +1,7 @@
 import * as THREE from "three";
 
 import type { BodyProportions } from "../body/proportions.mts";
+import { headFrame } from "../body/skeleton.mts";
 import type { PartnerSkeleton } from "../body/skeleton.mts";
 import {
   add,
@@ -26,7 +27,8 @@ import { toThree } from "./scene3d.mts";
  * wrists. Spine, neck and head keep the model's rest pose, turned with
  * the body, except that the top of the spine turns with the skeleton's
  * chest (chestFacing), carrying the shoulders, neck and head with it,
- * and the bottom of the spine tips with the skeleton's lean.
+ * the bottom of the spine tips with the skeleton's lean, and the head
+ * turns and tips as the skeleton's head points (headFrame).
  *
  * This file has no WebGL: it works on Three.js bones (plain objects), so
  * it is tested under node:test with a hand-built rig.
@@ -56,6 +58,9 @@ export const MODEL_BONES = {
   /** The bottom of the spine, just above the pelvis: tipped where the
    *  skeleton's upper body leans from the hips. */
   spine: "spine_01",
+  /** The head: turned and tipped on the neck as the skeleton's head is
+   *  (headFrame). */
+  head: "Head",
   /** The top of the spine, below the neck and collarbones: turned where
    *  the skeleton's chest turns from the body's facing. */
   chest: "spine_03",
@@ -158,6 +163,22 @@ function aim(
 
 /** Turns `bone` (keeping its position) by `turn`, a rotation in world
  *  space, on top of its current orientation. */
+/** The turn, in Three.js's axes, that carries one head frame (up and
+ *  forward, in floor space) onto another. */
+function frameTurn(
+  from: { up: Point3D; forward: Point3D },
+  to: { up: Point3D; forward: Point3D },
+): THREE.Quaternion {
+  const basis = ({ up, forward }: { up: Point3D; forward: Point3D }) => {
+    const u = new THREE.Vector3(...toThree(up));
+    const f = new THREE.Vector3(...toThree(forward));
+    const r = new THREE.Vector3().crossVectors(u, f);
+    return new THREE.Matrix4().makeBasis(r, u, f);
+  };
+  const turn = basis(to).multiply(basis(from).transpose());
+  return new THREE.Quaternion().setFromRotationMatrix(turn);
+}
+
 function turnWorld(bone: THREE.Object3D, turn: THREE.Quaternion) {
   bone.updateWorldMatrix(true, false);
   const world = bone.getWorldQuaternion(new THREE.Quaternion());
@@ -222,6 +243,7 @@ export class CharacterRig {
   private readonly pelvis: THREE.Object3D;
   private readonly chest: THREE.Object3D;
   private readonly spine: THREE.Object3D;
+  private readonly head: THREE.Object3D;
   private readonly limbs: Record<Foot, LimbBones>;
   private readonly fingers: Record<Foot, Record<Finger, THREE.Object3D[]>>;
   private readonly thumbs: Record<Foot, THREE.Object3D[]>;
@@ -238,6 +260,7 @@ export class CharacterRig {
     this.pelvis = bone(model, MODEL_BONES.pelvis);
     this.chest = bone(model, MODEL_BONES.chest);
     this.spine = bone(model, MODEL_BONES.spine);
+    this.head = bone(model, MODEL_BONES.head);
     const limb = (side: Foot): LimbBones => {
       const names = MODEL_BONES[side];
       return {
@@ -277,6 +300,7 @@ export class CharacterRig {
       this.pelvis,
       this.spine,
       this.chest,
+      this.head,
       ...Object.values(this.limbs.left),
       ...Object.values(this.limbs.right),
       ...Object.values(this.fingers.left).flat(),
@@ -373,6 +397,19 @@ export class CharacterRig {
         new THREE.Quaternion().setFromAxisAngle(
           axis,
           (leanDegrees * Math.PI) / 180,
+        ),
+      );
+    }
+
+    // The head: from where the chest turn and the lean have carried it
+    // (looking the way the chest faces, along the neck) to the way the
+    // skeleton's head points, by the turn between those two frames.
+    if (skeleton.head.turn !== 0 || skeleton.head.tilt !== 0) {
+      turnWorld(
+        this.head,
+        frameTurn(
+          headFrame({ ...skeleton, head: { turn: 0, tilt: 0 } }),
+          headFrame(skeleton),
         ),
       );
     }

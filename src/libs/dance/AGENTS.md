@@ -383,6 +383,17 @@ the owner before building more on top of them.
   forward and sideways together is one turn about the axis between them by
   their combined angle. The balance check measures the pelvis and legs, so
   it doesn't count a lean.
+- A step's `head` (`HeadPose`, provisional, at most `MAX_HEAD_TURN` 90°
+  turned and `MAX_HEAD_TILT` 30° tilted either way) turns the head from the
+  chest's facing and tips it forward or back on the neck, with the same
+  step, blending and end-of-figure rules as `chestTurn` and `lean`; stored
+  as `head_turn`/`head_tilt`, and `assessJoin` reports a change beyond
+  `JOIN_FACING_TOLERANCE` as a `head-change`. No joint moves: the skeleton
+  keeps the pose's head, `headFrame` works out which way it points (from
+  the neck's direction, so it leans with the upper body), and the
+  mannequin's head and nose and the character model's head bone are drawn
+  from that. For the follow looking up and out over her left shoulder at
+  the end of a contra check, after her step and lean.
 - `assessJoin` applies explicit stationary support transfers before checking
   the first travelling step. A contra-check recovery replaces weight on RF/LF
   before moving LF/RF; using only boundary weights falsely rejected it. Airborne

@@ -1,6 +1,11 @@
-import { footHeading, UPRIGHT } from "../dance/pose.mts";
+import { footHeading, HEAD_NEUTRAL, UPRIGHT } from "../dance/pose.mts";
 import type { HoldKind } from "../dance/authoring.mts";
-import type { PartnerPose, Pose, UpperBodyLean } from "../dance/pose.mts";
+import type {
+  HeadPose,
+  PartnerPose,
+  Pose,
+  UpperBodyLean,
+} from "../dance/pose.mts";
 import { legContactFor, segmentDistance, slideKnees } from "./legContact.mts";
 import { openUpperBodies } from "./shaping.mts";
 import type { Foot, Partner } from "../dance/step.mts";
@@ -119,6 +124,11 @@ export interface PartnerSkeleton {
    *  along chestFacing, right to its right. chestFacing stays the
    *  compass heading the leaning chest faces. */
   lean: UpperBodyLean;
+  /** How the head is turned and tipped on the neck (the pose's head,
+   *  HeadPose): turn clockwise from chestFacing, tilt forward. The joints
+   *  end at the base of the skull ("head"), so this is the only place the
+   *  head's own direction is kept; headFrame works it out in 3D. */
+  head: HeadPose;
   /** How far the hips are below standing height plus the rise, because
    *  the feet are too far apart for straight legs: 0 with the feet under
    *  the body, about 0.1 in a long stride. */
@@ -612,6 +622,7 @@ export function solvePartnerSkeleton(
         hipFacing: normalizeDegrees(hipFacing),
         chestFacing: pose.orientation,
         lean: UPRIGHT,
+        head: pose.head ?? HEAD_NEUTRAL,
         hipDrop: standing - hipZ,
         legShortfall,
         kneeSwing: { left: 0, right: 0 },
@@ -1030,6 +1041,42 @@ function turnUpperBody(
       left: turnedClockwise(skeleton.palms.left, degrees),
       right: turnedClockwise(skeleton.palms.right, degrees),
     },
+  };
+}
+
+/**
+ * Which way a dancer's head points, as unit vectors in floor space: `up`
+ * from the base of the skull through the crown, and `forward` the way the
+ * face looks. Upright on the neck, the head goes the way the neck does
+ * (from "neck" to "head", so it leans with the upper body) and looks the
+ * way the chest faces, level with the neck's tilt. The skeleton's head
+ * pose then turns it about `up` (clockwise for a positive turn, as
+ * compass headings turn) and tips it forward about the axis across the
+ * face (backwards for a negative tilt). The renderers draw the head from
+ * this: the mannequin's head and nose, and the character model's head
+ * bone.
+ */
+export function headFrame(skeleton: PartnerSkeleton): {
+  up: Point3D;
+  forward: Point3D;
+} {
+  const up =
+    normalize(sub(skeleton.joints.head, skeleton.joints.neck)) ?? vec(0, 0, 1);
+  const level = (heading: number) => {
+    const h = headingVector(heading);
+    return normalize(sub(h, scale(up, dot(h, up)))) ?? h;
+  };
+  const turned = level(skeleton.chestFacing + skeleton.head.turn);
+  // Tipped forward: about up x forward, which carries up towards forward.
+  const across = vec(
+    up.y * turned.z - up.z * turned.y,
+    up.z * turned.x - up.x * turned.z,
+    up.x * turned.y - up.y * turned.x,
+  );
+  const radians = (skeleton.head.tilt * Math.PI) / 180;
+  return {
+    up: rotateAbout(up, across, radians),
+    forward: rotateAbout(turned, across, radians),
   };
 }
 

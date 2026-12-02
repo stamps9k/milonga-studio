@@ -5,6 +5,7 @@ import type {
   Pose,
   PartnerPose,
   FootState,
+  HeadPose,
   Point2D,
   UpperBodyLean,
 } from "./pose.mts";
@@ -98,6 +99,7 @@ function partner(value: unknown, path: string): PartnerPose {
       : { bodyOffset: point(row.bodyOffset, `${path}.bodyOffset`) }),
     ...chestTurn(row.chestTurn, `${path}.chestTurn`),
     ...lean(row.lean, `${path}.lean`),
+    ...head(row.head, `${path}.head`),
   };
 }
 /** A chest turn, at most a quarter either way (MAX_CHEST_TURN); 0 is
@@ -115,6 +117,16 @@ function lean(value: unknown, path: string): { lean?: UpperBodyLean } {
   const forward = number(row.forward, `${path}.forward`, -30, 30);
   const right = number(row.right, `${path}.right`, -30, 30);
   return forward === 0 && right === 0 ? {} : { lean: { forward, right } };
+}
+/** A head pose: turned at most MAX_HEAD_TURN (90°) and tilted at most
+ *  MAX_HEAD_TILT (30°) either way; neutral is the same as none and left
+ *  out. */
+function head(value: unknown, path: string): { head?: HeadPose } {
+  if (value === undefined) return {};
+  const row = record(value, path);
+  const turn = number(row.turn, `${path}.turn`, -90, 90);
+  const tilt = number(row.tilt, `${path}.tilt`, -30, 30);
+  return turn === 0 && tilt === 0 ? {} : { head: { turn, tilt } };
 }
 /** DanceStep.bodyArc. Before version 3 a step without it went straight
  *  and false meant the same, so those read as false. */
@@ -208,6 +220,7 @@ function step(value: unknown, path: string, version: number): DanceStep {
     ...steadyBody(row.steadyBody, `${path}.steadyBody`, version),
     ...chestTurn(row.chestTurn, `${path}.chestTurn`),
     ...lean(row.lean, `${path}.lean`),
+    ...head(row.head, `${path}.head`),
     ...(row.weightTiming === undefined
       ? {}
       : {

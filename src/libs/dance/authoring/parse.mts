@@ -256,9 +256,16 @@ export function parseFigureDefinition(
     if (isObject(v) && !("go" in v) && ("forward" in v || "right" in v)) {
       checkOffset(path, v);
     } else if (isObject(v)) {
-      // "chest" and "lean" are one partner's own: a row has no shared
-      // upper body.
-      checkKeys(path, v, ["go", ...MOVE_OPTIONS, "chest", "lean", "label"]);
+      // "chest", "lean" and "head" are one partner's own: a row has no
+      // shared upper body.
+      checkKeys(path, v, [
+        "go",
+        ...MOVE_OPTIONS,
+        "chest",
+        "lean",
+        "head",
+        "label",
+      ]);
       if (v.go === undefined) problem(`${path}.go`, "is required");
       else checkAction(`${path}.go`, v.go);
       checkMoveOptions(`${path}.`, v);
@@ -270,6 +277,20 @@ export function parseFigureDefinition(
             'should be { "forward": …, "right": … } in degrees',
           );
         else checkOffset(`${path}.lean`, v.lean, "degrees");
+      }
+      if (v.head !== undefined) {
+        if (!isObject(v.head))
+          problem(
+            `${path}.head`,
+            'should be { "turn": { "left": "1/8" }, "tilt": … } with the tilt in degrees',
+          );
+        else {
+          checkKeys(`${path}.head`, v.head, ["turn", "tilt"]);
+          if (v.head.turn === undefined && v.head.tilt === undefined)
+            problem(`${path}.head`, 'needs "turn", "tilt" or both');
+          checkTurn(`${path}.head.turn`, v.head.turn);
+          checkNumber(`${path}.head.tilt`, v.head.tilt);
+        }
       }
       checkString(`${path}.label`, v.label);
     } else {

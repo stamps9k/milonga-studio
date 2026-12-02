@@ -1,4 +1,4 @@
-import type { Pose, Point2D, UpperBodyLean } from "./pose.mts";
+import type { HeadPose, Pose, Point2D, UpperBodyLean } from "./pose.mts";
 
 /**
  * Core step-level data model for Milonga Studio.
@@ -172,6 +172,16 @@ export interface DanceStep {
    *  comes back upright over a step that leaves it out. For the follow
    *  leaning back in a contra check, and later for sway. */
   lean?: UpperBodyLean;
+
+  /** How the head is turned and tipped on the neck at the end of this
+   *  step, in degrees (HeadPose: turn clockwise from the chest's facing,
+   *  tilt forward; at most MAX_HEAD_TURN and MAX_HEAD_TILT either way).
+   *  Changes steadily over the step from where the previous step left
+   *  it, like chestTurn; left out means facing the way the chest does,
+   *  upright, so the head comes back over a step that leaves it out.
+   *  For the follow looking up and out over her left shoulder at the end
+   *  of a contra check. */
+  head?: HeadPose;
 
   /** Vertical displacement of the body at this step, relative to a neutral
    *  standing height, in metres. Structural for waltz-style rise and

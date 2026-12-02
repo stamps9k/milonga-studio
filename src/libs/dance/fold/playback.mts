@@ -20,8 +20,14 @@ import {
   scalePoint,
   subPoints,
 } from "../heading.mts";
-import { footHeading, UPRIGHT } from "../pose.mts";
-import type { PartnerPose, Point2D, Pose, UpperBodyLean } from "../pose.mts";
+import { footHeading, HEAD_NEUTRAL, UPRIGHT } from "../pose.mts";
+import type {
+  HeadPose,
+  PartnerPose,
+  Point2D,
+  Pose,
+  UpperBodyLean,
+} from "../pose.mts";
 import type { FloorTransform } from "../sequence.mts";
 import type { DanceStep, Figure, Foot, Partner } from "../step.mts";
 import { stepPassings, stepPointAt } from "./passing.mts";
@@ -314,6 +320,11 @@ function foldPoseAtBeat(
     lead: figure.startPose.lead.lean ?? UPRIGHT,
     follow: figure.startPose.follow.lean ?? UPRIGHT,
   };
+  // The head's turn and tilt, carried and blended the same way.
+  const heads: Record<Partner, HeadPose> = {
+    lead: figure.startPose.lead.head ?? HEAD_NEUTRAL,
+    follow: figure.startPose.follow.head ?? HEAD_NEUTRAL,
+  };
   // How far each foot is tipped (footPitchAt): only a foot partway
   // through a step with footwork is.
   const pitches: Record<Partner, Record<Foot, number>> = {
@@ -417,6 +428,7 @@ function foldPoseAtBeat(
       bodyOffsets[step.partner] = step.bodyOffset ?? { x: 0, y: 0 };
       chestTurns[step.partner] = step.chestTurn ?? 0;
       leans[step.partner] = step.lean ?? UPRIGHT;
+      heads[step.partner] = step.head ?? HEAD_NEUTRAL;
       continue;
     }
 
@@ -615,6 +627,10 @@ function foldPoseAtBeat(
       ),
       right: lerp(leans[step.partner].right, step.lean?.right ?? 0, progress),
     };
+    heads[step.partner] = {
+      turn: lerp(heads[step.partner].turn, step.head?.turn ?? 0, progress),
+      tilt: lerp(heads[step.partner].tilt, step.head?.tilt ?? 0, progress),
+    };
     pitches[step.partner][step.foot] = footPitchAt(step, footProgress);
   }
 
@@ -653,6 +669,10 @@ function foldPoseAtBeat(
     ...(Math.abs(leans[partner].forward) > 1e-9 ||
     Math.abs(leans[partner].right) > 1e-9
       ? { lean: leans[partner] }
+      : {}),
+    ...(Math.abs(heads[partner].turn) > 1e-9 ||
+    Math.abs(heads[partner].tilt) > 1e-9
+      ? { head: heads[partner] }
       : {}),
   });
 

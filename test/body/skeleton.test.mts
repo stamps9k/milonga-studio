@@ -6,6 +6,7 @@ import { applyTransform } from "../../src/libs/dance/floor.mts";
 import type { PartnerPose } from "../../src/libs/dance/pose.mts";
 import { DEFAULT_PROPORTIONS } from "../../src/libs/body/proportions.mts";
 import {
+  headFrame,
   JOINT_NAMES,
   solvePartnerSkeleton,
   standingHipHeight,
@@ -660,4 +661,34 @@ test("solveSkeleton: in hold, a lean back keeps the joined hands and her hand on
   const joined = (c: ReturnType<typeof solveSkeleton>) =>
     gap(c.lead.joints.leftHand, c.follow.joints.rightHand);
   close(joined(couple), joined(upright), 0.01);
+});
+
+test("headFrame: the head looks the way the chest faces, then turns about the neck and tips", () => {
+  const upright = lead([-0.1, 0], [0.1, 0], 0.5);
+  const frame = (head?: { turn: number; tilt: number }) =>
+    headFrame(solvePartnerSkeleton({ ...upright, head }, LEAD, "lead"));
+  // Facing +y, upright: up is +z and the face looks along +y.
+  const neutral = frame();
+  close(neutral.up.z, 1);
+  close(neutral.forward.y, 1);
+  // Turned 45° to the left, it looks half way to -x.
+  const left = frame({ turn: -45, tilt: 0 });
+  close(left.forward.x, -Math.SQRT1_2);
+  close(left.forward.y, Math.SQRT1_2);
+  close(left.up.z, 1);
+  // Tipped back 20°, the crown goes back (-y) and the face looks up.
+  const back = frame({ turn: 0, tilt: -20 });
+  const r = (20 * Math.PI) / 180;
+  close(back.up.y, -Math.sin(r));
+  close(back.up.z, Math.cos(r));
+  close(back.forward.z, Math.sin(r));
+  // The joints don't move: only the head's direction does.
+  const plain = solvePartnerSkeleton(upright, LEAD, "lead");
+  const turned = solvePartnerSkeleton(
+    { ...upright, head: { turn: -45, tilt: -20 } },
+    LEAD,
+    "lead",
+  );
+  for (const name of JOINT_NAMES)
+    assert.ok(gap(turned.joints[name], plain.joints[name]) < 1e-12);
 });

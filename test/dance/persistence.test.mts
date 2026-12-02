@@ -221,6 +221,15 @@ test("persistence: validates movements, weights, poses and timing before rendere
       },
     ],
     [
+      "head",
+      (dance) => {
+        dance.sequence.entries[0].figure.steps[0].head = {
+          turn: -120,
+          tilt: 0,
+        };
+      },
+    ],
+    [
       "airborne",
       (dance) => {
         dance.sequence.entries[0].figure.steps[0].contact = "air";

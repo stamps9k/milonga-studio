@@ -177,6 +177,16 @@
       },
       "description": "How far the upper body leans from upright at the end of the step, from the hips, in degrees: \"forward\" towards the way the chest faces (negative leans back), \"right\" to its right (negative leans left), each at most 30 either way. { \"forward\": -10 } leans back 10°. Changes steadily over the step and goes back upright on the next step that leaves it out. For one partner only, on a step that takes weight or an unweighted \"in place\" step that holds the body: the follow leaning back in a contra check."
     },
+    "head": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "turn": { "$ref": "#/definitions/turn" },
+        "tilt": { "type": "number", "minimum": -30, "maximum": 30 }
+      },
+      "description": "How the head is turned and tipped on the neck at the end of the step: \"turn\" written like a turn ({ \"left\": \"1/8\" } looks an eighth to the left of the chest), at most a quarter either way, and \"tilt\" in degrees forward (negative tips it back), at most 30 either way. Changes steadily over the step and comes back over the next step that leaves it out. For one partner only, on a step that takes weight or an unweighted \"in place\" step that holds the body: the follow looking up and out over her left shoulder in a contra check."
+    },
     "swivel": {
       "enum": ["ball", "heel", "middle"],
       "description": "Where on the foot a turn on the floor pivots during this step: the step's own foot when it turns on the spot (\"in place\" or \"pivot\"), and the standing foot as it swivels with the body until it moves off. Default: the ball. \"middle\": the foot turns flat, about the middle of its footprint, which stays put."
@@ -257,6 +267,7 @@
             "steadyBody": { "$ref": "#/definitions/steadyBody" },
             "chest": { "$ref": "#/definitions/chest" },
             "lean": { "$ref": "#/definitions/lean" },
+            "head": { "$ref": "#/definitions/head" },
             "label": { "$ref": "#/definitions/label" }
           }
         }

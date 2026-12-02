@@ -69,7 +69,8 @@ frontend and a small Express + SQLite API.
   arms pass through each other or into the other's body, with no figure
   exempt. A pose's `chestTurn` turns the chest, shoulders and arms from the
   hips (`solvePartnerSkeleton`; `chestFacing` in the skeleton), and its
-  `lean` tips everything above the hips about the hip joint. The pelvis
+  `lean` tips everything above the hips about the hip joint; its `head`
+  turns and tips the head on the neck (`headFrame`). The pelvis
   turns with contra body movement (`cbmTurn`): where
   the feet are placed across the body (CBMP) the hips turn towards the
   foot that is ahead, while the chest and the hold keep the body's facing,
