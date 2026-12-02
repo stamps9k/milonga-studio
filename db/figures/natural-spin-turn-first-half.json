@@ -57,7 +57,8 @@
         "bodyOffset": {
           "right": 0.039790699037296755,
           "forward": -0.004086596398382356
-        }
+        },
+        "earlySetOff": false
       },
       "follow": {
         "go": {
@@ -75,7 +76,8 @@
         "footwork": "T",
         "label": "side, continuing turn",
         "path": "around the front",
-        "pathSetOff": 135
+        "pathSetOff": 135,
+        "earlySetOff": false
       }
     },
     {
@@ -89,7 +91,8 @@
         "rise": 0,
         "riseTiming": "late",
         "footwork": "TH",
-        "label": "close in closed hold"
+        "label": "close in closed hold",
+        "earlySetOff": false
       },
       "follow": {
         "go": "close",
@@ -100,7 +103,8 @@
         "rise": 0,
         "riseTiming": "late",
         "footwork": "TH",
-        "label": "close in closed hold"
+        "label": "close in closed hold",
+        "earlySetOff": false
       }
     }
   ],

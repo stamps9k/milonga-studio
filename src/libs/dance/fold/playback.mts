@@ -54,6 +54,8 @@ interface FollowContext {
   pivots: Set<DanceStep>;
   /** Steps whose body arcs by default (turnsWithPartner). */
   arcs: Set<DanceStep>;
+  /** Steps whose foot sets off early (earlySetOffs). */
+  early: Map<DanceStep, EarlySetOff>;
 }
 const followContexts = new WeakMap<Figure, FollowContext>();
 
@@ -236,6 +238,7 @@ function footPoseAtBeat(
           turnsWithPartner(step, figure.steps, figure.startPose),
         ),
       ),
+      early: new Map(),
     };
     if (free.size) {
       for (const step of figure.steps)
@@ -267,6 +270,7 @@ function footPoseAtBeat(
       )
         context.pivots.add(step);
     }
+    context.early = earlySetOffs(figure, context.free);
     followContexts.set(figure, context);
   }
   return foldPoseAtBeat(figure, localBeat, options, context);
@@ -432,6 +436,20 @@ function foldPoseAtBeat(
       continue;
     }
 
+    // A foot setting off early (earlySetOffs) is already on its way along
+    // this step's path before the step's own count, from where it rests.
+    const early = context.early.get(step);
+    if (localBeat <= stepStart && early && localBeat > early.from) {
+      const q = (localBeat - early.from) / (stepEnd - early.from);
+      positions[step.partner][step.foot] = stepPointAt(
+        positions[step.partner][step.foot],
+        early.frame,
+        step.movement,
+        easeFoot(stepPhases(step, q).foot),
+        passings.get(step),
+      );
+      continue;
+    }
     if (localBeat <= stepStart) {
       // This step hasn't started yet -- leave it alone. Steps are only
       // sorted by beat, so a *different* foot/partner's step can share
@@ -445,10 +463,14 @@ function foldPoseAtBeat(
     // simultaneous step for the other partner (or a foot's later step)
     // can still need processing at this same localBeat.
     const progress = (localBeat - stepStart) / step.duration;
-    const { foot: footPhase, weight: weightProgress } = stepPhases(
+    // The foot's travel runs from when it set off (earlier, for a foot
+    // setting off early) to the step's end; the weight keeps the step's
+    // own count.
+    const { weight: weightProgress } = stepPhases(step, progress);
+    const footPhase = stepPhases(
       step,
-      progress,
-    );
+      early ? (localBeat - early.from) / (stepEnd - early.from) : progress,
+    ).foot;
     // A free-foot arc matching its stationary supporting pivot must turn
     // with the body; separate foot easing would pull it out of CBMP.
     const footProgress = context.pivots.has(step)
@@ -677,6 +699,76 @@ function foldPoseAtBeat(
   });
 
   return { lead: buildPartnerPose("lead"), follow: buildPartnerPose("follow") };
+}
+
+interface EarlySetOff {
+  /** The local beat at which the foot sets off. */
+  from: number;
+  /** The body facing the step's movement is measured in: where the step
+   *  before leaves it. */
+  frame: number;
+}
+
+/**
+ * How early a released foot sets off on its next step, as a share of the
+ * step that takes the weight off it (DanceStep.earlySetOff). Provisional
+ * (owner's choice): a foot doesn't wait, fully extended, for its own
+ * count once the weight has left it; as the weight arrives on the other
+ * foot it starts to draw in (the front foot of a back step, heel on the
+ * floor) or come through (the back foot of a forward step). A quarter is
+ * when the foot carries little weight, so it barely moves the body.
+ */
+const EARLY_SET_OFF_SHARE = 0.25;
+
+/**
+ * The steps whose foot sets off early, and when. A step qualifies when it
+ * moves its foot on the floor (not "in place", not airborne, not a free
+ * foot moving under a weighted step), doesn't say `earlySetOff: false`,
+ * and starts as the same dancer's step on the other foot ends having
+ * taken all the weight, with nothing else moving its foot in between.
+ * Its foot then travels the step's own path, from the same place to the
+ * same landing, over a span that starts that step's last quarter sooner;
+ * its weight, turn and body still change over the step's own count. Held
+ * feet (a check, a corté) don't move until a step moves them, so they
+ * stay where they are.
+ */
+function earlySetOffs(
+  figure: Figure,
+  free: Set<DanceStep>,
+): Map<DanceStep, EarlySetOff> {
+  const early = new Map<DanceStep, EarlySetOff>();
+  const steps = figure.steps;
+  for (const step of steps) {
+    if (step.earlySetOff === false || free.has(step) || step.contact === "air")
+      continue;
+    const movement = step.movement;
+    if (movement.type === "straight" && movement.distance === 0) continue;
+    const start = step.beat - 1;
+    const released = steps.find(
+      (before) =>
+        before.partner === step.partner &&
+        before.foot !== step.foot &&
+        !free.has(before) &&
+        before.contact !== "air" &&
+        before.weight === 1 &&
+        Math.abs(before.beat - 1 + before.duration - start) < 1e-9,
+    );
+    if (!released) continue;
+    const movedBetween = steps.some(
+      (other) =>
+        other !== step &&
+        other.partner === step.partner &&
+        other.foot === step.foot &&
+        other.beat > released.beat - 1e-9 &&
+        other.beat < step.beat - 1e-9,
+    );
+    if (movedBetween) continue;
+    early.set(step, {
+      from: start - EARLY_SET_OFF_SHARE * released.duration,
+      frame: released.orientation,
+    });
+  }
+  return early;
 }
 
 /** Total beats for a whole Sequence: each entry's figure played end to

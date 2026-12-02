@@ -4,6 +4,19 @@ import type { Pose } from "../../src/libs/dance/pose.mts";
 import { placeEntry } from "../../src/libs/dance/chain.mts";
 import { DANCE_SCHEMA_VERSION } from "../../src/libs/dance/persistence.mts";
 
+/**
+ * The figure with every foot waiting for its own count to set off
+ * (DanceStep.earlySetOff false), so a pose at a count's end shows where
+ * each foot rests then: by default a foot about to step is already on
+ * its way.
+ */
+export function onTheCount(figure: Figure): Figure {
+  return {
+    ...figure,
+    steps: figure.steps.map((step) => ({ ...step, earlySetOff: false })),
+  };
+}
+
 export function sampleDance(): Dance {
   const pose: Pose = {
     lead: {
@@ -44,6 +57,7 @@ export function sampleDance(): Dance {
         swivel: "ball",
         bodyArc: true,
         steadyBody: false,
+        earlySetOff: false,
         chestTurn: 45,
         lean: { forward: -10, right: 4 },
         head: { turn: -30, tilt: -5 },

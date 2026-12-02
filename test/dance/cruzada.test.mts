@@ -17,6 +17,7 @@ import { bodyPosition } from "../../src/libs/dance/weight.mts";
 import { solveSkeleton } from "../../src/libs/body/skeleton.mts";
 import { assessLateralBalance } from "../../src/libs/body/balance.mts";
 import { segmentDistance } from "../support/legClearance.mts";
+import { onTheCount } from "../support/dance.mts";
 
 const definition = parseFigureDefinition(
   JSON.parse(
@@ -62,7 +63,8 @@ test("Cruzada: all authoring checks run with the original closed entry and lead 
 });
 
 test("Cruzada: follow walks back, then crosses left in front of right", () => {
-  const walking = poseAtBeat(cruzada, 1),
+  // Where the feet rest at each count (onTheCount).
+  const walking = poseAtBeat(onTheCount(cruzada), 1),
     end = poseAtBeat(cruzada, 2);
   close(walking.follow.right.position.x, 0);
   close(walking.follow.right.position.y, 0.8);

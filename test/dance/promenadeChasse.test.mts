@@ -20,6 +20,7 @@ import { assessJoin } from "../../src/libs/dance/join.mts";
 import { solveSkeleton } from "../../src/libs/body/skeleton.mts";
 import { assessLateralBalance } from "../../src/libs/body/balance.mts";
 import { segmentDistance } from "../support/legClearance.mts";
+import { onTheCount } from "../support/dance.mts";
 function definition(file: string) {
   return parseFigureDefinition(
     JSON.parse(
@@ -149,7 +150,8 @@ test("Promenade Chassé: 1 2 & 3 rhythm, toe rise, close and foot order remain",
       [3, 0],
     ])
       close(poseAtBeat(chasse, beat)[partner].rise, rise);
-    const p = poseAtBeat(chasse, 2)[partner];
+    // Where the feet rest at the end of 2 (onTheCount).
+    const p = poseAtBeat(onTheCount(chasse), 2)[partner];
     close(
       Math.hypot(
         p.left.position.x - p.right.position.x,

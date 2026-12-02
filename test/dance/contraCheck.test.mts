@@ -26,6 +26,7 @@ import { assessJoin } from "../../src/libs/dance/join.mts";
 import { solveSkeleton } from "../../src/libs/body/skeleton.mts";
 import { assessLateralBalance } from "../../src/libs/body/balance.mts";
 import { segmentDistance } from "../support/legClearance.mts";
+import { onTheCount } from "../support/dance.mts";
 
 function load(file: string) {
   const definition = parseFigureDefinition(
@@ -173,7 +174,8 @@ test("Closed Recovery: replace weight, side, close; finish ready for an LF figur
       ["follow", "left", 3, 1, 1],
     ],
   );
-  const recovered = poseAtBeat(recovery, 1);
+  // Where the feet rest at each count (onTheCount).
+  const recovered = poseAtBeat(onTheCount(recovery), 1);
   for (const partner of ["lead", "follow"] as const) {
     for (const foot of ["left", "right"] as const) {
       close(
@@ -191,7 +193,7 @@ test("Closed Recovery: replace weight, side, close; finish ready for an LF figur
     assert.equal(recovered[partner].lean, undefined);
     assert.equal(recovered[partner].head, undefined);
   }
-  const side = poseAtBeat(recovery, 2);
+  const side = poseAtBeat(onTheCount(recovery), 2);
   close(side.lead.left.position.x, -0.3);
   close(side.lead.left.position.y, 0);
   close(side.follow.right.position.x, -0.2);

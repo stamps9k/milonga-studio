@@ -98,6 +98,23 @@ test("persistence: a version 3 dance keeps its feet turning flat", () => {
     false,
   );
 });
+test("persistence: a version 4 dance keeps each foot waiting for its count", () => {
+  // Before version 5 a foot set off on its step's own count; now a foot
+  // released by the step before sets off early unless it says false.
+  const old = { ...sampleDance(), schemaVersion: 4 };
+  const step = old.sequence.entries[0].figure.steps[0];
+  delete step.earlySetOff;
+  const parsed = parseDance(structuredClone(old));
+  assert.equal(parsed.schemaVersion, DANCE_SCHEMA_VERSION);
+  assert.equal(parsed.sequence.entries[0].figure.steps[0].earlySetOff, false);
+  // A current dance leaves the default out.
+  const current = sampleDance();
+  delete current.sequence.entries[0].figure.steps[0].earlySetOff;
+  assert.equal(
+    "earlySetOff" in parseDance(current).sequence.entries[0].figure.steps[0],
+    false,
+  );
+});
 test("persistence: derived poses are recomputed from saved placement, not trusted from input", () => {
   const dance = sampleDance();
   dance.sequence.entries[0].transform = {
@@ -186,6 +203,14 @@ test("persistence: validates movements, weights, poses and timing before rendere
       (dance) => {
         Object.assign(dance.sequence.entries[0].figure.steps[0], {
           steadyBody: 1,
+        });
+      },
+    ],
+    [
+      "earlySetOff",
+      (dance) => {
+        Object.assign(dance.sequence.entries[0].figure.steps[0], {
+          earlySetOff: "no",
         });
       },
     ],

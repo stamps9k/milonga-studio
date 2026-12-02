@@ -167,6 +167,10 @@
       "type": "boolean",
       "description": "false: the body follows the weighted feet the whole way, swinging out with a curved path or the foot's passing by the standing foot. Default (true): the body travels as if the stepping foot went straight to where it lands. Only on a step that takes weight."
     },
+    "earlySetOff": {
+      "type": "boolean",
+      "description": "false: the foot waits for this step's own count to set off. Default (true): a foot released by the step before (which gave all the weight to the other foot) sets off during the last quarter of that step, drawing in or coming through as the weight arrives. Only on a step that moves the foot on the floor."
+    },
     "chest": {
       "$ref": "#/definitions/turn",
       "description": "How far the chest, shoulders and hold are turned from the hips at the end of the step, as a turn ({ \"right\": \"1/4\" }), at most a quarter either way. Changes steadily over the step and goes back to none on the next step that leaves it out. For one partner only, on a step that takes weight: the follow walking forward round the lead in a twist turn with her chest towards him."
@@ -269,6 +273,7 @@
             "swivel": { "$ref": "#/definitions/swivel" },
             "bodyArc": { "$ref": "#/definitions/bodyArc" },
             "steadyBody": { "$ref": "#/definitions/steadyBody" },
+            "earlySetOff": { "$ref": "#/definitions/earlySetOff" },
             "settle": { "$ref": "#/definitions/settle" },
             "chest": { "$ref": "#/definitions/chest" },
             "lean": { "$ref": "#/definitions/lean" },
@@ -394,6 +399,7 @@
         "swivel": { "$ref": "#/definitions/swivel" },
         "bodyArc": { "$ref": "#/definitions/bodyArc" },
         "steadyBody": { "$ref": "#/definitions/steadyBody" },
+        "earlySetOff": { "$ref": "#/definitions/earlySetOff" },
         "settle": { "$ref": "#/definitions/settle" }
       }
     },
