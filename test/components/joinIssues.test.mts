@@ -55,6 +55,15 @@ test("describeJoin: an upper-body snap names the partner, size and direction", (
   );
 });
 
+test("describeJoin: a lean snap names the partner and the angle", () => {
+  assert.deepEqual(
+    describeJoin(
+      assessment([{ kind: "lean-change", partner: "follow", degrees: 12.6 }]),
+    ),
+    ["Follow's upper body would tip 13° to a different lean"],
+  );
+});
+
 test("describeJoin: orders gaps, then facing, then weighted feet, regardless of issue order", () => {
   const lines = describeJoin(
     assessment(

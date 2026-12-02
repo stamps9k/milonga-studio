@@ -107,6 +107,12 @@ function turnFraction(amount: TurnAmount): number {
  *  shoulders square to a partner beside them. Provisional. */
 export const MAX_CHEST_TURN = 90;
 
+/** The furthest a step may lean the upper body from upright ("lean"),
+ *  in degrees either way, forward/back and sideways each: well past a
+ *  contra check's or a sway's few degrees, short of a dramatic dip.
+ *  Provisional. */
+export const MAX_LEAN = 30;
+
 export function turnDegrees(turn: Turn | undefined): number {
   if (turn === undefined) return 0;
   return "right" in turn
@@ -554,6 +560,27 @@ export function applyMove(
       `${where}: "chest" turns the upper body ${Math.abs(chestTurn)}° from the hips; at most ${MAX_CHEST_TURN}° either way`,
     );
   }
+  // A lean, like a chest turn, shapes the upper body over a step that
+  // moves or holds the body.
+  if (
+    move.lean !== undefined &&
+    (air || (targetWeight === 0 && move.go !== "in place"))
+  ) {
+    throw new FigureError(
+      `${where}: "lean" tips the upper body from the hips over a step that moves the body, so it needs a step that takes weight, or an "in place" step that holds the body`,
+    );
+  }
+  const lean = {
+    forward: move.lean?.forward ?? 0,
+    right: move.lean?.right ?? 0,
+  };
+  for (const [key, degrees] of Object.entries(lean)) {
+    if (Math.abs(degrees) > MAX_LEAN + 1e-9) {
+      throw new FigureError(
+        `${where}: "lean" ${key} is ${degrees}°; at most ${MAX_LEAN}° either way`,
+      );
+    }
+  }
   state.direction[OTHER[foot]] = swivelStandingFoot(
     state.direction[OTHER[foot]],
     before,
@@ -585,6 +612,7 @@ export function applyMove(
     ...(move.swivel !== undefined ? { swivel: move.swivel } : {}),
     ...(move.bodyArc === undefined ? {} : { bodyArc: move.bodyArc }),
     ...(chestTurn !== 0 ? { chestTurn } : {}),
+    ...(lean.forward !== 0 || lean.right !== 0 ? { lean } : {}),
     ...(move.steadyBody === false ? { steadyBody: false as const } : {}),
     rise: move.rise ?? 0,
     ...(move.bodyOffset

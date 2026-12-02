@@ -44,6 +44,8 @@ interface PartnerPoseRow {
   body_offset_x: number;
   body_offset_y: number;
   chest_turn: number;
+  lean_forward: number;
+  lean_right: number;
 }
 
 interface FootStateRow {
@@ -56,7 +58,7 @@ interface FootStateRow {
 }
 
 const partnerPoseStmt = db.prepare(
-  "SELECT partner, orientation, rise, body_offset_x, body_offset_y, chest_turn FROM partner_poses WHERE pose_id = ?",
+  "SELECT partner, orientation, rise, body_offset_x, body_offset_y, chest_turn, lean_forward, lean_right FROM partner_poses WHERE pose_id = ?",
 );
 const footStateStmt = db.prepare(
   "SELECT partner, foot, x, y, weight, direction FROM foot_states WHERE pose_id = ?",
@@ -109,6 +111,15 @@ export function assemblePose(poseId: number): Pose {
       // 0 means square, which PartnerPose leaves out.
       ...(partnerRow.chest_turn !== 0
         ? { chestTurn: partnerRow.chest_turn }
+        : {}),
+      // Upright is left out, like square.
+      ...(partnerRow.lean_forward !== 0 || partnerRow.lean_right !== 0
+        ? {
+            lean: {
+              forward: partnerRow.lean_forward,
+              right: partnerRow.lean_right,
+            },
+          }
         : {}),
     };
   };
@@ -201,6 +212,8 @@ interface DanceStepRow {
   body_arc: number | null;
   steady_body: number;
   chest_turn: number;
+  lean_forward: number;
+  lean_right: number;
   rise: number;
   body_offset_x: number;
   body_offset_y: number;
@@ -213,7 +226,7 @@ interface DanceStepRow {
 
 const figureStmt = db.prepare("SELECT * FROM figures WHERE id = ?");
 const figureStepsStmt = db.prepare(
-  `SELECT id, partner, foot, movement_id, contact, weight, weight_timing, orientation, foot_direction, swivel, body_arc, steady_body, chest_turn, rise, rise_timing, footwork, beat, duration, label, body_offset_x, body_offset_y
+  `SELECT id, partner, foot, movement_id, contact, weight, weight_timing, orientation, foot_direction, swivel, body_arc, steady_body, chest_turn, lean_forward, lean_right, rise, rise_timing, footwork, beat, duration, label, body_offset_x, body_offset_y
 	 FROM dance_steps WHERE figure_id = ? ORDER BY step_index`,
 );
 
@@ -241,6 +254,9 @@ export function assembleFigure(figureId: number): Figure {
     ...(step.body_arc === null ? {} : { bodyArc: step.body_arc === 1 }),
     ...(step.steady_body === 0 ? { steadyBody: false as const } : {}),
     ...(step.chest_turn !== 0 ? { chestTurn: step.chest_turn } : {}),
+    ...(step.lean_forward !== 0 || step.lean_right !== 0
+      ? { lean: { forward: step.lean_forward, right: step.lean_right } }
+      : {}),
     rise: step.rise,
     ...(step.body_offset_x !== 0 || step.body_offset_y !== 0
       ? { bodyOffset: { x: step.body_offset_x, y: step.body_offset_y } }

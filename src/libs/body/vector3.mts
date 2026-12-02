@@ -50,6 +50,27 @@ export function normalize(a: Point3D): Point3D | null {
   return l < 1e-12 ? null : scale(a, 1 / l);
 }
 
+/** `v` turned by `radians` about the unit vector `axis`, anticlockwise
+ *  seen from the end `axis` points to (the right-hand rule; Rodrigues'
+ *  rotation formula). */
+export function rotateAbout(
+  v: Point3D,
+  axis: Point3D,
+  radians: number,
+): Point3D {
+  const c = Math.cos(radians),
+    s = Math.sin(radians);
+  const cross = vec(
+    axis.y * v.z - axis.z * v.y,
+    axis.z * v.x - axis.x * v.z,
+    axis.x * v.y - axis.y * v.x,
+  );
+  return add(
+    add(scale(v, c), scale(cross, s)),
+    scale(axis, dot(axis, v) * (1 - c)),
+  );
+}
+
 /** The horizontal unit vector for a compass heading (0 = +y, clockwise;
  *  see heading.mts). */
 export function headingVector(degrees: number): Point3D {

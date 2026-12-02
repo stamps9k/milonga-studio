@@ -35,6 +35,12 @@ function describeChest(issue: Extract<JoinIssue, { kind: "chest-change" }>) {
   )}° ${direction}`;
 }
 
+function describeLean(issue: Extract<JoinIssue, { kind: "lean-change" }>) {
+  return `${PARTNER_NAME[issue.partner]}'s upper body would tip ${Math.round(
+    issue.degrees,
+  )}° to a different lean`;
+}
+
 function describeWeightedFoot(
   issue: Extract<JoinIssue, { kind: "weighted-foot" }>,
 ) {
@@ -57,6 +63,7 @@ export function describeJoin(assessment: JoinAssessment): string[] {
   for (const issue of assessment.issues) {
     if (issue.kind === "facing-change") lines.push(describeFacing(issue));
     if (issue.kind === "chest-change") lines.push(describeChest(issue));
+    if (issue.kind === "lean-change") lines.push(describeLean(issue));
   }
   for (const issue of assessment.issues) {
     if (issue.kind === "weighted-foot") lines.push(describeWeightedFoot(issue));

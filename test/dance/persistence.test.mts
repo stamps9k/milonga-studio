@@ -204,6 +204,23 @@ test("persistence: validates movements, weights, poses and timing before rendere
       },
     ],
     [
+      "lean",
+      (dance) => {
+        dance.sequence.entries[0].figure.steps[0].lean = {
+          forward: -45,
+          right: 0,
+        };
+      },
+    ],
+    [
+      "pose lean",
+      (dance) => {
+        Object.assign(dance.sequence.entries[0].figure.startPose.follow, {
+          lean: { forward: "back" },
+        });
+      },
+    ],
+    [
       "airborne",
       (dance) => {
         dance.sequence.entries[0].figure.steps[0].contact = "air";

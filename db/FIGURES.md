@@ -396,6 +396,31 @@ they say otherwise:
 }
 ```
 
+`"lean"` tips everything above the hips from upright, in degrees: `forward`
+towards the way the chest faces (negative leans back) and `right` to its
+right (negative leans left), each at most 30 either way. Like `"chest"` it
+gives the lean at the end of the step, changes steadily over it, comes back
+upright over the next step that leaves it out, goes on a step that takes
+weight or an `"in place"` step without weight, and sits inside a partner
+object. A figure must end leaning as the stance it ends in does (every stance
+is upright). The follow leaning back as she steps into a check, then holding
+it:
+
+```json
+{
+  "follow": { "go": "back", "by": 0.4, "lean": { "forward": -12 } },
+  "beat": 1
+},
+{
+  "follow": {
+    "go": "in place",
+    "weight": false,
+    "lean": { "forward": -12 }
+  },
+  "beat": 2
+}
+```
+
 ### Which foot
 
 You rarely need `foot`. A travelling step, a close or an in-place step always

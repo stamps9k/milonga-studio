@@ -1,7 +1,13 @@
 import { stepOverlapError } from "./overlap.mts";
 import type { Dance } from "./dance.mts";
 import type { Figure, DanceStep, Movement, SwivelPoint } from "./step.mts";
-import type { Pose, PartnerPose, FootState, Point2D } from "./pose.mts";
+import type {
+  Pose,
+  PartnerPose,
+  FootState,
+  Point2D,
+  UpperBodyLean,
+} from "./pose.mts";
 import type { FloorTransform, Sequence } from "./sequence.mts";
 import { applyTransform } from "./floor.mts";
 import { normalizeDegrees } from "./heading.mts";
@@ -91,6 +97,7 @@ function partner(value: unknown, path: string): PartnerPose {
       ? {}
       : { bodyOffset: point(row.bodyOffset, `${path}.bodyOffset`) }),
     ...chestTurn(row.chestTurn, `${path}.chestTurn`),
+    ...lean(row.lean, `${path}.lean`),
   };
 }
 /** A chest turn, at most a quarter either way (MAX_CHEST_TURN); 0 is
@@ -99,6 +106,15 @@ function chestTurn(value: unknown, path: string): { chestTurn?: number } {
   if (value === undefined) return {};
   const degrees = number(value, path, -90, 90);
   return degrees === 0 ? {} : { chestTurn: degrees };
+}
+/** An upper-body lean, at most MAX_LEAN (30°) either way on each axis;
+ *  upright is the same as none and left out. */
+function lean(value: unknown, path: string): { lean?: UpperBodyLean } {
+  if (value === undefined) return {};
+  const row = record(value, path);
+  const forward = number(row.forward, `${path}.forward`, -30, 30);
+  const right = number(row.right, `${path}.right`, -30, 30);
+  return forward === 0 && right === 0 ? {} : { lean: { forward, right } };
 }
 /** DanceStep.bodyArc. Before version 3 a step without it went straight
  *  and false meant the same, so those read as false. */
@@ -191,6 +207,7 @@ function step(value: unknown, path: string, version: number): DanceStep {
     ...bodyArc(row.bodyArc, `${path}.bodyArc`, version),
     ...steadyBody(row.steadyBody, `${path}.steadyBody`, version),
     ...chestTurn(row.chestTurn, `${path}.chestTurn`),
+    ...lean(row.lean, `${path}.lean`),
     ...(row.weightTiming === undefined
       ? {}
       : {

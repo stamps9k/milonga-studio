@@ -78,6 +78,7 @@ interface PartnerPoseSpec {
   rise: number;
   bodyOffset?: { x: number; y: number };
   chestTurn?: number;
+  lean?: { forward: number; right: number };
   left: [number, number, number, number | null]; // [x, y, weight, direction]
   right: [number, number, number, number | null];
 }
@@ -89,7 +90,7 @@ interface PoseSpec {
 
 const insertPose = db.prepare("INSERT INTO poses DEFAULT VALUES");
 const insertPartnerPose = db.prepare(
-  "INSERT INTO partner_poses (pose_id, partner, orientation, rise, body_offset_x, body_offset_y, chest_turn) VALUES (?, ?, ?, ?, ?, ?, ?)",
+  "INSERT INTO partner_poses (pose_id, partner, orientation, rise, body_offset_x, body_offset_y, chest_turn, lean_forward, lean_right) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
 );
 const insertFootState = db.prepare(
   "INSERT INTO foot_states (pose_id, partner, foot, x, y, weight, direction) VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -107,8 +108,8 @@ const insertFigure = db.prepare(
 );
 const insertStep = db.prepare(
   `INSERT INTO dance_steps
-	 (figure_id, step_index, partner, foot, movement_id, contact, weight, weight_timing, orientation, foot_direction, swivel, body_arc, steady_body, chest_turn, rise, rise_timing, footwork, beat, duration, label, body_offset_x, body_offset_y)
-	 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+	 (figure_id, step_index, partner, foot, movement_id, contact, weight, weight_timing, orientation, foot_direction, swivel, body_arc, steady_body, chest_turn, lean_forward, lean_right, rise, rise_timing, footwork, beat, duration, label, body_offset_x, body_offset_y)
+	 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 );
 const insertTransform = db.prepare(
   "INSERT INTO floor_transforms (x, y, rotation) VALUES (?, ?, ?)",
@@ -138,6 +139,8 @@ function seedPose(spec: PoseSpec): number {
       p.bodyOffset?.x ?? 0,
       p.bodyOffset?.y ?? 0,
       p.chestTurn ?? 0,
+      p.lean?.forward ?? 0,
+      p.lean?.right ?? 0,
     );
     for (const foot of ["left", "right"] as const) {
       const [x, y, weight, direction] = p[foot];
@@ -169,6 +172,7 @@ function poseToSpec(pose: Pose): PoseSpec {
     rise: p.rise,
     ...(p.bodyOffset ? { bodyOffset: p.bodyOffset } : {}),
     ...(p.chestTurn !== undefined ? { chestTurn: p.chestTurn } : {}),
+    ...(p.lean !== undefined ? { lean: p.lean } : {}),
     left: [
       p.left.position.x,
       p.left.position.y,
@@ -234,6 +238,8 @@ function seedFigure(figure: AuthoredFigure): SeededFigure {
       step.bodyArc === undefined ? null : step.bodyArc ? 1 : 0,
       step.steadyBody === false ? 0 : 1,
       step.chestTurn ?? 0,
+      step.lean?.forward ?? 0,
+      step.lean?.right ?? 0,
       step.rise,
       step.riseTiming ?? "even",
       step.footwork ?? null,

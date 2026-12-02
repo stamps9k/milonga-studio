@@ -17,6 +17,7 @@ export function sampleDance(): Dance {
       right: { position: { x: 0, y: 0.4 }, weight: 0 },
       orientation: 180,
       rise: 0,
+      lean: { forward: -8, right: 0 },
     },
   };
   const figure: Figure = {
@@ -43,6 +44,7 @@ export function sampleDance(): Dance {
         bodyArc: true,
         steadyBody: false,
         chestTurn: 45,
+        lean: { forward: -10, right: 4 },
         footwork: "HT",
         riseTiming: "late",
         weightTiming: "late",

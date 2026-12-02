@@ -116,10 +116,14 @@ export function parseFigureDefinition(
     );
   }
 
-  function checkOffset(path: string, v: Record<string, unknown>) {
+  function checkOffset(
+    path: string,
+    v: Record<string, unknown>,
+    unit = "metres",
+  ) {
     checkKeys(path, v, ["forward", "right"]);
     if (v.forward === undefined && v.right === undefined) {
-      problem(path, 'needs "forward", "right" or both, in metres');
+      problem(path, `needs "forward", "right" or both, in ${unit}`);
     }
     checkNumber(`${path}.forward`, v.forward);
     checkNumber(`${path}.right`, v.right);
@@ -252,12 +256,21 @@ export function parseFigureDefinition(
     if (isObject(v) && !("go" in v) && ("forward" in v || "right" in v)) {
       checkOffset(path, v);
     } else if (isObject(v)) {
-      // "chest" is one partner's own: a row has no shared upper body.
-      checkKeys(path, v, ["go", ...MOVE_OPTIONS, "chest", "label"]);
+      // "chest" and "lean" are one partner's own: a row has no shared
+      // upper body.
+      checkKeys(path, v, ["go", ...MOVE_OPTIONS, "chest", "lean", "label"]);
       if (v.go === undefined) problem(`${path}.go`, "is required");
       else checkAction(`${path}.go`, v.go);
       checkMoveOptions(`${path}.`, v);
       checkTurn(`${path}.chest`, v.chest);
+      if (v.lean !== undefined) {
+        if (!isObject(v.lean))
+          problem(
+            `${path}.lean`,
+            'should be { "forward": …, "right": … } in degrees',
+          );
+        else checkOffset(`${path}.lean`, v.lean, "degrees");
+      }
       checkString(`${path}.label`, v.label);
     } else {
       checkAction(path, v);

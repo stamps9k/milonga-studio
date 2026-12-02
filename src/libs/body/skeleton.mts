@@ -1,6 +1,6 @@
-import { footHeading } from "../dance/pose.mts";
+import { footHeading, UPRIGHT } from "../dance/pose.mts";
 import type { HoldKind } from "../dance/authoring.mts";
-import type { PartnerPose, Pose } from "../dance/pose.mts";
+import type { PartnerPose, Pose, UpperBodyLean } from "../dance/pose.mts";
 import { legContactFor, segmentDistance, slideKnees } from "./legContact.mts";
 import { openUpperBodies } from "./shaping.mts";
 import type { Foot, Partner } from "../dance/step.mts";
@@ -14,6 +14,7 @@ import {
   dot,
   headingVector,
   normalize,
+  rotateAbout,
   scale,
   sub,
   twoBoneJoint,
@@ -113,6 +114,11 @@ export interface PartnerSkeleton {
    *  and further where the lead's upper body turns towards his partner
    *  (upperBodyTurn). The arms are solved in this frame. */
   chestFacing: number;
+  /** How far everything above the hips is tipped from upright about the
+   *  hip joint (the pose's lean, UpperBodyLean), in degrees: forward
+   *  along chestFacing, right to its right. chestFacing stays the
+   *  compass heading the leaning chest faces. */
+  lean: UpperBodyLean;
   /** How far the hips are below standing height plus the rise, because
    *  the feet are too far apart for straight legs: 0 with the feet under
    *  the body, about 0.1 in a long stride. */
@@ -573,44 +579,49 @@ export function solvePartnerSkeleton(
   const rightArm = arm("right");
 
   // The chest and everything above it turned from the hips by the pose's
-  // chestTurn, about the vertical through the chest.
-  return turnUpperBody(
-    {
-      joints: {
-        hips: pelvis,
-        spine: above(body.spineHeight),
-        chest: above(body.chestHeight),
-        neck,
-        head: above(body.headHeight),
-        leftUpperLeg,
-        leftLowerLeg: knee("left", leftUpperLeg),
-        leftFoot: feet.left.ankle,
-        leftToes: feet.left.ball,
-        rightUpperLeg,
-        rightLowerLeg: knee("right", rightUpperLeg),
-        rightFoot: feet.right.ankle,
-        rightToes: feet.right.ball,
-        leftShoulder: collar("left"),
-        leftUpperArm: leftArm.shoulder,
-        leftLowerArm: leftArm.elbow,
-        leftHand: leftArm.hand,
-        rightShoulder: collar("right"),
-        rightUpperArm: rightArm.shoulder,
-        rightLowerArm: rightArm.elbow,
-        rightHand: rightArm.hand,
+  // chestTurn, about the vertical through the chest, then tipped from
+  // the hips by its lean.
+  return leanUpperBody(
+    turnUpperBody(
+      {
+        joints: {
+          hips: pelvis,
+          spine: above(body.spineHeight),
+          chest: above(body.chestHeight),
+          neck,
+          head: above(body.headHeight),
+          leftUpperLeg,
+          leftLowerLeg: knee("left", leftUpperLeg),
+          leftFoot: feet.left.ankle,
+          leftToes: feet.left.ball,
+          rightUpperLeg,
+          rightLowerLeg: knee("right", rightUpperLeg),
+          rightFoot: feet.right.ankle,
+          rightToes: feet.right.ball,
+          leftShoulder: collar("left"),
+          leftUpperArm: leftArm.shoulder,
+          leftLowerArm: leftArm.elbow,
+          leftHand: leftArm.hand,
+          rightShoulder: collar("right"),
+          rightUpperArm: rightArm.shoulder,
+          rightLowerArm: rightArm.elbow,
+          rightHand: rightArm.hand,
+        },
+        feet: { left: feet.left.ends, right: feet.right.ends },
+        facing: pose.orientation,
+        hipFacing: normalizeDegrees(hipFacing),
+        chestFacing: pose.orientation,
+        lean: UPRIGHT,
+        hipDrop: standing - hipZ,
+        legShortfall,
+        kneeSwing: { left: 0, right: 0 },
+        fingertips: { left: leftArm.fingertip, right: rightArm.fingertip },
+        palms: { left: leftArm.palm, right: rightArm.palm },
+        grips: { left: 0, right: 0 },
       },
-      feet: { left: feet.left.ends, right: feet.right.ends },
-      facing: pose.orientation,
-      hipFacing: normalizeDegrees(hipFacing),
-      chestFacing: pose.orientation,
-      hipDrop: standing - hipZ,
-      legShortfall,
-      kneeSwing: { left: 0, right: 0 },
-      fingertips: { left: leftArm.fingertip, right: rightArm.fingertip },
-      palms: { left: leftArm.palm, right: rightArm.palm },
-      grips: { left: 0, right: 0 },
-    },
-    pose.chestTurn ?? 0,
+      pose.chestTurn ?? 0,
+    ),
+    pose.lean ?? UPRIGHT,
   );
 }
 
@@ -1018,6 +1029,55 @@ function turnUpperBody(
     palms: {
       left: turnedClockwise(skeleton.palms.left, degrees),
       right: turnedClockwise(skeleton.palms.right, degrees),
+    },
+  };
+}
+
+/** The joints that tip with a lean: everything above the hips. */
+const LEANING: readonly JointName[] = ["spine", ...TURNING];
+
+/**
+ * The skeleton with everything above the hips tipped about the hip
+ * joint by `lean` (UpperBodyLean): forward towards chestFacing, right to
+ * its right, as one turn by their combined angle about the horizontal
+ * axis between them. The hips, legs and feet stay put; the arms go with
+ * the shoulders, and connectHold then reaches the hands for the
+ * partner's from wherever the shoulders are. Rotating, rather than
+ * sliding the shoulders over (as openUpperBodies does for a few
+ * centimetres), keeps the spine and arms their length at the larger
+ * angles a lean back takes.
+ */
+function leanUpperBody(
+  skeleton: PartnerSkeleton,
+  lean: UpperBodyLean,
+): PartnerSkeleton {
+  const degrees = Math.hypot(lean.forward, lean.right);
+  if (degrees === 0) return skeleton;
+  // Tipping the top of the spine towards `towards` (horizontal) turns it
+  // about up x towards, by the right-hand rule.
+  const towards = add(
+    scale(headingVector(skeleton.chestFacing), lean.forward),
+    scale(headingVector(skeleton.chestFacing + 90), lean.right),
+  );
+  const axis = normalize(vec(-towards.y, towards.x, 0));
+  if (!axis) return skeleton;
+  const radians = (degrees * Math.PI) / 180;
+  const pivot = skeleton.joints.hips;
+  const about = (point: Point3D) =>
+    add(pivot, rotateAbout(sub(point, pivot), axis, radians));
+  const joints = { ...skeleton.joints };
+  for (const name of LEANING) joints[name] = about(joints[name]);
+  return {
+    ...skeleton,
+    joints,
+    lean: { forward: lean.forward, right: lean.right },
+    fingertips: {
+      left: about(skeleton.fingertips.left),
+      right: about(skeleton.fingertips.right),
+    },
+    palms: {
+      left: rotateAbout(skeleton.palms.left, axis, radians),
+      right: rotateAbout(skeleton.palms.right, axis, radians),
     },
   };
 }

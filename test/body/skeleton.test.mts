@@ -604,3 +604,60 @@ test("solvePartnerSkeleton: a chest turn turns the chest, shoulders and arms fro
   assert.ok(Math.abs(across.x) < 1e-6 && across.y < -0.2);
   assertBoneLengths(after);
 });
+
+test("solvePartnerSkeleton: a lean tips everything above the hips about the hip joint", () => {
+  const upright = lead([-0.1, 0], [0.1, 0], 0.5);
+  const before = solvePartnerSkeleton(upright, LEAD, "lead");
+  const back = solvePartnerSkeleton(
+    { ...upright, lean: { forward: -15, right: 0 } },
+    LEAD,
+    "lead",
+  );
+  // The hips, legs and feet stay where they were, and so do the facings.
+  for (const joint of [
+    "hips",
+    "leftUpperLeg",
+    "leftLowerLeg",
+    "rightFoot",
+  ] as const)
+    assert.ok(gap(back.joints[joint], before.joints[joint]) < 1e-9);
+  close(back.chestFacing, before.chestFacing);
+  assert.deepEqual(back.lean, { forward: -15, right: 0 });
+  // Facing +y, leaning back 15° swings the head round the hips: from
+  // straight above them to 15° behind (-y), keeping its distance.
+  const above = (s: PartnerSkeleton) => sub(s.joints.head, s.joints.hips);
+  const height = above(before).z;
+  close(above(before).y, 0);
+  close(above(back).y, -height * Math.sin((15 * Math.PI) / 180), 1e-9);
+  close(above(back).z, height * Math.cos((15 * Math.PI) / 180), 1e-9);
+  close(above(back).x, 0);
+  // Leaning right moves it to +x instead.
+  const right = solvePartnerSkeleton(
+    { ...upright, lean: { forward: 0, right: 10 } },
+    LEAD,
+    "lead",
+  );
+  close(above(right).x, height * Math.sin((10 * Math.PI) / 180), 1e-9);
+  close(above(right).y, 0);
+  assertBoneLengths(back);
+  assertBoneLengths(right);
+});
+
+test("solveSkeleton: in hold, a lean back keeps the joined hands and her hand on his arm together", () => {
+  const pose = stancePose("closed", { lead: "right", follow: "left" });
+  const leaning = {
+    ...pose,
+    follow: { ...pose.follow, lean: { forward: -12, right: 0 } },
+  };
+  const upright = solveSkeleton(pose);
+  const couple = solveSkeleton(leaning);
+  // Her head goes back, away from him; his doesn't move.
+  const back = sub(couple.follow.joints.head, upright.follow.joints.head);
+  assert.ok(back.y > 0.1, `her head moved ${back.y} m`);
+  assert.ok(gap(couple.lead.joints.hips, upright.lead.joints.hips) < 1e-9);
+  // The joined hands still meet, as upright (connectHold reaches them
+  // from wherever the shoulders are).
+  const joined = (c: ReturnType<typeof solveSkeleton>) =>
+    gap(c.lead.joints.leftHand, c.follow.joints.rightHand);
+  close(joined(couple), joined(upright), 0.01);
+});

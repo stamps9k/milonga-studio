@@ -20,8 +20,8 @@ import {
   scalePoint,
   subPoints,
 } from "../heading.mts";
-import { footHeading } from "../pose.mts";
-import type { PartnerPose, Point2D, Pose } from "../pose.mts";
+import { footHeading, UPRIGHT } from "../pose.mts";
+import type { PartnerPose, Point2D, Pose, UpperBodyLean } from "../pose.mts";
 import type { FloorTransform } from "../sequence.mts";
 import type { DanceStep, Figure, Foot, Partner } from "../step.mts";
 import { stepPassings, stepPointAt } from "./passing.mts";
@@ -309,6 +309,11 @@ function foldPoseAtBeat(
     lead: figure.startPose.lead.chestTurn ?? 0,
     follow: figure.startPose.follow.chestTurn ?? 0,
   };
+  // The upper body's lean, carried and blended like the chest turn.
+  const leans: Record<Partner, UpperBodyLean> = {
+    lead: figure.startPose.lead.lean ?? UPRIGHT,
+    follow: figure.startPose.follow.lean ?? UPRIGHT,
+  };
   // How far each foot is tipped (footPitchAt): only a foot partway
   // through a step with footwork is.
   const pitches: Record<Partner, Record<Foot, number>> = {
@@ -411,6 +416,7 @@ function foldPoseAtBeat(
       rises[step.partner] = step.rise;
       bodyOffsets[step.partner] = step.bodyOffset ?? { x: 0, y: 0 };
       chestTurns[step.partner] = step.chestTurn ?? 0;
+      leans[step.partner] = step.lean ?? UPRIGHT;
       continue;
     }
 
@@ -601,6 +607,14 @@ function foldPoseAtBeat(
       step.chestTurn ?? 0,
       progress,
     );
+    leans[step.partner] = {
+      forward: lerp(
+        leans[step.partner].forward,
+        step.lean?.forward ?? 0,
+        progress,
+      ),
+      right: lerp(leans[step.partner].right, step.lean?.right ?? 0, progress),
+    };
     pitches[step.partner][step.foot] = footPitchAt(step, footProgress);
   }
 
@@ -635,6 +649,10 @@ function foldPoseAtBeat(
     ),
     ...(Math.abs(chestTurns[partner]) > 1e-9
       ? { chestTurn: chestTurns[partner] }
+      : {}),
+    ...(Math.abs(leans[partner].forward) > 1e-9 ||
+    Math.abs(leans[partner].right) > 1e-9
+      ? { lean: leans[partner] }
       : {}),
   });
 

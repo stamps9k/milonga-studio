@@ -369,6 +369,20 @@ the owner before building more on top of them.
   reports a join whose chest turns differ as a `chest-change`. For the follow walking forward
   round the lead in a twist turn with her chest towards him (90°, from the
   owner's reference video; the book gives no hip-to-chest angle).
+- A step's `lean` (`UpperBodyLean`, provisional, at most `MAX_LEAN` 30°
+  either way on each axis) tips everything above the hips from upright, in
+  degrees forward along the chest's facing and to its right, changing over
+  the step and back upright over the next step that leaves it out, with the
+  same step and end-of-figure rules as `chestTurn`; poses and steps store
+  it as `lean_forward`/`lean_right`, and `assessJoin` reports a difference
+  beyond `JOIN_LEAN_TOLERANCE` (3°) as a `lean-change`. The body solver
+  rotates the spine, chest, head and arms about the hip joint
+  (`leanUpperBody`), after the chest turn, and the character model tips its
+  lower spine the same way. The 2D view is top-down and doesn't show it.
+  For the follow's lean back in a contra check, and for sway. Leaning
+  forward and sideways together is one turn about the axis between them by
+  their combined angle. The balance check measures the pelvis and legs, so
+  it doesn't count a lean.
 - `assessJoin` applies explicit stationary support transfers before checking
   the first travelling step. A contra-check recovery replaces weight on RF/LF
   before moving LF/RF; using only boundary weights falsely rejected it. Airborne

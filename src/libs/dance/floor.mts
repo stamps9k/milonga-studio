@@ -55,6 +55,8 @@ export function applyTransform(transform: FloorTransform, pose: Pose): Pose {
       ...(partnerPose.chestTurn !== undefined
         ? { chestTurn: partnerPose.chestTurn }
         : {}),
+      // Measured from the chest's facing too, so it turns with the body.
+      ...(partnerPose.lean !== undefined ? { lean: partnerPose.lean } : {}),
       // An offset is a vector: rotate it with the floor, never translate it.
       ...(partnerPose.bodyOffset
         ? {
