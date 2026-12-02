@@ -61,6 +61,8 @@ function poseClose(a: Pose, b: Pose) {
   for (const partner of ["lead", "follow"] as const) {
     close(a[partner].orientation, b[partner].orientation);
     close(a[partner].chestTurn ?? 0, b[partner].chestTurn ?? 0);
+    close(a[partner].lean?.forward ?? 0, b[partner].lean?.forward ?? 0);
+    close(a[partner].lean?.right ?? 0, b[partner].lean?.right ?? 0);
     close(a[partner].rise, b[partner].rise);
     assert.deepEqual(a[partner].bodyOffset, b[partner].bodyOffset);
     for (const foot of ["left", "right"] as const) {
@@ -99,14 +101,14 @@ test("Contra Check pair: all authoring checks run, with separate three-count fig
   );
 });
 
-test("Contra Check: compact forward/back CBMP, modest contra rotation and a held finish", () => {
+test("Contra Check: a full forward/back CBMP check, modest contra rotation and a held finish", () => {
   const p = poseAtBeat(check, 1);
   close(p.lead.left.position.x, 0.04);
-  close(p.lead.left.position.y, 0.4);
+  close(p.lead.left.position.y, 0.5);
   close(p.lead.right.position.x, 0.1);
   close(p.lead.right.position.y, 0);
   close(p.follow.right.position.x, 0.14);
-  close(p.follow.right.position.y, 0.8);
+  close(p.follow.right.position.y, 0.9);
   close(p.follow.left.position.x, 0.2);
   close(p.follow.left.position.y, 0.4);
   // The contra rotation is in the upper bodies: the hips and feet keep
@@ -115,6 +117,9 @@ test("Contra Check: compact forward/back CBMP, modest contra rotation and a held
   close(p.follow.orientation, 180);
   close(chestFacing(p.lead), 345);
   close(chestFacing(p.follow), 165);
+  // She leans back from the hips; he stays upright.
+  assert.deepEqual(p.follow.lean, { forward: -15, right: 0 });
+  assert.equal(p.lead.lean, undefined);
   for (const partner of ["lead", "follow"] as const)
     for (const foot of ["left", "right"] as const)
       close(footHeading(p[partner], foot), partner === "lead" ? 0 : 180);
@@ -156,6 +161,7 @@ test("Closed Recovery: replace weight, side, close; finish ready for an LF figur
     close(recovered[partner].orientation, partner === "lead" ? 0 : 180);
     // Recovering unwinds the upper body square to the hips.
     assert.equal(recovered[partner].chestTurn, undefined);
+    assert.equal(recovered[partner].lean, undefined);
   }
   const side = poseAtBeat(recovery, 2);
   close(side.lead.left.position.x, -0.3);
@@ -222,7 +228,9 @@ for (const [label, target] of [
         for (const partner of ["lead", "follow"] as const) {
           const s = skeleton[partner];
           assert.deepEqual(s.legShortfall, { left: 0, right: 0 });
-          assert.ok(s.hipDrop <= 0.06, `Hip lowering ${partner} at ${beat}`);
+          // The full check's long step lowers the hips a little more than
+          // its 8 cm of rise alone (about 7 cm at its deepest).
+          assert.ok(s.hipDrop <= 0.08, `Hip lowering ${partner} at ${beat}`);
           assert.equal(
             assessLateralBalance(p[partner], s).plausible,
             true,

@@ -3,35 +3,38 @@
   "style": "waltz",
   "time": "3/4",
   "name": "Contra Check",
-  "notes": "Owner's beginner practice version: a compact LF forward / follow RF back check in CBMP on 1, held through 2 and 3, with the bodies turned slightly left and a small lowering. This is the check only, not the standard exit to promenade; follow it with either Contra Check Recovery. The cross marks the deliberate CBMP foot order. Reviewed by the owner (2026-11-19). The slight left turn is in the upper bodies (chest), with hips and feet square to the line, as the owner confirmed against a reference video. Her lean back is not modelled yet.",
+  "notes": "Owner's version: a full LF forward / follow RF back check in CBMP on 1, a long step with deep lowering, held through 2 and 3. This is the check only, not the standard exit to promenade; follow it with either Contra Check Recovery. The cross marks the deliberate CBMP foot order. Reviewed by the owner (2026-11-19). The slight left turn is in the upper bodies (chest), with hips and feet square to the line, as the owner confirmed against a reference video. She leans back from the hips; its size, the step and the lowering are provisional.",
   "steps": [
     {
       "lead": {
         "go": {
-          "forward": 0.4,
+          "forward": 0.5,
           "right": 0.14
         },
         "foot": "L",
         "footwork": "HT",
         "cross": true,
         "label": "forward in CBMP, check",
-        "rise": -0.03,
+        "rise": -0.08,
         "chest": {
           "left": "1/24"
         }
       },
       "follow": {
         "go": {
-          "forward": -0.4,
+          "forward": -0.5,
           "right": -0.14
         },
         "foot": "R",
         "footwork": "TH",
         "cross": true,
         "label": "back in CBMP, check",
-        "rise": -0.03,
+        "rise": -0.08,
         "chest": {
           "left": "1/24"
+        },
+        "lean": {
+          "forward": -15
         }
       },
       "beat": 1
@@ -44,7 +47,7 @@
         "chest": {
           "left": "1/24"
         },
-        "rise": -0.03,
+        "rise": -0.08,
         "cross": true
       },
       "follow": {
@@ -54,8 +57,11 @@
         "chest": {
           "left": "1/24"
         },
-        "rise": -0.03,
-        "cross": true
+        "rise": -0.08,
+        "cross": true,
+        "lean": {
+          "forward": -15
+        }
       },
       "beat": 2,
       "label": "hold the check"

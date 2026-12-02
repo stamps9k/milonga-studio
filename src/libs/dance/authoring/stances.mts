@@ -136,10 +136,10 @@ export function isDrawnBack(partner: Partner, foot: Foot): boolean {
  *   Each stands on the inside foot (the lead's right, the follow's
  *   left); his left is where it would be in closed position and her
  *   right is still in front of it. See tangoPromenadePose.
- * - "contra check": the compact checked position in the original closed
+ * - "contra check": the full checked position in the original closed
  *   frame, lead LF / follow RF weighted, with the chests turned 15° left
- *   from square hips (contra body movement) and 3 cm lowering. See
- *   CONTRA_CHECK_* for the dimensions.
+ *   from square hips (contra body movement), 8 cm lowering and the
+ *   follow leaning back 15°. See CONTRA_CHECK_* for the dimensions.
  * - "spin turn finish": where the owner's Underturned Natural Spin Turn
  *   (4–6) ends, so the Reverse Turn (4–6) can start there. Not the book's
  *   standard closed position: the lead stands on his left with his right
@@ -180,14 +180,19 @@ export const PROMENADE_CLOSE_WIDTH = 0.1;
  *  in each dancer's opened facing, 0.05 * sqrt 2 across the line. */
 export const PROMENADE_SEPARATION = 0.05 * Math.SQRT2;
 
-/** The owner's compact contra check, in metres and degrees: how far
+/** The owner's full contra check, in metres and degrees: how far
  *  the lead's left foot goes forward and inward from closed stance, the
  *  chests' left turn from the hips and the lowering. Shared by Contra Check's end and
  *  its recoveries' start. */
-export const CONTRA_CHECK_ADVANCE = 0.4;
+export const CONTRA_CHECK_ADVANCE = 0.5;
 export const CONTRA_CHECK_INWARD = 0.14;
 export const CONTRA_CHECK_TURN = 15;
-export const CONTRA_CHECK_LOWERING = 0.03;
+export const CONTRA_CHECK_LOWERING = 0.08;
+/** How far the follow leans back from the hips in the check, in degrees
+ *  (PartnerPose.lean), supported by the lead's hold. The owner chose a
+ *  full check (a long step, deep lowering and her lean back) as closest
+ *  to how they dance it; the numbers are provisional judgement calls. */
+export const CONTRA_CHECK_LEAN = 15;
 
 /** "spin turn finish", measured from where the Underturned Natural Spin
  *  Turn (4–6) ends rather than designed, so the numbers aren't round;
@@ -242,7 +247,7 @@ export function stancePose(
     case "tango promenade":
       return tangoPromenadePose(weight, shape);
     case "contra check":
-      // A compact CBMP check. The hips and feet stay square to the line
+      // A full CBMP check. The hips and feet stay square to the line
       // and the chests turn 15° left from the hips (contra body
       // movement), so no foot turns. This is also the recoveries' exact
       // entry: no boundary repositioning.
@@ -279,6 +284,7 @@ export function stancePose(
           },
           orientation: 180,
           chestTurn: -CONTRA_CHECK_TURN,
+          lean: { forward: -CONTRA_CHECK_LEAN, right: 0 },
           rise: -CONTRA_CHECK_LOWERING,
         },
       };

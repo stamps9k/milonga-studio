@@ -468,10 +468,12 @@ the owner before building more on top of them.
   quick put it. Its default starting weight is on the inside feet.
 - The "contra check" stance is the owner's Contra Check ending and its
   recoveries' start, in the closed frame: lead LF / follow RF
-  `CONTRA_CHECK_ADVANCE` (40 cm) forward/back and `CONTRA_CHECK_INWARD`
-  (14 cm) inward, lowered `CONTRA_CHECK_LOWERING` (3 cm), with the chests
-  turned `CONTRA_CHECK_TURN` (15°) left from the hips (`chestTurn`, the
-  only stance that turns the chest). Hips and feet stay square to the
+  `CONTRA_CHECK_ADVANCE` (50 cm) forward/back and `CONTRA_CHECK_INWARD`
+  (14 cm) inward, lowered `CONTRA_CHECK_LOWERING` (8 cm), with the chests
+  turned `CONTRA_CHECK_TURN` (15°) left from the hips (`chestTurn`) and the
+  follow leaning back `CONTRA_CHECK_LEAN` (15°, `lean`); the only stance
+  that turns or leans the upper body. The owner chose this full check as
+  closest to how they dance it; the sizes are provisional. Hips and feet stay square to the
   line, as the owner confirmed for a real contra check, so no foot turns
   and the standing feet keep their closed spots. The stepping foot is
   across the line of the turned chest (CBMP), and like crossed promenade

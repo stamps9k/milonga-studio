@@ -563,9 +563,10 @@ Argentine tango included, uses the hold described below.
   partner stands on the inside foot (the lead's right, the follow's left).
 
 - **`"contra check"`**: where Contra Check ends and its recoveries start.
-  From closed hold, the lead's left foot is 40 cm forward and 14 cm inward,
-  the follow's right foot matching it back, both bodies turned 15° left and
-  lowered 3 cm, the feet in CBMP. The lead stands on his left, the follow on
+  From closed hold, the lead's left foot is 50 cm forward and 14 cm inward,
+  the follow's right foot matching it back, both chests turned 15° left of
+  square hips, both lowered 8 cm and the follow leaning back 15°, the feet in
+  CBMP. The lead stands on his left, the follow on
   her right. As with `"crossed promenade"`, the feet may start crossed.
 - **`"spin turn finish"`**: where the Underturned Natural Spin Turn (4–6)
   ends and the Reverse Turn (4–6) starts: the lead on his left with his
