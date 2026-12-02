@@ -24,6 +24,7 @@ import {
   straightEndpoint,
 } from "./paths.mts";
 import {
+  otherFootTravelling,
   standingShare,
   standingSwivelShift,
   swivelShift,
@@ -336,11 +337,12 @@ export function stepPassings(
             shift,
           );
         }
-        directions[step.partner][otherFoot] = swivelStandingFoot(
-          directions[step.partner][otherFoot],
-          orientations[step.partner],
-          step.orientation,
-        );
+        if (!otherFootTravelling(step, figure.steps))
+          directions[step.partner][otherFoot] = swivelStandingFoot(
+            directions[step.partner][otherFoot],
+            orientations[step.partner],
+            step.orientation,
+          );
       }
       const pointing = step.footDirection ?? step.orientation;
       const turnShift = turnsOnTheSpot(step)

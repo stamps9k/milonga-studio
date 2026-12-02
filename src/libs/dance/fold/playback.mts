@@ -39,6 +39,7 @@ import {
   stepPhases,
   bodyArcOffset,
   defaultBodyArcTurn,
+  otherFootTravelling,
   standingShare,
   standingSwivelShift,
   swivelShift,
@@ -411,11 +412,12 @@ function foldPoseAtBeat(
           standingShare(step, figure.steps),
         ),
       );
-      directions[step.partner][otherFoot] = swivelStandingFoot(
-        directions[step.partner][otherFoot],
-        orientations[step.partner],
-        step.orientation,
-      );
+      if (!otherFootTravelling(step, figure.steps))
+        directions[step.partner][otherFoot] = swivelStandingFoot(
+          directions[step.partner][otherFoot],
+          orientations[step.partner],
+          step.orientation,
+        );
       if (turnsOnTheSpot(step))
         positions[step.partner][step.foot] = addPoints(
           positions[step.partner][step.foot],
@@ -603,11 +605,12 @@ function foldPoseAtBeat(
         Math.min(progress, standingShare(step, figure.steps)),
       ),
     );
-    directions[step.partner][otherFoot] = swivelStandingFoot(
-      directions[step.partner][otherFoot],
-      orientations[step.partner],
-      bodyNow,
-    );
+    if (!otherFootTravelling(step, figure.steps))
+      directions[step.partner][otherFoot] = swivelStandingFoot(
+        directions[step.partner][otherFoot],
+        orientations[step.partner],
+        bodyNow,
+      );
     // The stepping foot turns as it travels, arriving pointed when it
     // lands.
     const directionNow = lerpAngleDegrees(

@@ -217,6 +217,27 @@ export function swivelShift(
 }
 
 /**
+ * Whether the same partner's other foot is already on its way when the
+ * step starts: a free foot set off on an earlier step (a `weight: false`
+ * path overlapping the step before), still travelling. That foot isn't
+ * standing, so the step neither swivels it with the body nor moves it
+ * about its swivel point; its own path and pointing carry it.
+ */
+export function otherFootTravelling(
+  step: DanceStep,
+  steps: readonly DanceStep[],
+): boolean {
+  const start = step.beat - 1;
+  return steps.some(
+    (other) =>
+      other.partner === step.partner &&
+      other.foot !== step.foot &&
+      other.beat - 1 < start - 1e-9 &&
+      other.beat - 1 + other.duration > start + 1e-9,
+  );
+}
+
+/**
  * How much of a step's time its standing foot spends on the floor, as a
  * share from 0 to 1: all of it, unless the same partner's next step on
  * that foot sets off before this one ends (a free foot moving off while
@@ -225,6 +246,7 @@ export function swivelShift(
  * while it is on the floor; once it moves, its own step carries it.
  */
 export function standingShare(step: DanceStep, steps: DanceStep[]): number {
+  if (otherFootTravelling(step, steps)) return 0;
   const start = step.beat - 1;
   const end = start + step.duration;
   let share = 1;

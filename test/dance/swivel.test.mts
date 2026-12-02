@@ -350,3 +350,61 @@ test("swivel: a foot that sets off early is put down where it would be if it wai
     assert.deepEqual(step.movement, waiting.steps[index].movement),
   );
 });
+
+test("swivel: a turn doesn't swivel a free foot already on its way", () => {
+  // His right foot sets off, without weight, during his step onto the
+  // left and is still travelling as he pivots a quarter on the left. It
+  // isn't standing, so the pivot neither turns it nor moves it about the
+  // swivel point: its own path carries it, the same whatever the swivel.
+  const figure = (swivel: SwivelPoint): Figure => {
+    const authored = defineFigure({
+      name: "Free",
+      style: "test",
+      time: "4/4",
+      steps: [
+        { beat: 1, lead: { go: "forward", by: 0.4, foot: "L", duration: 1 } },
+        {
+          beat: 1.5,
+          lead: {
+            go: "forward",
+            by: 0.6,
+            foot: "R",
+            weight: false,
+            duration: 1,
+          },
+        },
+        {
+          beat: 2,
+          lead: {
+            go: "pivot",
+            foot: "L",
+            turn: { right: "1/4" },
+            duration: 1,
+            swivel,
+          },
+        },
+      ],
+      skipChecks: ["crossed feet", "own feet", "partner spacing", "hold"],
+    });
+    return {
+      ...authored,
+      id: "free",
+      steps: authored.steps.map((step, index) => ({
+        ...step,
+        id: String(index),
+      })),
+    };
+  };
+  const ball = figure("ball");
+  const flat = figure("middle");
+  for (let beat = 0; beat <= 2 + 1e-9; beat += 1 / 64) {
+    const a = poseAtBeat(ball, beat).lead.right;
+    const b = poseAtBeat(flat, beat).lead.right;
+    assert.ok(
+      Math.hypot(a.position.x - b.position.x, a.position.y - b.position.y) <
+        1e-9,
+      `right foot at ${beat}`,
+    );
+    assert.equal(a.direction, b.direction, `direction at ${beat}`);
+  }
+});
