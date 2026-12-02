@@ -86,8 +86,7 @@
         "bodyOffset": {
           "forward": -0.012976718260626494,
           "right": -0.011177980996278414
-        },
-        "earlySetOff": false
+        }
       },
       "follow": {
         "go": {
@@ -146,8 +145,7 @@
         "bodyOffset": {
           "forward": -0.006131619127691287,
           "right": -0.013224444690767037
-        },
-        "earlySetOff": false
+        }
       },
       "follow": {
         "go": {
@@ -181,8 +179,7 @@
         "bodyOffset": {
           "forward": 0.015110592062561885,
           "right": -0.0012350807644691411
-        },
-        "earlySetOff": false
+        }
       },
       "follow": {
         "go": {
@@ -197,8 +194,7 @@
         "bodyOffset": {
           "forward": 0.007374994797755622,
           "right": -0.0012981769705717044
-        },
-        "earlySetOff": false
+        }
       }
     },
     {
@@ -215,8 +211,7 @@
         "bodyOffset": {
           "forward": -0.004810712327931602,
           "right": 0.008118005313969487
-        },
-        "earlySetOff": false
+        }
       },
       "follow": {
         "go": {
@@ -231,8 +226,7 @@
         "bodyOffset": {
           "forward": -0.021452830862427854,
           "right": 0.0061139890084064
-        },
-        "earlySetOff": false
+        }
       }
     },
     {
@@ -248,8 +242,7 @@
         "rise": 0,
         "riseTiming": "late",
         "footwork": "TH",
-        "label": "side and slightly forward, opening to promenade",
-        "earlySetOff": false
+        "label": "side and slightly forward, opening to promenade"
       },
       "follow": {
         "go": {
@@ -262,8 +255,7 @@
         "rise": 0,
         "riseTiming": "late",
         "footwork": "TH",
-        "label": "side, opening to promenade",
-        "earlySetOff": false
+        "label": "side, opening to promenade"
       }
     }
   ],
