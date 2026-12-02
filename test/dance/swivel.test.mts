@@ -319,3 +319,34 @@ test("swivel: on a step that turns neither foot, it is refused", () => {
       error instanceof FigureError && /turns neither foot/.test(error.message),
   );
 });
+
+test("swivel: a foot that sets off early is put down where it would be if it waited", () => {
+  // His left foot swivels on its ball as he turns on count 2, then sets
+  // off early for count 3. Where it rests is measured before it sets off,
+  // so its landing is the same as when it waits for count 3.
+  const walk = (earlySetOff?: false): StepRow[] => [
+    { lead: { go: "forward", by: 0.5, turn: { right: "1/8" } }, length: "Q" },
+    { lead: { go: "forward", by: 0.5, turn: { right: "1/8" } }, length: "Q" },
+    {
+      lead: {
+        go: "forward",
+        by: 0.5,
+        ...(earlySetOff === false ? { earlySetOff } : {}),
+      },
+      length: "Q",
+    },
+  ];
+  const define = (steps: StepRow[]) =>
+    defineFigure({
+      name: "Walks",
+      style: "test",
+      time: "4/4",
+      steps,
+      skipChecks: ["crossed feet", "own feet", "partner spacing", "hold"],
+    });
+  const early = define(walk());
+  const waiting = define(walk(false));
+  early.steps.forEach((step, index) =>
+    assert.deepEqual(step.movement, waiting.steps[index].movement),
+  );
+});
