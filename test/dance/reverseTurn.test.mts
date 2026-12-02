@@ -21,6 +21,7 @@ import { assessJoin } from "../../src/libs/dance/join.mts";
 import { solveSkeleton } from "../../src/libs/body/skeleton.mts";
 import { assessLateralBalance } from "../../src/libs/body/balance.mts";
 import { segmentDistance } from "../support/legClearance.mts";
+import { onTheCount } from "../support/dance.mts";
 
 function load(file: string): Figure {
   const authored = defineFigure(
@@ -93,7 +94,8 @@ test("Reverse Turn (4–6): a quarter turn left, mostly on a long count-2 stride
       ? lead2.movement.distance
       : lead2.movement.arcLength;
   assert.ok(stride > 0.6, `count 2 stride ${stride}`);
-  const at2 = poseAtBeat(reverse, 2).lead,
+  // Where the feet rest at the end of 2 (onTheCount).
+  const at2 = poseAtBeat(onTheCount(reverse), 2).lead,
     at3 = reverse.endPose.lead;
   const apart = Math.hypot(
     at2.left.position.x - at2.right.position.x,
@@ -113,7 +115,7 @@ test("Reverse Turn (4–6): a quarter turn left, mostly on a long count-2 stride
     (s) => s.partner === "lead" && s.foot === "right",
   )!;
   assert.equal(lead1.movement.type, "straight");
-  const rest = poseAtBeat(reverse, 2).lead.right.position;
+  const rest = poseAtBeat(onTheCount(reverse), 2).lead.right.position;
   const back = rotatePoint(
     {
       x: rest.x - reverse.startPose.lead.right.position.x,

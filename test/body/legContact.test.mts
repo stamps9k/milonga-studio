@@ -27,6 +27,7 @@ import {
 import { footEase, poseAtBeat } from "../../src/libs/dance/fold.mts";
 import type { Pose } from "../../src/libs/dance/pose.mts";
 import type { Figure } from "../../src/libs/dance/step.mts";
+import { onTheCount } from "../support/dance.mts";
 
 const SIDES = ["left", "right"] as const;
 
@@ -93,8 +94,11 @@ test("slideKnees swings a pressing knee round its hip-ankle line until the legs 
   // The frame of the RF Closed Change where the legs, bent straight
   // forward, press in furthest (by more than LEG_CONTACT): after
   // sliding they at most touch.
-  const closedChange = loadFigures().find((f) => f.name === "RF Closed Change");
-  assert.ok(closedChange);
+  // With each foot waiting for its count (onTheCount): a foot setting
+  // off early draws in before the legs press in this far.
+  const found = loadFigures().find((f) => f.name === "RF Closed Change");
+  assert.ok(found);
+  const closedChange = onTheCount(found);
   let before = solved(poseAtBeat(closedChange, 0));
   for (let beat = 0; beat <= 3; beat += 1 / 128) {
     const couple = solved(poseAtBeat(closedChange, beat));

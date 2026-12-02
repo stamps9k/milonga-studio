@@ -153,6 +153,14 @@ export interface DanceStep {
    *  carries little weight until it lands. */
   steadyBody?: false;
 
+  /** false when this step's foot waits for the step's own count to set
+   *  off. Left out, a foot whose previous step gave all its weight to the
+   *  other foot sets off during the last quarter of that step
+   *  (EARLY_SET_OFF_SHARE in fold/playback), the way a released foot
+   *  starts to draw in or come through as the weight arrives on the
+   *  other. Only where the step moves the foot on the floor. */
+  earlySetOff?: false;
+
   /** How far the chest, shoulders and hold are turned from the hips at
    *  the end of this step, in degrees clockwise (negative anticlockwise),
    *  at most 90 either way. `orientation` stays the way the hips and

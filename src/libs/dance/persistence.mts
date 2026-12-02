@@ -24,8 +24,12 @@ import { entriesToSequence } from "./serialize.mts";
  *  straight unless a step said `bodyArc: true`.
  *  Version 4: a foot turning on the floor turns about its ball unless the
  *  step says otherwise (DanceStep.swivel); earlier versions turned it
- *  about its middle unless a step said "ball" or "heel". */
-export const DANCE_SCHEMA_VERSION = 4;
+ *  about its middle unless a step said "ball" or "heel".
+ *  Version 5: a foot released by the step before sets off early unless
+ *  the step says `earlySetOff: false` (DanceStep.earlySetOff); earlier
+ *  versions waited for the step's own count, so their steps read as
+ *  false. */
+export const DANCE_SCHEMA_VERSION = 5;
 // Resource limits for files, local records and decompressed links. They bound
 // renderer work, not dance technique. In particular, total beats are bounded
 // because the metronome allocates a click for every half beat.
@@ -161,6 +165,17 @@ function swivel(
   if (value === undefined) return version < 4 ? { swivel: "middle" } : {};
   return { swivel: choice(value, ["ball", "heel", "middle"], path) };
 }
+/** DanceStep.earlySetOff. Before version 5 every foot waited for its
+ *  step's own count, so those steps read as false. */
+function earlySetOff(
+  value: unknown,
+  path: string,
+  version: number,
+): { earlySetOff?: false } {
+  if (value !== undefined && typeof value !== "boolean") invalid(path);
+  const early = value ?? version >= 5;
+  return early ? {} : { earlySetOff: false };
+}
 function pose(value: unknown, path: string): Pose {
   const row = record(value, path);
   return {
@@ -218,6 +233,7 @@ function step(value: unknown, path: string, version: number): DanceStep {
     ...swivel(row.swivel, `${path}.swivel`, version),
     ...bodyArc(row.bodyArc, `${path}.bodyArc`, version),
     ...steadyBody(row.steadyBody, `${path}.steadyBody`, version),
+    ...earlySetOff(row.earlySetOff, `${path}.earlySetOff`, version),
     ...chestTurn(row.chestTurn, `${path}.chestTurn`),
     ...lean(row.lean, `${path}.lean`),
     ...head(row.head, `${path}.head`),

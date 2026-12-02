@@ -229,6 +229,18 @@ the owner before building more on top of them.
   (smoothstep: the foot sets off gently and lands softly, and is halfway
   at half time). Provisional (2026-11-17). Easing never changes where a
   foot ends up, so the checks and footprints are unaffected.
+- A released foot sets off early (provisional, owner's choice of
+  timing): when a step moves a foot that the dancer's step just before
+  released (it took all the weight onto the other foot), the foot starts
+  along its own path during the last quarter of that step
+  (`EARLY_SET_OFF_SHARE` in `fold/playback.mts`), so the front foot of a
+  back step draws in, and the back foot of a forward step comes through,
+  as the weight arrives instead of waiting fully extended for its count.
+  The path, landing, weight, turn and rise are unchanged, so footprints and
+  joins are too. A foot held in place stays put; a step can say
+  `earlySetOff: false` (`DanceStep.earlySetOff`). It works within a figure,
+  so a figure ending on an open stride (the Walking Step) still ends with
+  the front foot out.
 - Rise and footwork (2026-11-17, before the figure clean-up, so charts
   are transcribed once): `DanceStep.riseTiming: "late"` holds the rise and
   changes it over the last third of the step (`LATE_RISE_SHARE`, a

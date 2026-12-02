@@ -10,6 +10,7 @@ import { rotatePoint } from "../../src/libs/dance/heading.mts";
 import type { Figure } from "../../src/libs/dance/step.mts";
 import { placeEntry } from "../../src/libs/dance/chain.mts";
 import { assessJoin } from "../../src/libs/dance/join.mts";
+import { onTheCount } from "../support/dance.mts";
 
 function load(file: string): Figure {
   const authored = defineFigure(
@@ -62,7 +63,9 @@ test("Outside Change ending in PP: lead straight back and closing, the follow co
   // Measured where his LF comes to rest, as count 3 starts: it lands a
   // little short and its swivel on the ball during count 2 carries it
   // there.
-  const back = inStart(poseAtBeat(outsideChange, 2).lead.left.position);
+  const back = inStart(
+    poseAtBeat(onTheCount(outsideChange), 2).lead.left.position,
+  );
   assert.ok(Math.abs(back.x) < 1e-9 && back.y < -0.45, "LF straight back");
   assert.equal(one.lead.left.weight, 1);
   // Count 2: his RF closes; she ends on his right side, facing his way

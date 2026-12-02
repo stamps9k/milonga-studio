@@ -277,6 +277,9 @@ test("poseAtBeat: a step not yet reached leaves that foot at rest", () => {
         rise: 0,
         beat: 2,
         duration: 1,
+        // Waits for its own count (earlySetOff.test.mts covers the
+        // default, setting off as the first step ends).
+        earlySetOff: false,
       },
     ],
   };

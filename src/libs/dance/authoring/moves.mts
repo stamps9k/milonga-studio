@@ -239,6 +239,7 @@ export function movesOfRow(row: StepRow, where: string): ResolvedMove[] {
     swivel: row.swivel,
     bodyArc: row.bodyArc,
     steadyBody: row.steadyBody,
+    earlySetOff: row.earlySetOff,
   };
   const pathFor = (partner: Partner): CurvedPath | undefined =>
     typeof row.path === "object" ? row.path[partner] : row.path;
@@ -560,6 +561,11 @@ export function applyMove(
       `${where}: "steadyBody" says whether the body follows the foot's route on a step that moves it, so it needs a step that takes weight`,
     );
   }
+  if (move.earlySetOff !== undefined && (air || move.go === "in place")) {
+    throw new FigureError(
+      `${where}: "earlySetOff" says when the foot sets off, so it needs a step that moves the foot on the floor`,
+    );
+  }
   const chestTurn = turnDegrees(move.chest);
   // An "in place" step without weight holds the body where it is (a
   // check held through its counts), so it can keep the chest turned too;
@@ -657,6 +663,7 @@ export function applyMove(
     ...(lean.forward !== 0 || lean.right !== 0 ? { lean } : {}),
     ...(head.turn !== 0 || head.tilt !== 0 ? { head } : {}),
     ...(move.steadyBody === false ? { steadyBody: false as const } : {}),
+    ...(move.earlySetOff === false ? { earlySetOff: false as const } : {}),
     rise: move.rise ?? 0,
     ...(move.bodyOffset
       ? {

@@ -20,12 +20,14 @@
       "lead": {
         "go": "forward",
         "by": 1.04,
-        "label": "walk forward"
+        "label": "walk forward",
+        "earlySetOff": false
       },
       "follow": {
         "go": "back",
         "by": 1.07,
-        "label": "walk back"
+        "label": "walk back",
+        "earlySetOff": false
       },
       "length": "S"
     },
@@ -36,7 +38,8 @@
           "forward": 1,
           "right": 0.14999999999999997
         },
-        "label": "forward in CBMP"
+        "label": "forward in CBMP",
+        "earlySetOff": false
       },
       "follow": {
         "go": {
@@ -45,7 +48,8 @@
         },
         "path": "around the front",
         "pathSetOff": 180,
-        "label": "back in CBMP"
+        "label": "back in CBMP",
+        "earlySetOff": false
       }
     },
     {
@@ -55,7 +59,8 @@
           "forward": 0.41999999999999993,
           "right": 0.15
         },
-        "label": "side and slightly back, small step, into promenade"
+        "label": "side and slightly back, small step, into promenade",
+        "earlySetOff": false
       },
       "follow": {
         "go": {
@@ -66,7 +71,8 @@
           "right": "1/4"
         },
         "label": "side and slightly back, turning to promenade",
-        "path": "auto"
+        "path": "auto",
+        "earlySetOff": false
       }
     }
   ],

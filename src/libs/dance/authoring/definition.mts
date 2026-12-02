@@ -185,6 +185,11 @@ export interface MoveOptions {
    *  foot went straight to where it lands. Only on a step that takes
    *  weight. */
   steadyBody?: boolean;
+  /** false: the foot waits for this step's own count to set off
+   *  (DanceStep.earlySetOff). Default (true): a foot released by the step
+   *  before sets off during the last quarter of that step. Only on a step
+   *  that moves the foot on the floor. */
+  earlySetOff?: boolean;
   /** true on an "in place" step that takes weight, without a turn of its
    *  own: as the weight comes onto the foot, it may ease to where a
    *  swivel still to come needs it, so the swivel carries it onto its
