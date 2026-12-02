@@ -22,6 +22,7 @@ import { rotatePoint } from "../../src/libs/dance/heading.mts";
 import { solveSkeleton } from "../../src/libs/body/skeleton.mts";
 import { assessLateralBalance } from "../../src/libs/body/balance.mts";
 import { segmentDistance } from "../support/legClearance.mts";
+import { onTheCount } from "../support/dance.mts";
 function definition(file: string) {
   return parseFigureDefinition(
     JSON.parse(
@@ -287,11 +288,12 @@ test("Open Natural Turn: inner leg passes beneath close hips before the main bod
 });
 
 test("Open Natural Turn: both inner feet step about 15 cm deeper than the accepted clearance repair", () => {
-  // Where the inner feet come to rest, as they set off on count 3 (they
-  // land short of it on 1 and their swivel on 2 carries them there); the
-  // outer feet as they set off on 2.
-  const rest = poseAtBeat(natural, 2),
-    outer = poseAtBeat(natural, 1);
+  // Where the inner feet come to rest, before they set off for count 3
+  // (they land short of it on 1 and their swivel on 2 carries them
+  // there); the outer feet before they set off for 2 (onTheCount).
+  const waiting = onTheCount(natural);
+  const rest = poseAtBeat(waiting, 2),
+    outer = poseAtBeat(waiting, 1);
   // Along this promenade's line of travel, deeper means further in floor -x.
   // Accepted first landings were lead -0.179289... and follow +0.173298... .
   const deeper = [

@@ -63,8 +63,7 @@
         "bodyOffset": {
           "forward": -0.0252,
           "right": 0.0015
-        },
-        "earlySetOff": false
+        }
       },
       "follow": {
         "go": {
@@ -80,8 +79,7 @@
         "bodyOffset": {
           "forward": -0.0321,
           "right": 0.0408
-        },
-        "earlySetOff": false
+        }
       },
       "beat": 2
     },
@@ -90,8 +88,7 @@
         "go": "close",
         "turn": {
           "right": "1/12"
-        },
-        "earlySetOff": false
+        }
       },
       "follow": {
         "go": "close",
@@ -99,8 +96,7 @@
           "right": "1/12"
         },
         "path": "around the front",
-        "pathSetOff": -70,
-        "earlySetOff": false
+        "pathSetOff": -70
       },
       "beat": 3
     }
