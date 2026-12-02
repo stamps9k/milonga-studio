@@ -138,8 +138,9 @@ export function isDrawnBack(partner: Partner, foot: Foot): boolean {
  *   right is still in front of it. See tangoPromenadePose.
  * - "contra check": the full checked position in the original closed
  *   frame, lead LF / follow RF weighted, with the chests turned 15° left
- *   from square hips (contra body movement), 8 cm lowering and the
- *   follow leaning back 15°. See CONTRA_CHECK_* for the dimensions.
+ *   from square hips (contra body movement), 8 cm lowering, and the
+ *   follow leaning back and left with her head turned left and tipped
+ *   back. See CONTRA_CHECK_* for the dimensions.
  * - "spin turn finish": where the owner's Underturned Natural Spin Turn
  *   (4–6) ends, so the Reverse Turn (4–6) can start there. Not the book's
  *   standard closed position: the lead stands on his left with his right
@@ -188,11 +189,15 @@ export const CONTRA_CHECK_ADVANCE = 0.5;
 export const CONTRA_CHECK_INWARD = 0.14;
 export const CONTRA_CHECK_TURN = 15;
 export const CONTRA_CHECK_LOWERING = 0.08;
-/** How far the follow leans back from the hips in the check, in degrees
- *  (PartnerPose.lean), supported by the lead's hold. The owner chose a
- *  full check (a long step, deep lowering and her lean back) as closest
- *  to how they dance it; the numbers are provisional judgement calls. */
-export const CONTRA_CHECK_LEAN = 15;
+/** The follow's shape at the end of the check, in degrees: her upper
+ *  body leaning back and to the left from the hips (PartnerPose.lean),
+ *  stretching up and out diagonally rather than bending straight back,
+ *  and her head turned to the left of her chest and tipped back
+ *  (PartnerPose.head), looking up and out over her left shoulder. The
+ *  shape comes from coaching descriptions and the owner's; the sizes are
+ *  provisional judgement calls for the owner's 3D review. */
+export const CONTRA_CHECK_LEAN = { back: 8, left: 8 };
+export const CONTRA_CHECK_HEAD = { left: 45, back: 10 };
 
 /** "spin turn finish", measured from where the Underturned Natural Spin
  *  Turn (4–6) ends rather than designed, so the numbers aren't round;
@@ -284,7 +289,14 @@ export function stancePose(
           },
           orientation: 180,
           chestTurn: -CONTRA_CHECK_TURN,
-          lean: { forward: -CONTRA_CHECK_LEAN, right: 0 },
+          lean: {
+            forward: -CONTRA_CHECK_LEAN.back,
+            right: -CONTRA_CHECK_LEAN.left,
+          },
+          head: {
+            turn: -CONTRA_CHECK_HEAD.left,
+            tilt: -CONTRA_CHECK_HEAD.back,
+          },
           rise: -CONTRA_CHECK_LOWERING,
         },
       };

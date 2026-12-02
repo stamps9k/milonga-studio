@@ -63,6 +63,8 @@ function poseClose(a: Pose, b: Pose) {
     close(a[partner].chestTurn ?? 0, b[partner].chestTurn ?? 0);
     close(a[partner].lean?.forward ?? 0, b[partner].lean?.forward ?? 0);
     close(a[partner].lean?.right ?? 0, b[partner].lean?.right ?? 0);
+    close(a[partner].head?.turn ?? 0, b[partner].head?.turn ?? 0);
+    close(a[partner].head?.tilt ?? 0, b[partner].head?.tilt ?? 0);
     close(a[partner].rise, b[partner].rise);
     assert.deepEqual(a[partner].bodyOffset, b[partner].bodyOffset);
     for (const foot of ["left", "right"] as const) {
@@ -96,7 +98,11 @@ test("Contra Check pair: all authoring checks run, with separate three-count fig
       ["lead", "left", 1, 1, 1],
       ["follow", "right", 1, 1, 1],
       ["lead", "right", 2, 2, 0],
-      ["follow", "left", 2, 2, 0],
+      // Her check held in three parts, so her shape comes in order: the
+      // lean in the first half of 2, the head in the second, then held.
+      ["follow", "left", 2, 0.5, 0],
+      ["follow", "left", 2.5, 0.5, 0],
+      ["follow", "left", 3, 1, 0],
     ],
   );
 });
@@ -117,14 +123,35 @@ test("Contra Check: a full forward/back CBMP check, modest contra rotation and a
   close(p.follow.orientation, 180);
   close(chestFacing(p.lead), 345);
   close(chestFacing(p.follow), 165);
-  // She leans back from the hips; he stays upright.
-  assert.deepEqual(p.follow.lean, { forward: -15, right: 0 });
+  // On 1 she only steps; he stays upright with his head neutral.
+  assert.equal(p.follow.lean, undefined);
+  assert.equal(p.follow.head, undefined);
   assert.equal(p.lead.lean, undefined);
+  assert.equal(p.lead.head, undefined);
   for (const partner of ["lead", "follow"] as const)
     for (const foot of ["left", "right"] as const)
       close(footHeading(p[partner], foot), partner === "lead" ? 0 : 180);
-  for (const beat of [1, 1.5, 2, 2.5, 3]) poseClose(poseAtBeat(check, beat), p);
-  poseClose(p, stancePose("contra check", { lead: "left", follow: "right" }));
+  // The feet stay put while she shapes the check.
+  for (const beat of [1.5, 2, 2.5, 3])
+    for (const partner of ["lead", "follow"] as const)
+      for (const foot of ["left", "right"] as const) {
+        const q = poseAtBeat(check, beat)[partner][foot].position;
+        close(q.x, p[partner][foot].position.x);
+        close(q.y, p[partner][foot].position.y);
+      }
+  // Then her shape in order: leaning back and left by the middle of 2,
+  // with her head still; the head turned left and tipped back by the end
+  // of 2; all of it held through 3, which is the contra check stance.
+  const half = poseAtBeat(check, 1.5).follow;
+  assert.deepEqual(half.lean, { forward: -8, right: -8 });
+  assert.equal(half.head, undefined);
+  const stance = stancePose("contra check", {
+    lead: "left",
+    follow: "right",
+  });
+  assert.deepEqual(stance.follow.lean, { forward: -8, right: -8 });
+  assert.deepEqual(stance.follow.head, { turn: -45, tilt: -10 });
+  for (const beat of [2, 2.5, 3]) poseClose(poseAtBeat(check, beat), stance);
   poseClose(check.endPose, recovery.startPose);
 });
 
@@ -162,6 +189,7 @@ test("Closed Recovery: replace weight, side, close; finish ready for an LF figur
     // Recovering unwinds the upper body square to the hips.
     assert.equal(recovered[partner].chestTurn, undefined);
     assert.equal(recovered[partner].lean, undefined);
+    assert.equal(recovered[partner].head, undefined);
   }
   const side = poseAtBeat(recovery, 2);
   close(side.lead.left.position.x, -0.3);

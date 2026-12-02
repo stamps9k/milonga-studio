@@ -3,7 +3,7 @@
   "style": "waltz",
   "time": "3/4",
   "name": "Contra Check",
-  "notes": "Owner's version: a full LF forward / follow RF back check in CBMP on 1, a long step with deep lowering, held through 2 and 3. This is the check only, not the standard exit to promenade; follow it with either Contra Check Recovery. The cross marks the deliberate CBMP foot order. Reviewed by the owner (2026-11-19). The slight left turn is in the upper bodies (chest), with hips and feet square to the line, as the owner confirmed against a reference video. She leans back from the hips; its size, the step and the lowering are provisional.",
+  "notes": "Owner's version: a full LF forward / follow RF back check in CBMP on 1, a long step with deep lowering, held through 2 and 3. This is the check only, not the standard exit to promenade; follow it with either Contra Check Recovery. The cross marks the deliberate CBMP foot order. Reviewed by the owner (2026-11-19). The slight left turn is in the upper bodies (chest), with hips and feet square to the line, as the owner confirmed against a reference video. She steps back on 1, leans back and left early in 2, then turns her head left and back through 2 (owner's order); the sizes are provisional.",
   "steps": [
     {
       "lead": {
@@ -32,9 +32,6 @@
         "rise": -0.08,
         "chest": {
           "left": "1/24"
-        },
-        "lean": {
-          "forward": -15
         }
       },
       "beat": 1
@@ -48,7 +45,8 @@
           "left": "1/24"
         },
         "rise": -0.08,
-        "cross": true
+        "cross": true,
+        "duration": 2
       },
       "follow": {
         "go": "in place",
@@ -60,11 +58,64 @@
         "rise": -0.08,
         "cross": true,
         "lean": {
-          "forward": -15
-        }
+          "forward": -8,
+          "right": -8
+        },
+        "duration": 0.5,
+        "label": "lean back and left"
       },
       "beat": 2,
       "label": "hold the check"
+    },
+    {
+      "follow": {
+        "go": "in place",
+        "foot": "L",
+        "weight": false,
+        "chest": {
+          "left": "1/24"
+        },
+        "rise": -0.08,
+        "cross": true,
+        "lean": {
+          "forward": -8,
+          "right": -8
+        },
+        "head": {
+          "turn": {
+            "left": "1/8"
+          },
+          "tilt": -10
+        },
+        "duration": 0.5,
+        "label": "head left and back"
+      },
+      "beat": 2.5
+    },
+    {
+      "follow": {
+        "go": "in place",
+        "foot": "L",
+        "weight": false,
+        "chest": {
+          "left": "1/24"
+        },
+        "rise": -0.08,
+        "cross": true,
+        "lean": {
+          "forward": -8,
+          "right": -8
+        },
+        "head": {
+          "turn": {
+            "left": "1/8"
+          },
+          "tilt": -10
+        },
+        "duration": 1,
+        "label": "hold the check"
+      },
+      "beat": 3
     }
   ],
   "expectBeats": 3,
