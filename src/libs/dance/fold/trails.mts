@@ -17,6 +17,7 @@ import {
   movementEndpoint,
 } from "./paths.mts";
 import {
+  otherFootTravelling,
   standingShare,
   standingSwivelShift,
   swivelShift,
@@ -111,11 +112,12 @@ function localFootTrails(figure: Figure): FootTrails {
           positions[step.partner][otherFoot],
         );
       }
-      directions[step.partner][otherFoot] = swivelStandingFoot(
-        directions[step.partner][otherFoot],
-        orientationBefore[step.partner],
-        step.orientation,
-      );
+      if (!otherFootTravelling(step, figure.steps))
+        directions[step.partner][otherFoot] = swivelStandingFoot(
+          directions[step.partner][otherFoot],
+          orientationBefore[step.partner],
+          step.orientation,
+        );
     }
     const pointing = step.footDirection ?? step.orientation;
     const turnShift = turnsOnTheSpot(step)

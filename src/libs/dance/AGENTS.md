@@ -318,8 +318,10 @@ the owner before building more on top of them.
   moves round it (`swivelShift`): the step's own foot when it turns on the
   spot (a pivot, "in place"), and the standing foot as `swivelStandingFoot`
   turns it, until that foot sets off on a step of its own
-  (`standingShare`). Playback, the trails and the passing routes apply it
-  the same way.
+  (`standingShare`). A foot already on its way when a step starts (a
+  `weight: false` path set off during the step before) isn't standing, so
+  that step neither turns nor moves it (`otherFootTravelling`). Playback,
+  the trails and the passing routes apply it the same way.
   A figure file says where each foot comes to rest: where it is when it
   next sets off, or at the end. `defineFigure` tracks those places, and
   `placeForSwivels` (`authoring/swivelLandings.mts`) then puts each foot
