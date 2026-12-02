@@ -35,8 +35,7 @@
           "left": "1/8"
         },
         "label": "side and slightly back",
-        "path": "around the standing foot",
-        "earlySetOff": false
+        "path": "around the standing foot"
       },
       "follow": {
         "go": {
@@ -50,8 +49,7 @@
           "left": "1/8"
         },
         "label": "side and slightly forward",
-        "path": "around the standing foot",
-        "earlySetOff": false
+        "path": "around the standing foot"
       }
     },
     {
@@ -64,8 +62,7 @@
         "label": "back in CBMP, partner outside",
         "bodyOffset": {
           "right": 0.0267
-        },
-        "earlySetOff": false
+        }
       },
       "follow": {
         "go": {
@@ -77,8 +74,7 @@
           "right": 0.1244
         },
         "path": "auto",
-        "cross": true,
-        "earlySetOff": false
+        "cross": true
       }
     },
     {
@@ -88,8 +84,7 @@
           "forward": -0.5078,
           "right": 0.0393
         },
-        "label": "back",
-        "earlySetOff": false
+        "label": "back"
       },
       "follow": {
         "go": {
@@ -101,8 +96,7 @@
         "bodyOffset": {
           "forward": -0.112,
           "right": 0.0505
-        },
-        "earlySetOff": false
+        }
       }
     },
     {
@@ -114,8 +108,7 @@
         },
         "weight": false,
         "label": "to the side in promenade, without weight",
-        "path": "auto",
-        "earlySetOff": false
+        "path": "auto"
       },
       "follow": {
         "go": {
@@ -127,8 +120,8 @@
         },
         "weight": false,
         "label": "to the side in promenade, without weight",
-        "path": "auto",
-        "earlySetOff": false
+        "path": "around the front",
+        "pathSetOff": 45
       }
     }
   ],
