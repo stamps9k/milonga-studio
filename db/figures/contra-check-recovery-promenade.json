@@ -4,12 +4,14 @@
   "style": "waltz",
   "time": "3/4",
   "start": "contra check",
-  "notes": "Owner's request: an alternative to the closed recovery from the same Contra Check. Replace weight on 1 and unwind the contra shape, step side into promenade on 2, and hold that shape through 3. Ends in promenade with the lead on his left, ready for Open Natural Turn. Descriptive name, not a syllabus title. Reviewed by the owner (2026-11-19). The unwinding is in the upper bodies, and her lean and head come back. Provisional: the turn into promenade on 2 is flat (\"middle\" swivel); on the ball the standing feet would end off the promenade stance.",
+  "notes": "Owner's request: an alternative to the closed recovery from the same Contra Check. Replace weight on 1 and bring the lead's LF (follow's RF) back to closed position, swivel on both feet into promenade on 2, and step forward into promenade on 3. Ends in promenade with the lead on his left, ready for Open Natural Turn. Descriptive name, not a syllabus title. Reviewed by the owner (2026-11-19). The unwinding is in the upper bodies, and her lean and head come back. Provisional: his RF and her LF ease a few centimetres as the weight comes onto them on 1, so their ball swivel ends on the stance.",
   "steps": [
     {
       "lead": {
         "go": "in place",
         "foot": "R",
+        "settle": true,
+        "duration": 0.5,
         "footwork": "TH",
         "label": "recover back",
         "cross": true,
@@ -18,6 +20,8 @@
       "follow": {
         "go": "in place",
         "foot": "L",
+        "settle": true,
+        "duration": 0.5,
         "footwork": "HT",
         "label": "recover forward",
         "cross": true,
@@ -27,40 +31,68 @@
     },
     {
       "lead": {
-        "go": {
-          "forward": -0.5707106781186547,
-          "right": -0.41071067811865475
-        },
+        "go": "close",
+        "foot": "L",
+        "weight": false,
+        "duration": 0.5,
+        "label": "left back to closed position",
+        "rise": 0
+      },
+      "follow": {
+        "go": "close",
+        "foot": "R",
+        "weight": false,
+        "duration": 0.5,
+        "label": "right forward to closed position",
+        "rise": 0
+      },
+      "beat": 1.5
+    },
+    {
+      "lead": {
+        "go": "in place",
+        "foot": "L",
+        "weight": 0.5,
         "turn": {
           "left": "1/8"
         },
-        "rise": 0.03,
-        "footwork": "T",
-        "label": "side, opening to promenade",
-        "swivel": "middle"
+        "label": "swivel on both feet into promenade",
+        "rise": 0.03
       },
       "follow": {
-        "go": {
-          "forward": 0.4292893218813453,
-          "right": 0.41071067811865475
-        },
+        "go": "in place",
+        "foot": "R",
+        "weight": 0.5,
         "turn": {
           "right": "1/8"
         },
-        "rise": 0.03,
-        "footwork": "T",
-        "label": "side, opening to promenade",
-        "swivel": "middle"
+        "label": "swivel on both feet into promenade",
+        "rise": 0.03
       },
       "beat": 2
     },
     {
-      "both": "in place",
-      "weight": false,
-      "beat": 3,
-      "rise": 0,
-      "riseTiming": "late",
-      "label": "hold promenade"
+      "lead": {
+        "go": {
+          "forward": 0.1414213562373095,
+          "right": -0.2414213562373095
+        },
+        "foot": "L",
+        "label": "forward into promenade",
+        "rise": 0,
+        "riseTiming": "late"
+      },
+      "follow": {
+        "go": {
+          "forward": 0.1414213562373095,
+          "right": 0.2414213562373095
+        },
+        "foot": "R",
+        "label": "forward into promenade",
+        "rise": 0,
+        "riseTiming": "late"
+      },
+      "beat": 3
     }
   ],
   "expectBeats": 3,
