@@ -482,8 +482,9 @@ the owner before building more on top of them.
   `CONTRA_CHECK_ADVANCE` (50 cm) forward/back and `CONTRA_CHECK_INWARD`
   (14 cm) inward, lowered `CONTRA_CHECK_LOWERING` (8 cm), with the chests
   turned `CONTRA_CHECK_TURN` (15°) left from the hips (`chestTurn`) and the
-  follow leaning back `CONTRA_CHECK_LEAN` (15°, `lean`); the only stance
-  that turns or leans the upper body. The owner chose this full check as
+  follow leaning back and left (`CONTRA_CHECK_LEAN`, `lean`) with her head
+  turned left and tipped back (`CONTRA_CHECK_HEAD`, `head`); the only
+  stance that turns, leans or turns the head. The owner chose this full check as
   closest to how they dance it; the sizes are provisional. Hips and feet stay square to the
   line, as the owner confirmed for a real contra check, so no foot turns
   and the standing feet keep their closed spots. The stepping foot is
