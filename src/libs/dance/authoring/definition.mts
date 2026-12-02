@@ -185,6 +185,13 @@ export interface MoveOptions {
    *  foot went straight to where it lands. Only on a step that takes
    *  weight. */
   steadyBody?: boolean;
+  /** true on an "in place" step that takes weight, without a turn of its
+   *  own: as the weight comes onto the foot, it may ease to where a
+   *  swivel still to come needs it, so the swivel carries it onto its
+   *  spot. Without it, a foot standing since the figure began can't be
+   *  placed for its swivels, and turning on its ball moves it off its
+   *  spot. Authoring only: the step becomes a short slide. */
+  settle?: boolean;
   /** How far the chest, shoulders and hold are turned from the hips at
    *  the end of this step (DanceStep.chestTurn): `{ "right": "1/4" }`
    *  turns them a quarter clockwise of the way the hips and the step

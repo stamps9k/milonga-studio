@@ -159,6 +159,10 @@
       "type": "boolean",
       "description": "How the body travels on a step that turns and takes weight. Default: round an arc turning with the step, by up to an eighth of a turn (more is a pivot over the foot). true: the arc takes the step's whole turn (a follow walking round the lead in a twist turn). false: straight. Either needs a step that turns and takes weight."
     },
+    "settle": {
+      "type": "boolean",
+      "description": "true on an \"in place\" step that takes weight, without a turn: as the weight comes onto the foot it may ease to where a swivel still to come needs it, so the swivel carries it onto its spot. For a foot standing since the figure began that later turns on its ball."
+    },
     "steadyBody": {
       "type": "boolean",
       "description": "false: the body follows the weighted feet the whole way, swinging out with a curved path or the foot's passing by the standing foot. Default (true): the body travels as if the stepping foot went straight to where it lands. Only on a step that takes weight."
@@ -265,6 +269,7 @@
             "swivel": { "$ref": "#/definitions/swivel" },
             "bodyArc": { "$ref": "#/definitions/bodyArc" },
             "steadyBody": { "$ref": "#/definitions/steadyBody" },
+            "settle": { "$ref": "#/definitions/settle" },
             "chest": { "$ref": "#/definitions/chest" },
             "lean": { "$ref": "#/definitions/lean" },
             "head": { "$ref": "#/definitions/head" },
@@ -388,7 +393,8 @@
         "cross": { "$ref": "#/definitions/cross" },
         "swivel": { "$ref": "#/definitions/swivel" },
         "bodyArc": { "$ref": "#/definitions/bodyArc" },
-        "steadyBody": { "$ref": "#/definitions/steadyBody" }
+        "steadyBody": { "$ref": "#/definitions/steadyBody" },
+        "settle": { "$ref": "#/definitions/settle" }
       }
     },
     "point": {

@@ -264,6 +264,51 @@ test("swivel: a foot standing from the start of the figure moves off its stance 
   trailsAgree(f);
 });
 
+test("swivel: a standing foot can settle as the weight comes onto it, so its swivel ends on its spot", () => {
+  // He starts on his right. He replaces weight onto his left, then turns
+  // an eighth left on both balls with the weight shared. Without
+  // "settle" his left, standing since the start, ends a ball's turn off
+  // its spot; with it, the left eases short as the weight comes onto it
+  // and the swivel carries it back to (-0.1, 0).
+  const rows = (settle: boolean): StepRow[] => [
+    {
+      lead: { go: "in place", foot: "L", ...(settle ? { settle } : {}) },
+      length: "Q",
+    },
+    {
+      lead: { go: "in place", foot: "R", weight: 0.5, turn: { left: "1/8" } },
+      length: "Q",
+    },
+  ];
+  const settled = figure(rows(true));
+  near(settled.endPose.lead.left.position, { x: -0.1, y: 0 });
+  const first = settled.steps[0].movement;
+  assert.equal(first.type, "straight");
+  if (first.type === "straight")
+    assert.ok(
+      Math.abs(first.distance - 2 * 0.06 * Math.sin(Math.PI / 8)) < 1e-9,
+      `settled ${first.distance}`,
+    );
+  trailsAgree(settled);
+  const unsettled = figure(rows(false));
+  assert.ok(
+    Math.hypot(
+      unsettled.endPose.lead.left.position.x + 0.1,
+      unsettled.endPose.lead.left.position.y,
+    ) > 0.01,
+  );
+  // Only on an "in place" step that takes weight and doesn't turn.
+  for (const lead of [
+    { go: "forward", by: 0.3, settle: true },
+    { go: "in place", foot: "L", weight: false, settle: true },
+    { go: "in place", foot: "L", turn: { left: "1/8" }, settle: true },
+  ] as const)
+    assert.throws(
+      () => figure([{ lead, length: "Q" }]),
+      (error) => error instanceof FigureError && /settle/.test(error.message),
+    );
+});
+
 test("swivel: on a step that turns neither foot, it is refused", () => {
   assert.throws(
     () =>

@@ -249,6 +249,9 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
     row: number;
     /** Written with `path: "auto"`: routed by routeAutoPaths. */
     auto: boolean;
+    /** Written with `settle: true`: placed for its swivels like a
+     *  landing (placeForSwivels). */
+    settle: boolean;
   }[] = [];
 
   rows.forEach((row, index) => {
@@ -482,6 +485,7 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
         where: `step ${index + 1}`,
         row: index,
         auto: partnerMove.path === "auto",
+        settle: partnerMove.settle === true,
       });
       // Any other step that places a foot (a close, separately written
       // steps) leaves its pair in whatever relation the steps give; it
@@ -567,19 +571,23 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
       },
     ];
   });
+  const settles = new Set(
+    resolved.flatMap((entry, index) => (entry.settle ? [index] : [])),
+  );
   // Automatic routes are chosen on the figure as it will play, with the
   // feet placed for their swivels, so they steer round the standing feet
   // where those really are.
   if (autos.length > 0)
     steps = routeAutoPaths(
       name,
-      (candidate) => figureOf(placeForSwivels(name, figureOf, candidate)),
+      (candidate) =>
+        figureOf(placeForSwivels(name, figureOf, candidate, settles)),
       steps,
       autos,
     );
   // Put each foot down short of where the file puts it by the swivels
   // it then stands through, so it comes to rest there.
-  steps = placeForSwivels(name, figureOf, steps);
+  steps = placeForSwivels(name, figureOf, steps, settles);
 
   const figure: Figure = {
     id: "authored",

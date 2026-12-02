@@ -23,7 +23,9 @@
  * Only a foot the figure never puts down can't be placed for its
  * swivels: one standing from the start. Its swivels move it off the
  * stance's spot, and its next step lands where the file says from
- * wherever it got to.
+ * wherever it got to. A step can let such a foot settle (`settle`: an
+ * "in place" weight change, `settles` here): it is then placed like a
+ * landing, easing a few centimetres as the weight comes onto it.
  */
 
 import { bodyHeadingBefore } from "../overlap.mts";
@@ -109,7 +111,12 @@ export function placeForSwivels(
   name: string,
   figureOf: (steps: Omit<DanceStep, "id">[]) => Figure,
   steps: Omit<DanceStep, "id">[],
+  settles: ReadonlySet<number> = new Set(),
 ): Omit<DanceStep, "id">[] {
+  // A foot staying down ("in place", a pivot) isn't put down, unless the
+  // step lets it settle: then it is placed like a landing.
+  const staysDown = (step: Omit<DanceStep, "id">) =>
+    turnsOnTheSpot(step as DanceStep) && !settles.has(steps.indexOf(step));
   const atRest = figureOf(
     steps.map((step) => ({ ...step, swivel: "middle" as const })),
   );
@@ -118,14 +125,14 @@ export function placeForSwivels(
 
   // Each landing, and when its foot next sets off (or the figure ends).
   const landings = steps.flatMap((step, index) => {
-    if (step.contact === "air" || turnsOnTheSpot(step as DanceStep)) return [];
+    if (step.contact === "air" || staysDown(step)) return [];
     const next = steps.find(
       (other) =>
         other !== step &&
         other.partner === step.partner &&
         other.foot === step.foot &&
         other.beat > step.beat + 1e-9 &&
-        !turnsOnTheSpot(other as DanceStep),
+        !staysDown(other),
     );
     return [
       {

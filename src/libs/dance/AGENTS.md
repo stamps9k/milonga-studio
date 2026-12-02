@@ -315,10 +315,12 @@ the owner before building more on top of them.
   it there, so holds, stances and joins keep their numbers. A foot the
   figure never puts down (standing from the start) can't be placed that
   way: its swivels move it off the stance's spot, and its next step lands
-  where the file says from wherever it got to. Figures that turn on such a
-  foot and must end on a stance's spot turn it flat (the Contra Check and
-  its recoveries). Figures not yet refitted for the ball keep `"middle"`
-  on their turning steps; their notes say so.
+  where the file says from wherever it got to. An `"in place"` weight change
+  onto such a foot can say `settle` (authoring only, provisional): the foot
+  is then placed like a landing, easing a few centimetres as the weight
+  comes onto it, so its swivel ends on the stance's spot (a recovery
+  swivelling on both feet into promenade). A step can still turn a foot
+  flat with `"middle"`.
   While a foot swivels, the weight on it bears on the swivel point, not
   the middle of the footprint (`swivelSupport` in `fold/playback.mts`,
   provisional), so a body turning on the ball stays still instead of
