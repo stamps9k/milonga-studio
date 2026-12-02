@@ -1,5 +1,5 @@
 import type { Figure, Foot, Partner } from "./step.mts";
-import { UPRIGHT, type Pose } from "./pose.mts";
+import { HEAD_NEUTRAL, UPRIGHT, type Pose } from "./pose.mts";
 import type { FloorTransform, SequenceEntry } from "./sequence.mts";
 import { applyTransform, fitTransform } from "./floor.mts";
 import { normalizeDegrees } from "./heading.mts";
@@ -20,6 +20,8 @@ import { normalizeDegrees } from "./heading.mts";
  *   chest turned differently from how the next starts it;
  * - lean change: how far either partner's upper body would snap to a
  *   different lean (PartnerPose.lean), beyond JOIN_LEAN_TOLERANCE;
+ * - head change: how far either partner's head would snap round or tip
+ *   (PartnerPose.head), beyond JOIN_FACING_TOLERANCE;
  * - weighted foot: the next figure's first travelling step for a partner
  *   moves a fully loaded foot, after accounting for any explicit stationary
  *   weight changes before it. A dancer must release support before travelling.
@@ -72,6 +74,13 @@ export type JoinIssue =
       partner: Partner;
       /** How far the upper body would tip, in degrees: the angle between
        *  the two leans (each a rotation vector, UpperBodyLean). */
+      degrees: number;
+    }
+  | {
+      kind: "head-change";
+      partner: Partner;
+      /** How far the head would snap, in degrees: the larger of the
+       *  change in its turn and the change in its tilt. */
       degrees: number;
     }
   | {
@@ -179,6 +188,15 @@ export function assessJoin(previousEnd: Pose, next: Figure): JoinAssessment {
     );
     if (tip > JOIN_LEAN_TOLERANCE) {
       issues.push({ kind: "lean-change", partner, degrees: tip });
+    }
+    const headBefore = previousEnd[partner].head ?? HEAD_NEUTRAL,
+      headAfter = placedStart[partner].head ?? HEAD_NEUTRAL;
+    const snap = Math.max(
+      Math.abs(headAfter.turn - headBefore.turn),
+      Math.abs(headAfter.tilt - headBefore.tilt),
+    );
+    if (snap > JOIN_FACING_TOLERANCE) {
+      issues.push({ kind: "head-change", partner, degrees: snap });
     }
   }
 

@@ -51,6 +51,24 @@ export interface UpperBodyLean {
   right: number;
 }
 
+/**
+ * How the head is turned and tipped on the neck, in degrees: `turn`
+ * clockwise from the way the chest faces (negative turns it to the
+ * left, looking over the left shoulder), and `tilt` forward (negative
+ * tips it back). The chest, shoulders and arms don't move; only the
+ * head does, about the top of the neck (body/skeleton.mts).
+ */
+export interface HeadPose {
+  turn: number;
+  tilt: number;
+}
+
+/** A head facing the way the chest does, upright on the neck. */
+export const HEAD_NEUTRAL: Readonly<HeadPose> = Object.freeze({
+  turn: 0,
+  tilt: 0,
+});
+
 /** No lean: the upper body upright over the hips. */
 export const UPRIGHT: Readonly<UpperBodyLean> = Object.freeze({
   forward: 0,
@@ -72,6 +90,9 @@ export interface PartnerPose {
   /** How far the upper body leans from upright (DanceStep.lean). Left
    *  out when it is upright. */
   lean?: UpperBodyLean;
+  /** How the head is turned and tipped on the neck (DanceStep.head).
+   *  Left out when it faces the way the chest does, upright. */
+  head?: HeadPose;
   /** Vertical displacement, matching DanceStep.rise. */
   rise: number;
   /** Horizontal pelvis displacement from the weighted feet, in metres in

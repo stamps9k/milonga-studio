@@ -17,7 +17,7 @@ import {
   scalePoint,
   subPoints,
 } from "../heading.mts";
-import { footHeading, UPRIGHT } from "../pose.mts";
+import { footHeading, HEAD_NEUTRAL, UPRIGHT } from "../pose.mts";
 import type { Point2D } from "../pose.mts";
 import type {
   DanceStep,
@@ -591,8 +591,8 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
     endPose: startPose,
   };
   const endPose = poseAtBeat(figure, figureDurationBeats(figure));
-  // A figure ends with each upper body turned from the hips, and leaning,
-  // as the stance it ends in has it, since that stance is where the next figure starts:
+  // A figure ends with each upper body turned from the hips, leaning, and
+  // with its head turned, as the stance it ends in has it, since that stance is where the next figure starts:
   // anything else would snap the chest round at the join. Every stance
   // is square except where it says otherwise (the contra check), and a
   // figure that doesn't name its end stance must end square.
@@ -623,6 +623,18 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
     ) {
       throw new FigureError(
         `${name}: the ${partner}'s upper body ends leaning ${Number(leant.forward.toFixed(3))}° forward and ${Number(leant.right.toFixed(3))}° right, but the stance it ends in has ${wantedLean.forward}° and ${wantedLean.right}°; the last step that moves the body must lean as that stance does (leave "lean" out to end upright)`,
+      );
+    }
+    // And the head: every stance faces it the way the chest does,
+    // upright, unless it says otherwise.
+    const head = endPose[partner].head ?? HEAD_NEUTRAL;
+    const wantedHead = expected?.[partner].head ?? HEAD_NEUTRAL;
+    if (
+      Math.abs(head.turn - wantedHead.turn) > 1e-6 ||
+      Math.abs(head.tilt - wantedHead.tilt) > 1e-6
+    ) {
+      throw new FigureError(
+        `${name}: the ${partner}'s head ends turned ${Number(head.turn.toFixed(3))}° and tilted ${Number(head.tilt.toFixed(3))}°, but the stance it ends in has ${wantedHead.turn}° and ${wantedHead.tilt}°; the last step that moves the body must set "head" as that stance does (leave it out to end facing the chest, upright)`,
       );
     }
   }

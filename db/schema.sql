@@ -41,6 +41,8 @@ CREATE TABLE partner_poses (
 	chest_turn  REAL    NOT NULL DEFAULT 0 CHECK (chest_turn BETWEEN -90 AND 90), -- degrees the upper body is turned from the hips (PartnerPose.chestTurn); 0 = square
 	lean_forward REAL   NOT NULL DEFAULT 0 CHECK (lean_forward BETWEEN -30 AND 30), -- degrees the upper body leans forward from the hips, negative back (PartnerPose.lean); 0 = upright
 	lean_right  REAL    NOT NULL DEFAULT 0 CHECK (lean_right BETWEEN -30 AND 30), -- degrees the upper body leans to its right, negative left (PartnerPose.lean); 0 = upright
+	head_turn   REAL    NOT NULL DEFAULT 0 CHECK (head_turn BETWEEN -90 AND 90), -- degrees the head is turned clockwise from the chest (PartnerPose.head); 0 = facing the chest
+	head_tilt   REAL    NOT NULL DEFAULT 0 CHECK (head_tilt BETWEEN -30 AND 30), -- degrees the head is tipped forward on the neck, negative back (PartnerPose.head); 0 = upright
 	PRIMARY KEY (pose_id, partner)
 );
 
@@ -163,6 +165,8 @@ CREATE TABLE dance_steps (
 	chest_turn  REAL    NOT NULL DEFAULT 0 CHECK (chest_turn BETWEEN -90 AND 90), -- degrees the upper body is turned from the hips at the end of the step (DanceStep.chestTurn); 0 = square
 	lean_forward REAL   NOT NULL DEFAULT 0 CHECK (lean_forward BETWEEN -30 AND 30), -- degrees the upper body leans forward from the hips at the end of the step, negative back (DanceStep.lean); 0 = upright
 	lean_right  REAL    NOT NULL DEFAULT 0 CHECK (lean_right BETWEEN -30 AND 30), -- degrees it leans to its right, negative left (DanceStep.lean); 0 = upright
+	head_turn   REAL    NOT NULL DEFAULT 0 CHECK (head_turn BETWEEN -90 AND 90), -- degrees the head is turned clockwise from the chest at the end of the step (DanceStep.head); 0 = facing the chest
+	head_tilt   REAL    NOT NULL DEFAULT 0 CHECK (head_tilt BETWEEN -30 AND 30), -- degrees the head is tipped forward on the neck, negative back (DanceStep.head); 0 = upright
 	rise        REAL    NOT NULL,
 	body_offset_x REAL NOT NULL DEFAULT 0,
 	body_offset_y REAL NOT NULL DEFAULT 0,

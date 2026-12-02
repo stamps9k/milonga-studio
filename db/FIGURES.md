@@ -421,6 +421,28 @@ it:
 }
 ```
 
+`"head"` turns the head from the chest and tips it on the neck: `turn` is
+written like `turn` (`{ "left": "1/8" }` looks an eighth to the left), at
+most a quarter either way, and `tilt` is in degrees forward (negative tips it
+back), at most 30 either way. It follows the same rules as `"chest"` and
+`"lean"`: the shape at the end of the step, changing steadily over it, back to
+neutral over the next step that leaves it out, on a step that takes weight or
+an `"in place"` step without weight, inside a partner object, and ending as
+the end stance has it (every stance has the head neutral unless it says
+otherwise). The follow looking over her left shoulder and tipping her head
+back once her step has landed:
+
+```json
+{
+  "follow": {
+    "go": "in place",
+    "weight": false,
+    "head": { "turn": { "left": "1/8" }, "tilt": -10 }
+  },
+  "beat": 2
+}
+```
+
 ### Which foot
 
 You rarely need `foot`. A travelling step, a close or an in-place step always

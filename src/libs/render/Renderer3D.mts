@@ -3,7 +3,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 import { DEFAULT_PROPORTIONS } from "../body/proportions.mts";
-import { solveSkeleton } from "../body/skeleton.mts";
+import { headFrame, solveSkeleton } from "../body/skeleton.mts";
 import type { PartnerSkeleton } from "../body/skeleton.mts";
 import type { Point3D } from "../body/vector3.mts";
 import { holdForStyle } from "../dance/authoring.mts";
@@ -15,7 +15,6 @@ import {
 } from "../dance/fold.mts";
 import { footprintsAtBeat, sequenceFootprints } from "../dance/footprints.mts";
 import type { Footprint } from "../dance/footprints.mts";
-import { headingToUnitVector } from "../dance/heading.mts";
 import { chestFacing } from "../dance/pose.mts";
 import { JOIN_FOOT_GAP_TOLERANCE } from "../dance/join.mts";
 import type { Partner } from "../dance/step.mts";
@@ -190,13 +189,17 @@ class Mannequin {
     });
 
     // The head sits on top of the neck rod (whose end is the base of the
-    // skull), its centre 10 cm up. The nose points the way the chest
-    // faces: the body's facing, as in the 2D view, unless the upper body
-    // has turned.
-    const headCentre = vector({ ...joints.head, z: joints.head.z + 0.1 });
+    // skull), its centre 10 cm along the head's up. The nose points the
+    // way the face looks: the chest's facing, unless the head is turned
+    // or tipped (headFrame).
+    const { up, forward: face } = headFrame(skeleton);
+    const headCentre = vector({
+      x: joints.head.x + 0.1 * up.x,
+      y: joints.head.y + 0.1 * up.y,
+      z: joints.head.z + 0.1 * up.z,
+    });
     this.head.position.copy(headCentre);
-    const facing = headingToUnitVector(skeleton.chestFacing);
-    const forward = vector({ x: facing.x, y: facing.y, z: 0 });
+    const forward = vector(face);
     this.nose.position.copy(headCentre).addScaledVector(forward, 0.1);
     this.nose.quaternion.setFromUnitVectors(UP, forward);
 

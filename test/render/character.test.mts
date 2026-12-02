@@ -30,6 +30,12 @@ function testModel(): THREE.Object3D {
   pelvis.add(lowerSpine);
   const spine = make("spine_03", 0, 0.4, 0);
   lowerSpine.add(spine);
+  const neck = make("neck_01", 0, 0.2, 0);
+  spine.add(neck);
+  const head = make("Head", 0, 0.08, 0);
+  neck.add(head);
+  // A point on the face, in front of the head, to see where it looks.
+  head.add(make("face", 0, 0.1, 0.1));
   for (const [side, sign] of [
     ["l", 1],
     ["r", -1],
@@ -280,4 +286,23 @@ test("CharacterRig: the spine tips back from just above the pelvis with the skel
   assert.ok(back.z > 0 && Math.abs(back.x) < 1e-9);
   assert.ok(Math.abs(tilt(right) - 20) < 1e-6);
   assert.ok(right.x > 0 && Math.abs(right.z) < 1e-9);
+});
+
+test("CharacterRig: the head turns and tips as the skeleton's does", () => {
+  const pose = stancePose("closed", { lead: "right", follow: "left" });
+  const skeleton = solveSkeleton(pose).lead;
+  const face = (head: { turn: number; tilt: number }) => {
+    const rig = new CharacterRig(testModel(), DEFAULT_PROPORTIONS.lead);
+    rig.pose({ ...skeleton, head });
+    return at(rig, "face").sub(at(rig, "Head"));
+  };
+  // The lead faces the line of dance: -Z in Three.js, +X to his right.
+  const ahead = face({ turn: 0, tilt: 0 });
+  assert.ok(ahead.z < 0 && Math.abs(ahead.x) < 1e-9);
+  // Turned 90° to the left, the face looks to -X; tipped back, it looks
+  // up, and the crown goes back.
+  const left = face({ turn: -90, tilt: 0 });
+  assert.ok(left.x < 0 && Math.abs(left.z) < 1e-9, `${left.toArray()}`);
+  const back = face({ turn: 0, tilt: -20 });
+  assert.ok(back.y > ahead.y + 1e-3, `${back.toArray()}`);
 });

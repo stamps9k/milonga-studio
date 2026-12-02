@@ -261,6 +261,17 @@ test("assembleFigure: a step's swivel point, body arc, steady body and chest tur
       .prepare("UPDATE dance_steps SET lean_forward = -31 WHERE id = ?")
       .run(firstStep.id),
   );
+  db.prepare(
+    "UPDATE dance_steps SET head_turn = -45, head_tilt = -10 WHERE id = ?",
+  ).run(firstStep.id);
+  const [looking, ahead] = assemble.assembleFigure(figureId).steps;
+  assert.deepEqual(looking.head, { turn: -45, tilt: -10 });
+  assert.equal("head" in ahead, false);
+  assert.throws(() =>
+    db
+      .prepare("UPDATE dance_steps SET head_tilt = 31 WHERE id = ?")
+      .run(firstStep.id),
+  );
   assert.throws(() =>
     db
       .prepare("UPDATE dance_steps SET swivel = 'toe' WHERE id = ?")
@@ -460,6 +471,19 @@ test("assembleDance: a missing dance throws a descriptive error", () => {
     () => assemble.assembleDance(424242),
     /No dance with id 424242/,
   );
+});
+
+test("assemble: a pose's head survives assembly; neutral stays optional", () => {
+  const poseId = insertPose();
+  assert.equal(assemble.assemblePose(poseId).follow.head, undefined);
+  db.prepare(
+    "UPDATE partner_poses SET head_turn=-45, head_tilt=-10 WHERE pose_id=? AND partner='follow'",
+  ).run(poseId);
+  assert.deepEqual(assemble.assemblePose(poseId).follow.head, {
+    turn: -45,
+    tilt: -10,
+  });
+  assert.equal(assemble.assemblePose(poseId).lead.head, undefined);
 });
 
 test("assemble: a pose's lean survives assembly; upright stays optional", () => {

@@ -113,6 +113,14 @@ export const MAX_CHEST_TURN = 90;
  *  Provisional. */
 export const MAX_LEAN = 30;
 
+/** The furthest a step may turn the head from the chest ("head.turn"),
+ *  in degrees either way: about as far as a neck turns. Provisional. */
+export const MAX_HEAD_TURN = 90;
+
+/** The furthest a step may tip the head forward or back on the neck
+ *  ("head.tilt"), in degrees either way. Provisional. */
+export const MAX_HEAD_TILT = 30;
+
 export function turnDegrees(turn: Turn | undefined): number {
   if (turn === undefined) return 0;
   return "right" in turn
@@ -581,6 +589,30 @@ export function applyMove(
       );
     }
   }
+  // The head, like the chest and the lean, is shaped over a step that
+  // moves or holds the body.
+  if (
+    move.head !== undefined &&
+    (air || (targetWeight === 0 && move.go !== "in place"))
+  ) {
+    throw new FigureError(
+      `${where}: "head" turns and tips the head over a step that moves the body, so it needs a step that takes weight, or an "in place" step that holds the body`,
+    );
+  }
+  const head = {
+    turn: turnDegrees(move.head?.turn),
+    tilt: move.head?.tilt ?? 0,
+  };
+  if (Math.abs(head.turn) > MAX_HEAD_TURN + 1e-9) {
+    throw new FigureError(
+      `${where}: "head" turns ${Math.abs(head.turn)}° from the chest; at most ${MAX_HEAD_TURN}° either way`,
+    );
+  }
+  if (Math.abs(head.tilt) > MAX_HEAD_TILT + 1e-9) {
+    throw new FigureError(
+      `${where}: "head" tilts ${head.tilt}°; at most ${MAX_HEAD_TILT}° either way`,
+    );
+  }
   state.direction[OTHER[foot]] = swivelStandingFoot(
     state.direction[OTHER[foot]],
     before,
@@ -613,6 +645,7 @@ export function applyMove(
     ...(move.bodyArc === undefined ? {} : { bodyArc: move.bodyArc }),
     ...(chestTurn !== 0 ? { chestTurn } : {}),
     ...(lean.forward !== 0 || lean.right !== 0 ? { lean } : {}),
+    ...(head.turn !== 0 || head.tilt !== 0 ? { head } : {}),
     ...(move.steadyBody === false ? { steadyBody: false as const } : {}),
     rise: move.rise ?? 0,
     ...(move.bodyOffset

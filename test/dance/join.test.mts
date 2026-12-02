@@ -190,6 +190,17 @@ test("assessJoin: a lean that differs at the join is reported as the angle betwe
   assert.equal(assessJoin(leaning, figureFrom(near)).fits, true);
 });
 
+test("assessJoin: a head turned differently at the join is reported by the larger of its turn and tilt changes", () => {
+  const looking: Pose = structuredClone(NEUTRAL);
+  looking.follow.head = { turn: -45, tilt: -10 };
+  const result = assessJoin(looking, figureFrom(NEUTRAL));
+  assert.deepEqual(
+    result.issues.filter((issue) => issue.kind === "head-change"),
+    [{ kind: "head-change", partner: "follow", degrees: 45 }],
+  );
+  assert.equal(assessJoin(looking, figureFrom(looking)).fits, true);
+});
+
 test("assessJoin: facing changes report the shorter, signed way round", () => {
   const turnedAway: Pose = structuredClone(NEUTRAL);
   // From 200 to 180 is a 20-degree counterclockwise snap: -20.

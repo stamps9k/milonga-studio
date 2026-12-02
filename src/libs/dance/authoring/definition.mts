@@ -204,6 +204,15 @@ export interface MoveOptions {
    *  step that takes weight, or an unweighted "in place" step that holds
    *  the body; default: upright. */
   lean?: { forward?: number; right?: number };
+  /** How the head is turned and tipped on the neck at the end of this
+   *  step (DanceStep.head): `turn` written like `turn`
+   *  (`{ "left": "1/8" }` looks an eighth to the left of the chest), at
+   *  most a quarter either way, and `tilt` in degrees forward (negative
+   *  tips it back), at most 30 either way. Changes steadily over the
+   *  step and comes back over the next step that leaves it out. Only on
+   *  a step that takes weight, or an unweighted "in place" step that
+   *  holds the body; default: facing the chest, upright. */
+  head?: { turn?: Turn; tilt?: number };
   /** Rise at the end of the step, in metres above normal standing
    *  height (waltz/foxtrot rise and fall). Default 0. */
   rise?: number;
