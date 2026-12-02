@@ -94,7 +94,7 @@ test("Side Step: adjacent tango steps have compatible support order, with existi
       "Position gaps remain; do not claim a clean chain",
     );
   }
-  close(incoming.maxFootGap, 0.3);
+  close(incoming.maxFootGap, 0.275);
   close(outgoing.maxFootGap, 0.175);
 });
 

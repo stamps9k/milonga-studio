@@ -176,10 +176,16 @@ export type CoupleSkeleton = Record<Partner, PartnerSkeleton>;
 
 const UP = vec(0, 0, 1);
 
-/** How far a free foot may roll onto its ball or heel to reach,
- *  in degrees. Provisional: about as far as a foot points in a released
+/** How far a free foot may roll onto its ball (heel up) to reach, in
+ *  degrees. Provisional: about as far as a foot points in a released
  *  back step. */
 const MAX_PEEL_DEGREES = 50;
+/** How far a free foot may roll back on its heel (toes up) to reach, in
+ *  degrees. Provisional (owner's choice, chosen in 3D review over 25°):
+ *  the front foot of a back step keeps its heel on the floor and its toes
+ *  only a little off it; beyond this the standing knee bends and the body
+ *  lowers instead. */
+const MAX_HEEL_PEEL_DEGREES = 15;
 /** Half the width, in metres, of the band around "half a foot ahead of
  *  the hips" over which a free foot without footwork changes from
  *  rolling over its ball to rolling back on its heel. Provisional: wide
@@ -423,10 +429,12 @@ export function solvePartnerSkeleton(
   // than half a foot ahead of the hips) its toes lift, rolling back on
   // the heel (a heel lead). It peels only
   // as far as its leg needs to reach the hips at standing height, up to
-  // MAX_PEEL_DEGREES. A foot landing with footwork is tipped by its
-  // pitch first (FootState.pitch: toes up for a heel lead, heel up for a
-  // toe lead), and any further peel rolls it the same way. A standing
-  // foot otherwise stays flat (apart from the rise).
+  // MAX_PEEL_DEGREES over the ball or MAX_HEEL_PEEL_DEGREES back on the
+  // heel; where that isn't enough the hips lower (below). A foot landing
+  // with footwork is tipped by its pitch first (FootState.pitch: toes up
+  // for a heel lead, heel up for a toe lead), and any further peel rolls
+  // it the same way. A standing foot otherwise stays flat (apart from the
+  // rise).
   const foot = (side: Foot) => {
     // Along the foot: the way it points (footHeading), which is the
     // body's facing unless the step pointed it further round.
@@ -496,7 +504,8 @@ export function solvePartnerSkeleton(
     // to toes up in one frame (and the hips with it).
     const peel = (overBall: boolean) => {
       let low = Math.abs(pitch);
-      let high = Math.max(MAX_PEEL_DEGREES * freedom, low);
+      const limit = overBall ? MAX_PEEL_DEGREES : MAX_HEEL_PEEL_DEGREES;
+      let high = Math.max(limit * freedom, low);
       if (!reaches(roll(overBall, high).ankle)) return roll(overBall, high);
       for (let i = 0; i < 30; i++) {
         const mid = (low + high) / 2;

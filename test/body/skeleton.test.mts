@@ -171,6 +171,31 @@ test("solvePartnerSkeleton: in a long stride the back heel releases and the hips
   assertBoneLengths(skeleton);
 });
 
+test("solvePartnerSkeleton: in a long back step the front foot's toes lift at most 15°, and the hips lower instead", () => {
+  // All the weight on the right foot, the left 0.6 in front (a back step
+  // just completed, the front foot not yet drawn in).
+  const skeleton = solvePartnerSkeleton(
+    lead([-0.1, 0.6], [0.1, 0], 0),
+    LEAD,
+    "lead",
+  );
+  const { heel, toeTip } = skeleton.feet.left;
+  const toesUp =
+    (Math.atan2(
+      toeTip.z - heel.z,
+      Math.hypot(toeTip.x - heel.x, toeTip.y - heel.y),
+    ) *
+      180) /
+    Math.PI;
+  // Rolled back on its heel, heel on the floor, as far as allowed.
+  close(heel.z, 0);
+  close(toesUp, 15, 1e-6);
+  // The rest of the reach comes from lowering the hips.
+  assert.ok(skeleton.hipDrop > 0);
+  assert.deepEqual(skeleton.legShortfall, { left: 0, right: 0 });
+  assertBoneLengths(skeleton);
+});
+
 test("solvePartnerSkeleton: the back heel releases gradually as the weight leaves it, so the hips don't jump", () => {
   // A long stride with the weight moving forward off the back (right)
   // foot. Sampled finely through the weight change, the hips may move
