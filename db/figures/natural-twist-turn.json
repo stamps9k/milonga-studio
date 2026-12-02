@@ -31,8 +31,7 @@
           "right": -0.8130615792887156
         },
         "cross": true,
-        "label": "forward and across in CBMP",
-        "earlySetOff": false
+        "label": "forward and across in CBMP"
       },
       "follow": {
         "go": {
@@ -44,7 +43,7 @@
         },
         "cross": true,
         "label": "forward and across in CBMP",
-        "earlySetOff": false
+        "path": "around the front"
       }
     },
     {
@@ -63,8 +62,7 @@
         "bodyOffset": {
           "forward": 0.037,
           "right": -0.062
-        },
-        "earlySetOff": false
+        }
       },
       "follow": {
         "go": {
@@ -79,8 +77,7 @@
         "bodyOffset": {
           "forward": -0.056,
           "right": -0.027
-        },
-        "earlySetOff": false
+        }
       }
     },
     {
@@ -104,8 +101,7 @@
         "bodyOffset": {
           "forward": 0.017,
           "right": 0.031
-        },
-        "earlySetOff": false
+        }
       },
       "follow": {
         "go": {
@@ -123,8 +119,7 @@
         "bodyOffset": {
           "forward": -0.049,
           "right": -0.008
-        },
-        "earlySetOff": false
+        }
       }
     },
     {
@@ -198,8 +193,7 @@
         "bodyOffset": {
           "forward": -0.035,
           "right": -0.03
-        },
-        "earlySetOff": false
+        }
       }
     },
     {
