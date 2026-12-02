@@ -545,6 +545,16 @@ export function applyMove(
       `${where}: "bodyArc" says how the body's path bends with its turn, so it needs a step that turns and takes weight`,
     );
   }
+  if (
+    move.settle !== undefined &&
+    (move.go !== "in place" ||
+      targetWeight === 0 ||
+      turnDegrees(move.turn) !== 0)
+  ) {
+    throw new FigureError(
+      `${where}: "settle" lets a foot ease for a swivel to come as the weight comes onto it, so it needs an "in place" step that takes weight and doesn't turn`,
+    );
+  }
   if (move.steadyBody !== undefined && (targetWeight === 0 || air)) {
     throw new FigureError(
       `${where}: "steadyBody" says whether the body follows the foot's route on a step that moves it, so it needs a step that takes weight`,

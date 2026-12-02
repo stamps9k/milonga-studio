@@ -172,6 +172,7 @@ export function parseFigureDefinition(
     "swivel",
     "bodyArc",
     "steadyBody",
+    "settle",
   ] as const;
   function checkMoveOptions(
     path: string,
@@ -249,6 +250,7 @@ export function parseFigureDefinition(
     checkOneOf(`${path}swivel`, object.swivel, ["ball", "heel", "middle"]);
     checkBoolean(`${path}bodyArc`, object.bodyArc);
     checkBoolean(`${path}steadyBody`, object.steadyBody);
+    checkBoolean(`${path}settle`, object.settle);
   }
 
   function checkPartner(path: string, v: unknown) {
