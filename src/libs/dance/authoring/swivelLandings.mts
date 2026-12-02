@@ -117,7 +117,12 @@ export function placeForSwivels(
   // step lets it settle: then it is placed like a landing.
   const staysDown = (step: Omit<DanceStep, "id">) =>
     turnsOnTheSpot(step as DanceStep) && !settles.has(steps.indexOf(step));
-  const atRest = figureOf(
+  // Where a foot rests is measured with every foot waiting for its
+  // step's count (DanceStep.earlySetOff false): a foot setting off early
+  // is already on its way by then.
+  const waiting = (from: Omit<DanceStep, "id">[]) =>
+    figureOf(from.map((step) => ({ ...step, earlySetOff: false as const })));
+  const atRest = waiting(
     steps.map((step) => ({ ...step, swivel: "middle" as const })),
   );
   const end = figureDurationBeats(atRest);
@@ -149,7 +154,7 @@ export function placeForSwivels(
 
   let placed = steps;
   for (let round = 0; round < MAX_ROUNDS; round++) {
-    const figure = figureOf(placed);
+    const figure = waiting(placed);
     let worst = 0;
     const moved = [...placed];
     landings.forEach(({ index, restsUntil, facing }, landing) => {
