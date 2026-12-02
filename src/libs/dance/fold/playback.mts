@@ -57,6 +57,9 @@ interface FollowContext {
   arcs: Set<DanceStep>;
   /** Steps whose foot sets off early (earlySetOffs). */
   early: Map<DanceStep, EarlySetOff>;
+  /** Steps whose foot arrives before the step ends, because the other
+   *  foot sets off early then: the local beat it arrives (earlySetOffs). */
+  arrivals: Map<DanceStep, number>;
 }
 const followContexts = new WeakMap<Figure, FollowContext>();
 
@@ -240,6 +243,7 @@ function footPoseAtBeat(
         ),
       ),
       early: new Map(),
+      arrivals: new Map(),
     };
     if (free.size) {
       for (const step of figure.steps)
@@ -271,7 +275,9 @@ function footPoseAtBeat(
       )
         context.pivots.add(step);
     }
-    context.early = earlySetOffs(figure, context.free);
+    const { early, arrivals } = earlySetOffs(figure, context.free);
+    context.early = early;
+    context.arrivals = arrivals;
     followContexts.set(figure, context);
   }
   return foldPoseAtBeat(figure, localBeat, options, context);
@@ -441,8 +447,12 @@ function foldPoseAtBeat(
     // A foot setting off early (earlySetOffs) is already on its way along
     // this step's path before the step's own count, from where it rests.
     const early = context.early.get(step);
+    // The foot travels from when it sets off to when it arrives: sooner
+    // than the step's own start and end where the feet hand over early.
+    const footStart = early ? early.from : stepStart;
+    const footEnd = context.arrivals.get(step) ?? stepEnd;
     if (localBeat <= stepStart && early && localBeat > early.from) {
-      const q = (localBeat - early.from) / (stepEnd - early.from);
+      const q = (localBeat - footStart) / (footEnd - footStart);
       positions[step.partner][step.foot] = stepPointAt(
         positions[step.partner][step.foot],
         early.frame,
@@ -465,13 +475,12 @@ function foldPoseAtBeat(
     // simultaneous step for the other partner (or a foot's later step)
     // can still need processing at this same localBeat.
     const progress = (localBeat - stepStart) / step.duration;
-    // The foot's travel runs from when it set off (earlier, for a foot
-    // setting off early) to the step's end; the weight keeps the step's
-    // own count.
+    // The foot's travel runs from when it sets off to when it arrives
+    // (footStart, footEnd); the weight keeps the step's own count.
     const { weight: weightProgress } = stepPhases(step, progress);
     const footPhase = stepPhases(
       step,
-      early ? (localBeat - early.from) / (stepEnd - early.from) : progress,
+      Math.min(1, (localBeat - footStart) / (footEnd - footStart)),
     ).foot;
     // A free-foot arc matching its stationary supporting pivot must turn
     // with the body; separate foot easing would pull it out of CBMP.
@@ -734,12 +743,19 @@ const EARLY_SET_OFF_SHARE = 0.25;
  * its weight, turn and body still change over the step's own count. Held
  * feet (a check, a corté) don't move until a step moves them, so they
  * stay where they are.
+ *
+ * The step before, which released the foot, then has its own foot arrive
+ * (stop) as the released foot sets off (arrivals), so a dancer's two feet
+ * don't slide at once: the foot is placed, the weight goes on taking it
+ * over until the count, and only then does the other foot leave.
+ * Provisional, the owner's rule.
  */
 function earlySetOffs(
   figure: Figure,
   free: Set<DanceStep>,
-): Map<DanceStep, EarlySetOff> {
+): { early: Map<DanceStep, EarlySetOff>; arrivals: Map<DanceStep, number> } {
   const early = new Map<DanceStep, EarlySetOff>();
+  const arrivals = new Map<DanceStep, number>();
   const steps = figure.steps;
   for (const step of steps) {
     if (step.earlySetOff === false || free.has(step) || step.contact === "air")
@@ -766,12 +782,11 @@ function earlySetOffs(
         other.beat < step.beat - 1e-9,
     );
     if (movedBetween) continue;
-    early.set(step, {
-      from: start - EARLY_SET_OFF_SHARE * released.duration,
-      frame: released.orientation,
-    });
+    const from = start - EARLY_SET_OFF_SHARE * released.duration;
+    early.set(step, { from, frame: released.orientation });
+    arrivals.set(released, from);
   }
-  return early;
+  return { early, arrivals };
 }
 
 /** Total beats for a whole Sequence: each entry's figure played end to

@@ -483,9 +483,11 @@ took all the weight onto the other foot), the foot sets off during the last
 quarter of that step: the front foot of a back step starts to draw in, the
 back foot of a forward step to come through. It follows its own step's path
 to the same landing; only its start is earlier, and the weight, turn and
-rise keep the step's own count. A foot held where it is (an `"in place"`
+rise keep the step's own count. The step before then has its own foot arrive
+as the released foot sets off, so only one foot slides at a time; its weight
+still takes over until the count. A foot held where it is (an `"in place"`
 step, a check) stays put. `"earlySetOff": false` on the step keeps the foot
-waiting for the count:
+waiting for the count (and the step before travelling until it):
 
 ```json
 { "lead": { "go": "forward", "by": 0.5, "earlySetOff": false }, "length": "Q" }

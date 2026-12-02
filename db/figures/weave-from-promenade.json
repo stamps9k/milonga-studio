@@ -86,7 +86,8 @@
         "bodyOffset": {
           "forward": -0.012976718260626494,
           "right": -0.011177980996278414
-        }
+        },
+        "earlySetOff": false
       },
       "follow": {
         "go": {
@@ -194,7 +195,8 @@
         "bodyOffset": {
           "forward": 0.007374994797755622,
           "right": -0.0012981769705717044
-        }
+        },
+        "earlySetOff": false
       }
     },
     {

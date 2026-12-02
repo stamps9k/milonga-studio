@@ -241,6 +241,17 @@ the owner before building more on top of them.
   `earlySetOff: false` (`DanceStep.earlySetOff`). It works within a figure,
   so a figure ending on an open stride (the Walking Step) still ends with
   the front foot out.
+- One foot slides at a time (provisional, the owner's rule): the step that
+  releases a foot setting off early has its own foot arrive, and stop, as
+  the released foot sets off (`arrivals` in `fold/playback.mts`); its
+  weight still takes over until the count. So a foot is placed, takes the
+  weight, and only then does the other leave.
+  `test/dance/feetSliding.test.mts` checks every figure: where both of a
+  dancer's feet move at once (measured at the ball, middle or heel,
+  whichever moves least, so swivels don't count), the one moving less may
+  travel at most 2 cm. A `weight: false` path authored to overlap a
+  travelling step still slides both feet; the figures that do are listed
+  there until they are refitted.
 - Rise and footwork (2026-11-17, before the figure clean-up, so charts
   are transcribed once): `DanceStep.riseTiming: "late"` holds the rise and
   changes it over the last third of the step (`LATE_RISE_SHARE`, a

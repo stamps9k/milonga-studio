@@ -1034,11 +1034,13 @@ test("poseAtBeat: a pointed foot turns as it travels, and the body completes the
     },
     { follow: { go: "close", turn: { right: "1/8" } }, length: "Q" },
   ]);
-  // Half way through the first step the body has turned 45 and the
-  // foot, travelling linearly here, 67.5 (half of 135).
+  // Half way through the first step the body has turned 45. The foot,
+  // travelling linearly here, arrives three quarters of the way through
+  // the step (her left sets off for the close then), so it is two thirds
+  // of the way round: 90 of its 135.
   const midway = poseAtBeat(figure, 0.5).follow;
   assert.equal(midway.orientation, 225);
-  assert.equal(footHeading(midway, "right"), 247.5);
+  assert.equal(footHeading(midway, "right"), 270);
   // Her left (pointing with her body before the step) swivels with it.
   assert.equal(footHeading(midway, "left"), 225);
 
@@ -1058,12 +1060,15 @@ test("poseAtBeat: a pointed foot turns as it travels, and the body completes the
   assert.equal("direction" in closed.right, false);
 });
 
-test("poseAtBeat: without pointing, poses have no foot directions, as before", () => {
+test("poseAtBeat: without pointing, poses have no foot directions at the counts", () => {
   const figure = authored([
     { both: "forward", by: 0.5, turn: { right: "1/4" }, length: "Q" },
     { both: "close", length: "Q" },
   ]);
-  for (const beat of [0, 0.5, 1, 1.5, 2]) {
+  // In between, a stepping foot that arrives before its step ends (the
+  // other foot sets off early) points ahead of the body until the body's
+  // turn catches up with it.
+  for (const beat of [0, 1, 1.5, 2]) {
     const pose = poseAtBeat(figure, beat);
     for (const partner of ["lead", "follow"] as const) {
       for (const foot of ["left", "right"] as const) {

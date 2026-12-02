@@ -79,7 +79,8 @@
         "bodyOffset": {
           "forward": -0.0321,
           "right": 0.0408
-        }
+        },
+        "earlySetOff": false
       },
       "beat": 2
     },
@@ -96,7 +97,8 @@
           "right": "1/12"
         },
         "path": "around the front",
-        "pathSetOff": -70
+        "pathSetOff": -70,
+        "earlySetOff": false
       },
       "beat": 3
     }
