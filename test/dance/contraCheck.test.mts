@@ -248,8 +248,12 @@ for (const [label, target] of [
           // components. Keep ordinary hold distance throughout, bounded by
           // the existing promenade-apart separation (about 55 cm).
           const separation = Math.hypot(f.x - l.x, f.y - l.y);
+          // In the promenade recovery both swivel on their balls on 2,
+          // so from the start of 1 their weight moves forward onto the
+          // balls of their feet, which face each other, and the hips
+          // come up to about 8 cm closer than in closed hold.
           assert.ok(
-            separation >= 0.4 && separation <= 0.56,
+            separation >= 0.32 && separation <= 0.56,
             `Hold separation at ${beat}`,
           );
         }
@@ -315,8 +319,6 @@ test("Promenade Recovery: shares the checked entry and stationary recovery witho
   poseClose(promenade.startPose, check.endPose);
   poseClose(promenade.startPose, recovery.startPose);
   assert.equal(figureDurationBeats(promenade), 3);
-  assert.deepEqual(promenadeDefinition.steps[0], recoveryDefinition.steps[0]);
-  poseClose(poseAtBeat(promenade, 1), poseAtBeat(recovery, 1));
   assert.deepEqual(
     promenade.steps.map((s) => [
       s.partner,
@@ -326,17 +328,29 @@ test("Promenade Recovery: shares the checked entry and stationary recovery witho
       s.weight,
     ]),
     [
-      ["lead", "right", 1, 1, 1],
-      ["follow", "left", 1, 1, 1],
-      ["lead", "left", 2, 1, 1],
-      ["follow", "right", 2, 1, 1],
-      ["lead", "right", 3, 1, 0],
-      ["follow", "left", 3, 1, 0],
+      // Replace weight (his RF and her LF settling for the swivel to
+      // come), then his LF and her RF back to closed position on 1&.
+      ["lead", "right", 1, 0.5, 1],
+      ["follow", "left", 1, 0.5, 1],
+      ["lead", "left", 1.5, 0.5, 0],
+      ["follow", "right", 1.5, 0.5, 0],
+      // Swivel on both feet on 2, the weight shared.
+      ["lead", "left", 2, 1, 0.5],
+      ["follow", "right", 2, 1, 0.5],
+      // Forward into promenade on 3.
+      ["lead", "left", 3, 1, 1],
+      ["follow", "right", 3, 1, 1],
     ],
   );
+  // The settle is a short slide, just what the ball swivel takes back.
+  for (const step of promenade.steps.slice(0, 2)) {
+    assert.equal(step.movement.type, "straight");
+    if (step.movement.type === "straight")
+      assert.ok(step.movement.distance < 0.05);
+  }
 });
 
-test("Promenade Recovery: opens with feet apart and holds promenade rather than closing", () => {
+test("Promenade Recovery: back to closed position, swivel on both feet, forward into promenade", () => {
   const end = promenade.endPose;
   const expected = applyTransform(
     {
@@ -354,13 +368,20 @@ test("Promenade Recovery: opens with feet apart and holds promenade rather than 
   close(end.lead.right.position.y, 0);
   close(end.follow.left.position.x, 0.2);
   close(end.follow.left.position.y, 0.4);
+  // After 1&, both are in closed position; after the swivel on 2, his RF
+  // and her LF are on their promenade spots and every foot points into
+  // promenade, before the leading feet step forward on 3.
+  const closed = poseAtBeat(promenade, 1);
+  close(closed.lead.left.position.x - closed.lead.right.position.x, -0.2);
+  close(closed.lead.left.position.y, closed.lead.right.position.y);
+  const swivelled = poseAtBeat(promenade, 2);
+  close(swivelled.lead.right.position.x, 0.1);
+  close(swivelled.lead.right.position.y, 0);
+  close(swivelled.follow.left.position.x, 0.2);
+  close(swivelled.follow.left.position.y, 0.4);
   for (const partner of ["lead", "follow"] as const) {
-    for (const foot of ["left", "right"] as const) {
-      assert.deepEqual(
-        poseAtBeat(promenade, 2)[partner][foot].position,
-        end[partner][foot].position,
-      );
-    }
+    for (const foot of ["left", "right"] as const)
+      close(footHeading(swivelled[partner], foot), end[partner].orientation);
     close(footHeading(end[partner], "left"), end[partner].orientation);
     close(footHeading(end[partner], "right"), end[partner].orientation);
   }
