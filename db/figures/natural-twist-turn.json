@@ -203,6 +203,22 @@
       }
     },
     {
+      "beat": 4.8,
+      "follow": {
+        "go": {
+          "forward": -0.258782925197774,
+          "right": -0.14664390533296076
+        },
+        "foot": "R",
+        "weight": false,
+        "duration": 0.2,
+        "label": "into promenade",
+        "pointing": {
+          "right": 0.24474764130055462
+        }
+      }
+    },
+    {
       "beat": 4.8481,
       "lead": {
         "go": {
@@ -229,19 +245,6 @@
           "forward": -0.003,
           "right": -0.025
         }
-      }
-    },
-    {
-      "beat": 4.86526047627509,
-      "follow": {
-        "go": {
-          "forward": -0.1551027432289981,
-          "right": 0.25380342075720447
-        },
-        "foot": "R",
-        "weight": false,
-        "duration": 0.13473952372491022,
-        "label": "into promenade"
       }
     }
   ],
