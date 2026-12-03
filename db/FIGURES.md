@@ -485,8 +485,10 @@ back foot of a forward step to come through. It follows its own step's path
 to the same landing; only its start is earlier, and the weight, turn and
 rise keep the step's own count. The step before then has its own foot arrive
 as the released foot sets off, so only one foot slides at a time; its weight
-still takes over until the count. A foot held where it is (an `"in place"`
-step, a check) stays put. `"earlySetOff": false` on the step keeps the foot
+still takes over until the count. The checks count a foot as part of its
+step from when it sets off: mark `"cross": true` on the step whose foot
+crosses, even if it crosses before its count. A foot held where it is (an
+`"in place"` step, a check) stays put. `"earlySetOff": false` on the step keeps the foot
 waiting for the count (and the step before travelling until it):
 
 ```json

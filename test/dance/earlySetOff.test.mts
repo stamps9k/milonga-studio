@@ -6,6 +6,7 @@ import type { StepRow } from "../../src/libs/dance/authoring.mts";
 import {
   figureDurationBeats,
   footEase,
+  footTravelSpans,
   poseAtBeat,
 } from "../../src/libs/dance/fold.mts";
 import { footHeading } from "../../src/libs/dance/pose.mts";
@@ -164,4 +165,46 @@ test("earlySetOff: a foot setting off early turns as it travels, without a snap 
     const jump = Math.abs(heading(1 + 1e-6) - heading(1 - 1e-6));
     assert.ok(jump < 0.01, `heading jumps ${jump}° as the step starts`);
   }
+});
+
+test("footTravelSpans: a foot that sets off early travels from then, and the foot before arrives as it leaves", () => {
+  const early = walks();
+  const first = early.steps[0].duration;
+  const second = early.steps[1].duration;
+  const leaves = first - first / 4;
+  assert.deepEqual(footTravelSpans(early), [
+    { from: 0, to: leaves },
+    { from: leaves, to: first + second },
+  ]);
+  // Waiting, each foot travels over its own count.
+  assert.deepEqual(footTravelSpans(walks(false)), [
+    { from: 0, to: first },
+    { from: first, to: first + second },
+  ]);
+});
+
+test("earlySetOff: a step marked cross may start crossing the feet before its count, as its foot sets off", () => {
+  // He steps forward on his left, drawn in a little towards his right,
+  // then his right goes forward and across in front of it. Setting off
+  // early, the right is already across as his left's count ends; that
+  // crossing belongs to the step marked `cross`, not to the left's step.
+  const steps = (earlySetOff?: false): StepRow[] => [
+    { lead: { go: { forward: 0.4, right: 0.15 } }, length: "Q" },
+    {
+      lead: {
+        go: { forward: 0.4, right: -0.6 },
+        cross: true,
+        ...(earlySetOff === false ? { earlySetOff } : {}),
+      },
+      length: "Q",
+    },
+  ];
+  for (const earlySetOff of [undefined, false] as const)
+    defineFigure({
+      name: "Across",
+      style: "test",
+      time: "4/4",
+      steps: steps(earlySetOff),
+      skipChecks: ["own feet", "partner spacing", "hold"],
+    });
 });

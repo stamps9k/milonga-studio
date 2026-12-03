@@ -10,6 +10,7 @@ import {
   FOOTPRINT_WIDTH,
   figureDurationBeats,
   footprintGap,
+  footTravelSpans,
   poseAtBeat,
 } from "../fold.mts";
 import {
@@ -314,7 +315,9 @@ const FOOT_CHECK_STEP = 1 / 16;
  *   left of the right foot (owner's rule, 2026-11-16). Crossing is only
  *   allowed during a step marked `cross: true` and afterwards until the
  *   feet uncross, or from the start of a figure that starts crossed
- *   ("crossed promenade") until they first uncross.
+ *   ("crossed promenade") until they first uncross. A foot that sets off
+  early belongs to its own step from then (footTravelSpans), so a
+  crossing it starts before its count needs that step's `cross`.
  * - Legs passing through each other (part of the "crossed feet" check):
  *   while the feet are crossed, whichever foot is in front stays in
  *   front, so they uncross the way they crossed. Crossed feet mean
@@ -345,6 +348,7 @@ export function checkFeet(
   }
   for (const step of figure.steps) beats.add(step.beat - 1 + step.duration);
   const ordered = [...beats].sort((a, b) => a - b);
+  const spans = footTravelSpans(figure);
 
   const allowed: Record<Partner, boolean> = {
     lead: startsCrossed,
@@ -357,13 +361,24 @@ export function checkFeet(
   for (const beat of ordered) {
     const pose = poseAtBeat(figure, beat);
     for (const partner of ["lead", "follow"] as const) {
-      // This partner's step under way at `beat` (or just finished).
-      const current = figure.steps.findIndex(
-        (step) =>
+      // This partner's step under way at `beat` (or just finished). A
+      // foot that has set off early (footTravelSpans) belongs to its
+      // own next step from then on, so that step's marks apply.
+      const early = figure.steps.findIndex(
+        (step, index) =>
           step.partner === partner &&
-          step.beat - 1 <= beat + 1e-9 &&
-          beat <= step.beat - 1 + step.duration + 1e-9,
+          spans[index].from <= beat + 1e-9 &&
+          beat < step.beat - 1 - 1e-9,
       );
+      const current =
+        early >= 0
+          ? early
+          : figure.steps.findIndex(
+              (step) =>
+                step.partner === partner &&
+                step.beat - 1 <= beat + 1e-9 &&
+                beat <= step.beat - 1 + step.duration + 1e-9,
+            );
       const crossing = current >= 0 && marks[current].cross;
       if (crossing) allowed[partner] = true;
 
