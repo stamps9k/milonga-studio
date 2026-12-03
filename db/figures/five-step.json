@@ -121,7 +121,8 @@
         "weight": false,
         "label": "to the side in promenade, without weight",
         "path": "around the front",
-        "pathSetOff": 45
+        "pathSetOff": 45,
+        "earlySetOff": false
       }
     }
   ],

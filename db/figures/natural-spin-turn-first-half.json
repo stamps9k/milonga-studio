@@ -90,7 +90,8 @@
         "riseTiming": "late",
         "footwork": "TH",
         "label": "close in closed hold",
-        "path": "around the back"
+        "path": "around the back",
+        "earlySetOff": false
       },
       "follow": {
         "go": "close",
@@ -102,7 +103,8 @@
         "riseTiming": "late",
         "footwork": "TH",
         "label": "close in closed hold",
-        "path": "around the back"
+        "path": "around the back",
+        "earlySetOff": false
       }
     }
   ],

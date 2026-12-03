@@ -193,7 +193,8 @@
         "bodyOffset": {
           "forward": -0.035,
           "right": -0.03
-        }
+        },
+        "earlySetOff": false
       }
     },
     {
