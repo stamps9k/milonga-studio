@@ -92,7 +92,8 @@
           "right": -0.2787112549695429
         },
         "label": "forward and slightly to the left",
-        "path": "auto",
+        "path": "around the front",
+        "pathSetOff": -60,
         "bodyOffset": {
           "forward": -0.112,
           "right": 0.0505
@@ -121,8 +122,7 @@
         "weight": false,
         "label": "to the side in promenade, without weight",
         "path": "around the front",
-        "pathSetOff": 45,
-        "earlySetOff": false
+        "pathSetOff": 45
       }
     }
   ],
