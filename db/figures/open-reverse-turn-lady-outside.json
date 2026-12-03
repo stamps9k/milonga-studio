@@ -4,7 +4,7 @@
   "style": "tango",
   "time": "2/4",
   "slow": 1,
-  "notes": "Book Open Reverse Turn, Lady Outside, with the closed finish (Q Q S Q Q S, 3/4 turn to the left), as the owner dances it after the Back Corté; the lead-in steps in the owner's video aren't danced. The owner approved the shape from a sketch. The follow pivots on her right on 2 and steps forward in CBMP outside the lead on 3. Provisional: step sizes, the turn split (1/4 on 2, 1/8 on 3, 1/4 on 4, 1/8 on 5, none on the close), foot pointing on 2, the pelvis offsets on 3 and 4, and the foot routes.",
+  "notes": "Book Open Reverse Turn, Lady Outside, with the closed finish (Q Q S Q Q S, 3/4 turn to the left), as the owner dances it after the Back Corté; the lead-in steps in the owner's video aren't danced. The owner approved the shape from a sketch. The follow pivots on her right on 2 and steps forward in CBMP outside the lead on 3. Provisional: step sizes, the turn split (1/4 on 2, 1/8 on 3, 1/4 on 4, 1/8 on 5, none on the close), foot pointing on 2, the pelvis offsets on 3 and 4, the foot routes, and her left on 4 briefly crossing behind her right as it sets off.",
   "steps": [
     {
       "length": "Q",
@@ -114,11 +114,13 @@
           "left": "1/4"
         },
         "label": "forward, turning left",
+        "cross": true,
+        "path": "around the back",
+        "pathSetOff": 120,
         "bodyOffset": {
           "forward": -0.003133223027947157,
           "right": 0.03666687912769192
-        },
-        "earlySetOff": false
+        }
       }
     },
     {
@@ -143,8 +145,7 @@
         },
         "label": "side and slightly back",
         "path": "around the back",
-        "pathSetOff": 180,
-        "earlySetOff": false
+        "pathSetOff": 180
       }
     },
     {
