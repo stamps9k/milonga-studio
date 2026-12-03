@@ -3,7 +3,12 @@ import assert from "node:assert/strict";
 
 import { FigureError, defineFigure } from "../../src/libs/dance/authoring.mts";
 import type { StepRow } from "../../src/libs/dance/authoring.mts";
-import { figureDurationBeats, poseAtBeat } from "../../src/libs/dance/fold.mts";
+import {
+  figureDurationBeats,
+  footEase,
+  poseAtBeat,
+} from "../../src/libs/dance/fold.mts";
+import { footHeading } from "../../src/libs/dance/pose.mts";
 import type { Figure } from "../../src/libs/dance/step.mts";
 
 // A foot released by a step that takes all the weight onto the other
@@ -131,4 +136,32 @@ test("earlySetOff: refused on a step that doesn't move the foot on the floor", (
       error instanceof FigureError &&
       /needs a step that moves the foot on the floor/.test(error.message),
   );
+});
+
+test("earlySetOff: a foot setting off early turns as it travels, without a snap as its step starts", () => {
+  const authored = defineFigure({
+    name: "Turning walks",
+    style: "test",
+    time: "4/4",
+    steps: [
+      { lead: { go: "forward", by: 0.5, turn: { right: "1/8" } }, length: "Q" },
+      { lead: { go: "forward", by: 0.5, turn: { right: "1/8" } }, length: "Q" },
+    ],
+    skipChecks: [...SKIP],
+  });
+  const figure: Figure = {
+    ...authored,
+    id: "turning",
+    steps: authored.steps.map((step, index) => ({
+      ...step,
+      id: String(index),
+    })),
+  };
+  const foot = figure.steps[1].foot;
+  for (const options of [{}, { footEasing: footEase }]) {
+    const heading = (beat: number) =>
+      footHeading(poseAtBeat(figure, beat, options).lead, foot);
+    const jump = Math.abs(heading(1 + 1e-6) - heading(1 - 1e-6));
+    assert.ok(jump < 0.01, `heading jumps ${jump}° as the step starts`);
+  }
 });

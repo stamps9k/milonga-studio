@@ -1047,8 +1047,10 @@ test("poseAtBeat: a pointed foot turns as it travels, and the body completes the
   const stepped = poseAtBeat(figure, 1).follow;
   assert.equal(stepped.orientation, 270);
   assert.equal(stepped.right.direction, 315);
-  // A foot pointing the way the body faces has no direction of its own.
-  assert.equal("direction" in stepped.left, false);
+  // Her left set off for the close a quarter of a beat ago, so it has
+  // begun turning from her facing towards where the close points it.
+  const left = footHeading(stepped, "left");
+  assert.ok(left > 270 && left < 315, `left foot at ${left}`);
 
   // On the close the body turns the last eighth to 315, towards where
   // her right foot already points, so it stays; the closing foot points

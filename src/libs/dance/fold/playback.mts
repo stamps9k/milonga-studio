@@ -104,7 +104,13 @@ function boundaryPose(figure: Figure, localBeat: number): Pose {
   let poses = boundaryPoses.get(figure);
   if (!poses) boundaryPoses.set(figure, (poses = new Map()));
   let pose = poses.get(localBeat);
-  if (!pose) poses.set(localBeat, (pose = footPoseAtBeat(figure, localBeat)));
+  // Without the early-turning feet: a foot already on its way isn't
+  // swivelling where it stood.
+  if (!pose)
+    poses.set(
+      localBeat,
+      (pose = footPoseAtBeat(figure, localBeat, {}, { earlyTurns: false })),
+    );
   return pose;
 }
 
@@ -226,6 +232,7 @@ function footPoseAtBeat(
   figure: Figure,
   localBeat: number,
   options: PoseOptions = {},
+  { earlyTurns = true }: { earlyTurns?: boolean } = {},
 ): Pose {
   let context = followContexts.get(figure);
   if (!context) {
@@ -280,7 +287,7 @@ function footPoseAtBeat(
     context.arrivals = arrivals;
     followContexts.set(figure, context);
   }
-  return foldPoseAtBeat(figure, localBeat, options, context);
+  return foldPoseAtBeat(figure, localBeat, options, context, earlyTurns);
 }
 
 function foldPoseAtBeat(
@@ -288,6 +295,7 @@ function foldPoseAtBeat(
   localBeat: number,
   options: PoseOptions,
   context: FollowContext,
+  earlyTurns = true,
 ): Pose {
   const easeFoot = options.footEasing ?? ((progress: number) => progress);
   const positions: Record<Partner, Record<Foot, Point2D>> = {
@@ -453,13 +461,21 @@ function foldPoseAtBeat(
     const footEnd = context.arrivals.get(step) ?? stepEnd;
     if (localBeat <= stepStart && early && localBeat > early.from) {
       const q = (localBeat - footStart) / (footEnd - footStart);
+      const travelled = easeFoot(stepPhases(step, q).foot);
       positions[step.partner][step.foot] = stepPointAt(
         positions[step.partner][step.foot],
         early.frame,
         step.movement,
-        easeFoot(stepPhases(step, q).foot),
+        travelled,
         passings.get(step),
       );
+      // It turns as it travels, as it goes on to once the step starts.
+      if (earlyTurns)
+        directions[step.partner][step.foot] = lerpAngleDegrees(
+          directions[step.partner][step.foot],
+          step.footDirection ?? step.orientation,
+          travelled,
+        );
       continue;
     }
     if (localBeat <= stepStart) {
