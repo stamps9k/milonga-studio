@@ -18,6 +18,20 @@ export const STANCE_WIDTH = 0.2;
 export const PARTNER_DISTANCE = 0.4;
 
 /**
+ * How close the partners come front to back in a pivot, as a share of
+ * the hold's closed distance (PARTNER_DISTANCE in standard hold): half. A pivot needs a common
+ * turning point under the couple: the dancer going forward places the
+ * right heel close to the ball of the partner's left foot, between the
+ * partner's feet, so the two pivoting feet sit almost side by side and
+ * the bodies, right sides in contact, are much closer than in walking
+ * steps. With the ordinary distance the forward partner would have to
+ * travel round the other instead of turning on the spot. Provisional:
+ * the half is a judgement call, with the hold check's usual tolerance
+ * either side. Used by the "pivot" row hold.
+ */
+export const PIVOT_DISTANCE_SHARE = 0.5;
+
+/**
  * How far the follow stands to the lead's right in closed hold, in
  * metres, measured across his facing between the centres of the two
  * partners' feet. Standard closed hold is offset, each partner a little
