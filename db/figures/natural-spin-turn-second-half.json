@@ -9,7 +9,7 @@
       "lead": {
         "go": {
           "right": -0.22,
-          "forward": -0.5
+          "forward": -0.425
         },
         "foot": "L",
         "duration": 0.5,
@@ -19,45 +19,68 @@
         "label": "back, curving left into the pivot",
         "footwork": "THT",
         "bodyOffset": {
-          "right": 0.056568542495,
-          "forward": 0.056568542495
+          "forward": -0.04,
+          "right": 0
         },
         "path": "around the back",
         "pathSetOff": 180
-      }
+      },
+      "hold": "pivot"
     },
     {
       "beat": 1,
       "follow": {
         "go": {
-          "right": 0.22,
-          "forward": 0.4
+          "forward": 0.841040269,
+          "right": 0.128653124
         },
         "foot": "R",
         "duration": 0.5,
-        "weight": 0.8,
+        "weight": true,
         "rise": 0,
         "riseTiming": "late",
         "label": "forward into pivoting action",
         "footwork": "HT",
         "path": "around the front",
-        "pathSetOff": 20
-      }
+        "pathSetOff": 5,
+        "bodyOffset": {
+          "forward": -0.08,
+          "right": 0
+        }
+      },
+      "hold": "pivot"
     },
     {
-      "beat": 1.4,
-      "lead": {
+      "beat": 1.33,
+      "follow": {
         "go": {
-          "right": -0.244,
-          "forward": -0.473
+          "forward": 0.738,
+          "right": 0.08
         },
-        "foot": "R",
-        "duration": 0.2,
+        "foot": "L",
+        "duration": 0.42,
         "weight": false,
         "rise": 0,
         "riseTiming": "late",
-        "label": "right foot drawn in to the pivot"
-      }
+        "label": "left foot swings forward round the pivot"
+      },
+      "hold": "pivot"
+    },
+    {
+      "beat": 1.5,
+      "lead": {
+        "go": {
+          "forward": -0.502426407,
+          "right": -0.156573593
+        },
+        "foot": "R",
+        "duration": 0.1,
+        "weight": false,
+        "rise": 0,
+        "riseTiming": "late",
+        "label": "right foot held, turning with him"
+      },
+      "hold": "pivot"
     },
     {
       "beat": 1.5,
@@ -73,47 +96,31 @@
         "riseTiming": "late",
         "label": "pivot right on the left foot",
         "bodyOffset": {
-          "right": -0.002,
-          "forward": 0.092
+          "forward": -0.08,
+          "right": 0
         }
-      }
+      },
+      "hold": "pivot"
     },
     {
       "beat": 1.5,
       "follow": {
-        "go": {
-          "right": -0.324264068712,
-          "forward": 0.287867965644
-        },
+        "go": "pivot",
         "foot": "R",
-        "duration": 0.25,
+        "duration": 0.1,
         "turn": {
-          "right": "1/16"
+          "right": 0.0625
         },
         "weight": 0.9,
         "rise": 0,
         "riseTiming": "late",
-        "label": "round the outside of his pivot, turning right",
+        "label": "pivoting action on the right foot, between his feet",
         "bodyOffset": {
-          "right": 0,
-          "forward": 0.09
+          "forward": -0.08,
+          "right": 0
         }
-      }
-    },
-    {
-      "beat": 1.5,
-      "follow": {
-        "go": {
-          "right": -0.324787206664,
-          "forward": 0.672143689315
-        },
-        "foot": "L",
-        "duration": 0.25,
-        "weight": false,
-        "rise": 0,
-        "riseTiming": "late",
-        "label": "free leg follows the pivot"
-      }
+      },
+      "hold": "pivot"
     },
     {
       "beat": 1.6,
@@ -127,8 +134,13 @@
         "weight": true,
         "rise": 0,
         "riseTiming": "late",
-        "label": "pivot continues"
-      }
+        "label": "pivot continues",
+        "bodyOffset": {
+          "forward": -0.08,
+          "right": 0
+        }
+      },
+      "hold": "pivot"
     },
     {
       "beat": 1.6,
@@ -142,54 +154,54 @@
         "weight": false,
         "rise": 0,
         "riseTiming": "late",
-        "label": "right foot circles in close",
+        "label": "right foot held, turning with him",
         "path": "around the front",
-        "pathSetOff": 72.03589418285787
-      }
+        "pathSetOff": 60
+      },
+      "hold": "pivot"
     },
     {
-      "beat": 1.75,
+      "beat": 1.6,
       "follow": {
-        "go": {
-          "right": -0.183,
-          "forward": 0.286
-        },
+        "go": "pivot",
         "foot": "R",
-        "duration": 0.25,
+        "duration": 0.4,
         "turn": {
-          "right": "3/16"
+          "right": 0.1875
         },
         "weight": true,
         "rise": 0,
         "riseTiming": "late",
-        "label": "complete the quarter turn round his pivot",
+        "label": "pivoting action continues",
         "bodyOffset": {
-          "right": 0,
-          "forward": 0.09
+          "forward": -0.08,
+          "right": 0
         }
-      }
+      },
+      "hold": "pivot"
     },
     {
       "beat": 1.75,
       "follow": {
         "go": {
-          "right": -0.465,
-          "forward": 0.12
+          "forward": 0.1,
+          "right": -0.312
         },
         "foot": "L",
         "duration": 0.25,
         "weight": false,
         "rise": 0,
         "riseTiming": "late",
-        "label": "free leg follows the pivot"
-      }
+        "label": "left foot swings forward round the pivot"
+      },
+      "hold": "pivot"
     },
     {
       "beat": 2,
       "lead": {
         "go": {
-          "right": 0.35,
-          "forward": 0.22
+          "forward": 0.132573593,
+          "right": 0.255426407
         },
         "foot": "R",
         "duration": 0.65,
@@ -209,15 +221,15 @@
           "forward": -0.098
         },
         "path": "around the front",
-        "pathSetOff": 53
+        "pathSetOff": 78
       }
     },
     {
       "beat": 2,
       "follow": {
         "go": {
-          "right": -0.689729519501,
-          "forward": 0.322845998589
+          "forward": 0.22,
+          "right": -0.784852814
         },
         "foot": "L",
         "duration": 0.65,
@@ -236,52 +248,14 @@
       }
     },
     {
-      "beat": 2,
-      "lead": {
-        "go": {
-          "right": -0.077781745931,
-          "forward": 0.572756492761
-        },
-        "foot": "L",
-        "duration": 1,
-        "pointing": {
-          "right": "1/8"
-        },
-        "weight": false,
-        "rise": 0,
-        "riseTiming": "late",
-        "label": "free left leg follows the spin",
-        "path": "around the front",
-        "pathSetOff": -105
-      }
-    },
-    {
-      "beat": 2,
+      "beat": 2.45,
       "follow": {
         "go": {
-          "right": -0.629,
-          "forward": -0.35
+          "forward": -0.772489883,
+          "right": -0.65782611
         },
         "foot": "R",
-        "duration": 0.65,
-        "pointing": {
-          "right": "7/8"
-        },
-        "weight": false,
-        "rise": 0,
-        "riseTiming": "late",
-        "label": "released right foot follows over, still pointing"
-      }
-    },
-    {
-      "beat": 2.65,
-      "follow": {
-        "go": {
-          "right": -0.15370015021,
-          "forward": -0.133650331625
-        },
-        "foot": "R",
-        "duration": 0.35,
+        "duration": 0.45999999999999996,
         "pointing": {
           "right": "1/8"
         },
@@ -308,7 +282,8 @@
         "bodyOffset": {
           "right": 0,
           "forward": 0.05
-        }
+        },
+        "cross": true
       }
     },
     {
@@ -332,12 +307,24 @@
       }
     },
     {
-      "beat": 3,
+      "beat": 2.65,
       "lead": {
         "go": {
-          "right": -0.16,
-          "forward": 0.1
+          "forward": 0.459852814,
+          "right": -0.62
         },
+        "foot": "L",
+        "duration": 0.35,
+        "weight": false,
+        "rise": 0.02,
+        "riseTiming": "late",
+        "label": "left foot arcs round to side and slightly back"
+      }
+    },
+    {
+      "beat": 3,
+      "lead": {
+        "go": "in place",
         "foot": "L",
         "duration": 1,
         "turn": {
@@ -346,7 +333,7 @@
         "weight": true,
         "rise": 0,
         "riseTiming": "late",
-        "label": "side and slightly back, lower",
+        "label": "weight onto the left foot, side and slightly back, lower",
         "footwork": "TH",
         "bodyOffset": {
           "right": -0.089208262996,
@@ -379,12 +366,12 @@
     }
   ],
   "expectBeats": 3,
-  "notes": "Spinning half of the Natural Spin Turn (counts 4–6) in the owner's \"bird\" shape, confirmed by sketch 2026-11-20: the lead's LF goes back, setting off straight and curving left into a pivot on his left; he turns 90° on it while the RF draws in to about 15 cm beside it, then the RF goes forward curving back onto the line he started on, mirroring count 4, for 90° more. The follow's count-4 route is provisional: shaped to clear his RF, not yet closely reviewed. Ends in the \"spin turn finish\" stance. Reference: https://secure.ballroomdancers.com/Dances/info.asp?sid=130",
+  "notes": "Spinning half of the Natural Spin Turn (counts 4–6), underturned, in the owner's \"bird\" shape (sketch 2026-11-20): his LF goes back curving left into a pivot, his RF held and turning with him; then his RF goes forward curving back onto his starting line, and his LF arcs to side and back as he turns on the RF. As the book has it, her RF steps in between his feet and both pivot on the spot (\"pivot\" hold). Provisional: step sizes, her LF setting off before her RF lands and her RF brushing before her LF lands. Reference: https://secure.ballroomdancers.com/Dances/info.asp?sid=130",
   "expectEnd": {
     "stance": "spin turn finish",
     "moved": {
       "right": 0.1,
-      "forward": -0.975
+      "forward": -0.909852814
     },
     "turned": {
       "right": "5/8"
