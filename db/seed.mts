@@ -43,6 +43,7 @@ import Database from "better-sqlite3";
 import type { AuthoredFigure } from "../src/libs/dance/authoring.mts";
 import { applyTransform, fitTransform } from "../src/libs/dance/floor.mts";
 import { loadFigures } from "./figures/index.mts";
+import { DANCE_SCHEMA_VERSION } from "../src/libs/dance/persistence.mts";
 import type { Pose } from "../src/libs/dance/pose.mts";
 import type { FloorTransform } from "../src/libs/dance/sequence.mts";
 
@@ -300,7 +301,19 @@ function seedDance(
   sequenceId: number,
 ): void {
   const now = new Date().toISOString();
-  insertDance.run(name, tempo, null, notes, now, now, 1, sequenceId);
+  // Seeded from today's figures, so the dance is read with today's
+  // defaults: an older version would replay its steps the old way
+  // (persistence.mts), off the placements made here.
+  insertDance.run(
+    name,
+    tempo,
+    null,
+    notes,
+    now,
+    now,
+    DANCE_SCHEMA_VERSION,
+    sequenceId,
+  );
 }
 
 // Every *.json file in db/figures/ is loaded, checked and seeded --

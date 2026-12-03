@@ -15,7 +15,16 @@ import {
 } from "../../src/libs/dance/authoring.mts";
 import { applyTransform, fitTransform } from "../../src/libs/dance/floor.mts";
 import { assessJoin } from "../../src/libs/dance/join.mts";
-import { figureDurationBeats, poseAtBeat } from "../../src/libs/dance/fold.mts";
+import {
+  figureDurationBeats,
+  footEase,
+  poseAtBeat,
+  sequencePoseAtBeat,
+} from "../../src/libs/dance/fold.mts";
+import {
+  DANCE_SCHEMA_VERSION,
+  parseDance,
+} from "../../src/libs/dance/persistence.mts";
 import type { Figure } from "../../src/libs/dance/step.mts";
 import type { Pose } from "../../src/libs/dance/pose.mts";
 import type { Sequence } from "../../src/libs/dance/sequence.mts";
@@ -100,10 +109,40 @@ test("seed: every dance assembles fully, with a positive tempo and valid timesta
   for (const { id } of danceIds) {
     const dance = assembleDance(id);
     assert.ok(dance.tempo > 0, `${dance.name}: tempo ${dance.tempo}`);
-    assert.ok(Number.isInteger(dance.schemaVersion) && dance.schemaVersion > 0);
+    assert.equal(dance.schemaVersion, DANCE_SCHEMA_VERSION, dance.name);
     assert.ok(!Number.isNaN(Date.parse(dance.createdAt)));
     assert.ok(!Number.isNaN(Date.parse(dance.updatedAt)));
     assert.ok(dance.sequence.entries.length > 0, `${dance.name} is empty`);
+  }
+});
+
+test("seed: every dance, read back as the app reads it, joins its figures without a jump", () => {
+  // The app passes the API's JSON through parseDance, which replays a dance
+  // saved at an older schemaVersion with that version's defaults. Seeded
+  // placements are fitted to today's figures, so they only meet at the joins
+  // when the dance is read as the current version.
+  const danceIds = db.prepare("SELECT id FROM dances ORDER BY id").all() as {
+    id: number;
+  }[];
+  for (const { id } of danceIds) {
+    const dance = parseDance(JSON.parse(JSON.stringify(assembleDance(id))));
+    const entries = dance.sequence.entries;
+    let join = 0;
+    for (const entry of entries.slice(0, -1)) {
+      join += figureDurationBeats(entry.figure);
+      const before = sequencePoseAtBeat(entries, join - 1e-6, {
+        footEasing: footEase,
+      });
+      const after = sequencePoseAtBeat(entries, join + 1e-6, {
+        footEasing: footEase,
+      });
+      assert.ok(before && after, `${dance.name}: no pose at beat ${join}`);
+      const jump = maxFootDistance(before, after);
+      assert.ok(
+        jump < 1e-4,
+        `${dance.name}: feet jump ${(jump * 1000).toFixed(2)} mm after ${entry.figure.name}`,
+      );
+    }
   }
 });
 
