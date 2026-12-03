@@ -1576,6 +1576,32 @@ test("per-partner paths: row options apply to plain actions, with independent de
   pointClose(authored.endPose.follow.right.position, [0, 0.7]);
 });
 
+test("hold: a pivot row expects the partners half as close as closed hold", () => {
+  // Only her body moves: she steps forward with all her weight, 30 cm
+  // towards him.
+  const checks: Partial<FigureDefinition> = {
+    skipChecks: ["crossed feet", "own feet", "partner spacing"],
+  };
+  const forward = (by: number, hold?: StepRow["hold"]): StepRow => ({
+    lead: "in place",
+    follow: by > 0 ? { go: "forward", by } : { go: "back", by: -by },
+    ...(hold ? { hold } : {}),
+    length: "Q",
+  });
+  // 10 cm from him: too close for closed hold, right for a pivot.
+  assert.throws(
+    () => figure([forward(0.3)], checks),
+    /nearest is closed hold, but the follow is 0\.30 from/,
+  );
+  assert.doesNotThrow(() => figure([forward(0.3, "pivot")], checks));
+  // The pivot's spot is 20 cm in front of him, with the usual 20 cm
+  // tolerance: backing 15 cm away from closed hold misses it.
+  assert.throws(
+    () => figure([forward(-0.15, "pivot")], checks),
+    /nearest is pivot, but the follow is 0\.35 from/,
+  );
+});
+
 test("hold: closed with the follow turned 1/8 right is explicit and uses the ordinary limits", () => {
   // Isolate hold recognition, as above: she pivots on the spot in closed
   // hold, so only her facing changes.

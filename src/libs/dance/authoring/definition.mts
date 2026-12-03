@@ -125,6 +125,10 @@ export const TURN_CENTRES: readonly TurnCentre[] = [
  *   backs diagonal centre while she faces down the line of dance, then he
  *   backs the line of dance while she faces diagonal wall. The ordinary
  *   30° facing tolerance would refuse that.
+ * - "pivot": closed hold, but with the bodies closer front to back
+ *   (PIVOT_DISTANCE_SHARE of the hold's distance), for the rows of a pivot (the Natural
+ *   Spin Turn's count 4), where the pivoting feet sit almost side by
+ *   side under a common turning point.
  * - "transition": a moment between two holds within one beat, such as
  *   stepping onto the promenade spot just before swivelling into
  *   promenade. Instead of a hold of its own, it must lie between the holds
@@ -134,10 +138,14 @@ export const TURN_CENTRES: readonly TurnCentre[] = [
  *   later in the same beat must be checked in hold.
  */
 export type RowHold =
-  "opposed promenade" | "closed, follow turned 1/8 right" | "transition";
+  | "opposed promenade"
+  | "closed, follow turned 1/8 right"
+  | "pivot"
+  | "transition";
 export const ROW_HOLDS: readonly RowHold[] = [
   "opposed promenade",
   "closed, follow turned 1/8 right",
+  "pivot",
   "transition",
 ];
 

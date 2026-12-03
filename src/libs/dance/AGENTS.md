@@ -530,6 +530,11 @@ the owner before building more on top of them.
   `"closed, follow turned 1/8 right"` keeps closed hold's position with her
   facing 1/8 right of square (provisional: the book's Natural Twist Turn
   charts steps 3 and 4 as "Closed" with her 45° off square).
+  `"pivot"` is closed hold with the bodies half as far apart front to back
+  (`PIVOT_DISTANCE_SHARE`, provisional): in a pivot the forward partner's
+  right heel goes close to the ball of the other's left foot, between
+  their feet, so the couple turns about a common point; at the ordinary
+  distance one partner would have to travel round the other.
   `"transition"` has no hold of its own: it marks a moment between two
   holds within one beat (stepping onto the promenade spot before
   swivelling). Its end must lie between the holds checked at the rows

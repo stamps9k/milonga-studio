@@ -26,7 +26,13 @@ import { bodyPosition } from "../weight.mts";
 import { FigureError } from "./definition.mts";
 import type { ExpectedEnd, FootCheck, StepRow } from "./definition.mts";
 import { turnDegrees } from "./moves.mts";
-import { FOOT, HOLD_SHAPES, OTHER, stancePose } from "./stances.mts";
+import {
+  FOOT,
+  HOLD_SHAPES,
+  OTHER,
+  PIVOT_DISTANCE_SHARE,
+  stancePose,
+} from "./stances.mts";
 import type { HoldKind } from "./stances.mts";
 
 /**
@@ -148,17 +154,25 @@ export function checkHold(
         ]
       : named === "closed, follow turned 1/8 right"
         ? [{ ...positions[0], name: named, facing: 225 }]
-        : pose.lead.bodyOffset || pose.follow.bodyOffset
+        : named === "pivot"
           ? [
-              ...positions,
               {
-                name: "contact promenade",
-                facing: 270,
-                frame: 45,
-                at: { x: offset, y: distance - 0.13 },
+                ...positions[0],
+                name: named,
+                at: { x: offset, y: distance * PIVOT_DISTANCE_SHARE },
               },
             ]
-          : positions;
+          : pose.lead.bodyOffset || pose.follow.bodyOffset
+            ? [
+                ...positions,
+                {
+                  name: "contact promenade",
+                  facing: 270,
+                  frame: 45,
+                  at: { x: offset, y: distance - 0.13 },
+                },
+              ]
+            : positions;
   /** Smallest angle between two facings, 0-180. */
   const apart = (a: number, b: number) =>
     Math.abs(normalizeDegrees(a - b + 180) - 180);
