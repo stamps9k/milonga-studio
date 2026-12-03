@@ -234,59 +234,7 @@ function footPoseAtBeat(
   options: PoseOptions = {},
   { earlyTurns = true }: { earlyTurns?: boolean } = {},
 ): Pose {
-  let context = followContexts.get(figure);
-  if (!context) {
-    const free = new Set(
-      figure.steps.filter((step) => isFreeFootFollow(step, figure.steps)),
-    );
-    context = {
-      free,
-      frames: new Map(),
-      directions: new Map(),
-      pivots: new Set(),
-      arcs: new Set(
-        figure.steps.filter((step) =>
-          turnsWithPartner(step, figure.steps, figure.startPose),
-        ),
-      ),
-      early: new Map(),
-      arrivals: new Map(),
-    };
-    if (free.size) {
-      for (const step of figure.steps)
-        context.frames.set(
-          step,
-          bodyHeadingBefore(step, figure.steps, figure.startPose),
-        );
-    }
-    const frames = context.frames;
-    for (const step of free) {
-      const arc = step.movement;
-      if (arc.type !== "arc") continue;
-      const sweep = (arc.curvature * arc.arcLength * 180) / Math.PI;
-      if (
-        figure.steps.some(
-          (driver) =>
-            driver.partner === step.partner &&
-            driver.foot !== step.foot &&
-            driver.weight > 0 &&
-            driver.movement.type === "straight" &&
-            driver.movement.distance === 0 &&
-            Math.abs(driver.beat - step.beat) < 1e-9 &&
-            Math.abs(driver.duration - step.duration) < 1e-9 &&
-            Math.abs(
-              angleBetweenDegrees(frames.get(driver)!, driver.orientation) -
-                sweep,
-            ) < 1e-8,
-        )
-      )
-        context.pivots.add(step);
-    }
-    const { early, arrivals } = earlySetOffs(figure, context.free);
-    context.early = early;
-    context.arrivals = arrivals;
-    followContexts.set(figure, context);
-  }
+  const context = followContext(figure);
   return foldPoseAtBeat(figure, localBeat, options, context, earlyTurns);
 }
 
@@ -727,6 +675,85 @@ function foldPoseAtBeat(
   });
 
   return { lead: buildPartnerPose("lead"), follow: buildPartnerPose("follow") };
+}
+
+/** The figure's per-step playback facts (free-foot follows, frames,
+ *  pivots, arcs, early set-offs), worked out once per figure. */
+function followContext(figure: Figure): FollowContext {
+  let context = followContexts.get(figure);
+  if (!context) {
+    const free = new Set(
+      figure.steps.filter((step) => isFreeFootFollow(step, figure.steps)),
+    );
+    context = {
+      free,
+      frames: new Map(),
+      directions: new Map(),
+      pivots: new Set(),
+      arcs: new Set(
+        figure.steps.filter((step) =>
+          turnsWithPartner(step, figure.steps, figure.startPose),
+        ),
+      ),
+      early: new Map(),
+      arrivals: new Map(),
+    };
+    if (free.size) {
+      for (const step of figure.steps)
+        context.frames.set(
+          step,
+          bodyHeadingBefore(step, figure.steps, figure.startPose),
+        );
+    }
+    const frames = context.frames;
+    for (const step of free) {
+      const arc = step.movement;
+      if (arc.type !== "arc") continue;
+      const sweep = (arc.curvature * arc.arcLength * 180) / Math.PI;
+      if (
+        figure.steps.some(
+          (driver) =>
+            driver.partner === step.partner &&
+            driver.foot !== step.foot &&
+            driver.weight > 0 &&
+            driver.movement.type === "straight" &&
+            driver.movement.distance === 0 &&
+            Math.abs(driver.beat - step.beat) < 1e-9 &&
+            Math.abs(driver.duration - step.duration) < 1e-9 &&
+            Math.abs(
+              angleBetweenDegrees(frames.get(driver)!, driver.orientation) -
+                sweep,
+            ) < 1e-8,
+        )
+      )
+        context.pivots.add(step);
+    }
+    const { early, arrivals } = earlySetOffs(figure, context.free);
+    context.early = early;
+    context.arrivals = arrivals;
+    followContexts.set(figure, context);
+  }
+  return context;
+}
+
+/**
+ * The local beats over which each step's foot travels on the floor, in
+ * the order of `figure.steps`. That is the step's own count unless the
+ * foot sets off early (from the last quarter of the step that released
+ * it) or arrives early (as the other foot sets off early on the next
+ * step); see earlySetOffs. The weight, turn and body still change over
+ * the step's own count, so this is only about the foot: a check that
+ * asks which feet are moving, or which step a moving foot belongs to,
+ * should use it rather than the count.
+ */
+export function footTravelSpans(
+  figure: Figure,
+): { from: number; to: number }[] {
+  const context = followContext(figure);
+  return figure.steps.map((step) => ({
+    from: context.early.get(step)?.from ?? step.beat - 1,
+    to: context.arrivals.get(step) ?? step.beat - 1 + step.duration,
+  }));
 }
 
 interface EarlySetOff {

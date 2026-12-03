@@ -252,6 +252,12 @@ the owner before building more on top of them.
   travel at most 2 cm. A `weight: false` path authored to overlap a
   travelling step still slides both feet; the figures that do are listed
   there until they are refitted.
+- A foot belongs to its step while it travels, not only over the count:
+  `footTravelSpans` (`fold/playback.mts`) gives each step's foot travel,
+  early set-off and early arrival included. The authoring checks use it,
+  so `"auto"` routes treat a foot that has set off early as moving rather
+  than standing, and a crossing it makes before its count belongs to its
+  own step (its `cross`) rather than the step it set off during.
 - Rise and footwork (2026-11-17, before the figure clean-up, so charts
   are transcribed once): `DanceStep.riseTiming: "late"` holds the rise and
   changes it over the last third of the step (`LATE_RISE_SHARE`, a

@@ -1,10 +1,12 @@
 import { test } from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import {
   AUTO_PATH_CLEARANCE,
   AUTO_PATH_MAX_BULGE,
   AUTO_PATH_MAX_LENGTH_RATIO,
   defineFigure,
+  parseFigureDefinition,
   type FigureDefinition,
 } from "../../src/libs/dance/authoring.mts";
 import {
@@ -114,4 +116,24 @@ test('path "auto": chooses its own set-off', () => {
       ),
     /"auto" chooses its own set-off/,
   );
+});
+
+test('path "auto": a foot already setting off on its next step counts as moving, not standing', () => {
+  // The Five Step's fourth step, routed automatically. Her left sets off
+  // on it early, in the last quarter of step 3, and passes close by her
+  // right as that lands. While routing step 3, that left is moving
+  // (footTravelSpans), so it isn't one of the standing feet step 3 must
+  // clear; step 4's own route then takes it round.
+  const file = JSON.parse(
+    readFileSync(
+      new URL("../../db/figures/five-step.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  const fourth = file.steps[3].follow;
+  delete fourth.pathSetOff;
+  fourth.path = "auto";
+  const routed = defineFigure(parseFigureDefinition(file, "five-step"));
+  const herFourth = routed.steps.filter((s) => s.partner === "follow")[3];
+  assert.equal(herFourth.movement.type, "arc");
 });

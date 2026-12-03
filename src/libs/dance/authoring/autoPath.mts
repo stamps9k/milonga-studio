@@ -1,6 +1,11 @@
 // Automatic foot routes: `path: "auto"` (see MoveOptions.path).
 
-import { footEase, footprintGap, poseAtBeat } from "../fold.mts";
+import {
+  footEase,
+  footprintGap,
+  footTravelSpans,
+  poseAtBeat,
+} from "../fold.mts";
 import { normalizeDegrees } from "../heading.mts";
 import { footHeading, type Pose } from "../pose.mts";
 import type { DanceStep, Figure, Movement, Partner } from "../step.mts";
@@ -74,36 +79,41 @@ function flow(chord: number, deviation: number) {
 }
 
 /** Whether `partner`'s `foot` is moving at `beat` (0-based): some step
- *  of that foot is under way and travels. */
+ *  of that foot travels, and its foot is under way then. That is the
+ *  foot's own travel (footTravelSpans), not the step's count: a foot
+ *  that has set off early on its next step is moving, not standing. */
 function moving(
   steps: Omit<DanceStep, "id">[],
+  spans: { from: number; to: number }[],
   partner: Partner,
   foot: "left" | "right",
   beat: number,
 ): boolean {
   return steps.some(
-    (step) =>
+    (step, index) =>
       step.partner === partner &&
       step.foot === foot &&
-      step.beat - 1 < beat - 1e-9 &&
-      beat + 1e-9 < step.beat - 1 + step.duration &&
+      spans[index].from < beat - 1e-9 &&
+      beat + 1e-9 < spans[index].to &&
       (step.movement.type === "arc" || step.movement.distance > 0),
   );
 }
 
 /** The least room, in metres, between the moving foot's outline and
- *  every standing foot's while `step` is under way, with linear and
- *  eased foot travel. */
+ *  every standing foot's while the foot of `steps[index]` travels
+ *  (footTravelSpans), with linear and eased foot travel. */
 function clearance(
   figure: Figure,
   steps: Omit<DanceStep, "id">[],
-  step: Omit<DanceStep, "id">,
+  index: number,
 ): number {
+  const step = steps[index];
+  const spans = footTravelSpans(figure);
+  const { from: start, to: end } = spans[index];
   const other = step.partner === "lead" ? "follow" : "lead";
-  const start = step.beat - 1;
   let least = Infinity;
   for (const options of [{}, { footEasing: footEase }])
-    for (let t = SAMPLE; t < step.duration - 1e-9; t += SAMPLE) {
+    for (let t = SAMPLE; t < end - start - 1e-9; t += SAMPLE) {
       const beat = start + t;
       const pose: Pose = poseAtBeat(figure, beat, options);
       const mover = pose[step.partner];
@@ -113,13 +123,13 @@ function clearance(
       };
       const standing: { p: { x: number; y: number }; h: number }[] = [];
       const ownOther = step.foot === "left" ? "right" : "left";
-      if (!moving(steps, step.partner, ownOther, beat))
+      if (!moving(steps, spans, step.partner, ownOther, beat))
         standing.push({
           p: mover[ownOther].position,
           h: footHeading(mover, ownOther),
         });
       for (const foot of ["left", "right"] as const)
-        if (!moving(steps, other, foot, beat))
+        if (!moving(steps, spans, other, foot, beat))
           standing.push({
             p: pose[other][foot].position,
             h: footHeading(pose[other], foot),
@@ -179,11 +189,7 @@ export function routeAutoPaths(
       const candidate = current.map((s, i) =>
         i === auto.index ? { ...s, movement } : s,
       );
-      const gap = clearance(
-        figureOf(candidate),
-        candidate,
-        candidate[auto.index],
-      );
+      const gap = clearance(figureOf(candidate), candidate, auto.index);
       if (gap >= AUTO_PATH_CLEARANCE) {
         chosen = movement;
         break;
