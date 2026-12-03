@@ -9,7 +9,7 @@
     {
       "lead": {
         "go": {
-          "right": -0.4194304407215261,
+          "right": -0.4294,
           "forward": 0.7299109554103981
         },
         "turn": {
@@ -41,7 +41,7 @@
           "forward": 0.0132
         },
         "path": "around the front",
-        "pathSetOff": 30,
+        "pathSetOff": 25,
         "pointing": {
           "right": "1/24"
         }
@@ -79,8 +79,7 @@
         "bodyOffset": {
           "forward": -0.0321,
           "right": 0.0408
-        },
-        "earlySetOff": false
+        }
       },
       "beat": 2
     },
@@ -97,8 +96,7 @@
           "right": "1/12"
         },
         "path": "around the front",
-        "pathSetOff": -70,
-        "earlySetOff": false
+        "pathSetOff": -70
       },
       "beat": 3
     }
