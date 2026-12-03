@@ -90,8 +90,7 @@
         },
         "label": "side and slightly back, turning to closed position",
         "path": "around the back",
-        "pathSetOff": 70,
-        "earlySetOff": false
+        "pathSetOff": 65
       }
     },
     {
