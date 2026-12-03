@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   defineFigure,
+  PARTNER_FOOT_CLEARANCE,
   parseFigureDefinition,
   stancePose,
 } from "../../src/libs/dance/authoring.mts";
@@ -12,6 +13,7 @@ import {
   figureDurationBeats,
   footprintGap,
   footEase,
+  SWIVEL_POINT_AHEAD,
   type PoseOptions,
 } from "../../src/libs/dance/fold.mts";
 import { footHeading, type Pose } from "../../src/libs/dance/pose.mts";
@@ -30,6 +32,40 @@ import { assessJoin } from "../../src/libs/dance/join.mts";
 import { solveSkeleton } from "../../src/libs/body/skeleton.mts";
 import { assessLateralBalance } from "../../src/libs/body/balance.mts";
 import { segmentDistance } from "../support/legClearance.mts";
+import { LEG_CONTACT } from "../../src/libs/body/legContact.mts";
+
+/** From her step into the pivot (count 4) to the end of count 5, in the
+ *  spin's local beats: her right foot is between his feet, then his right
+ *  goes forward between hers, so the partners' feet and legs interleave.
+ *  There they're held to the rules that apply everywhere, rather than this
+ *  file's 5 mm between outlines: footprint centres PARTNER_FOOT_CLEARANCE
+ *  apart, legs touching no more than LEG_CONTACT. Provisional: the owner
+ *  has seen the slight toe-edge overlap this allows and wants it tightened
+ *  later. */
+const INTERLEAVED = { from: 0.33, to: 2 };
+const footprintsClear = (
+  a: { p: { x: number; y: number }; h: number },
+  b: { p: { x: number; y: number }; h: number },
+  partners: boolean,
+  spinBeat: number | undefined,
+) =>
+  partners &&
+  spinBeat !== undefined &&
+  spinBeat >= INTERLEAVED.from &&
+  spinBeat <= INTERLEAVED.to
+    ? Math.hypot(a.p.x - b.p.x, a.p.y - b.p.y) >= PARTNER_FOOT_CLEARANCE
+    : footprintGap(a.p, a.h, b.p, b.h) >= 0.005;
+const legClearance = (
+  a: { partner: string },
+  b: { partner: string },
+  spinBeat: number | undefined,
+) =>
+  a.partner !== b.partner &&
+  spinBeat !== undefined &&
+  spinBeat >= INTERLEAVED.from &&
+  spinBeat <= INTERLEAVED.to
+    ? -LEG_CONTACT - 1e-6
+    : 0.005;
 
 function load(file: string) {
   const definition = parseFigureDefinition(
@@ -137,7 +173,7 @@ test("Natural Spin Turn: separate three-count halves connect exactly, with six s
       poseClose(poseAtBeat(roundTrip, beat), poseAtBeat(originalFigure, beat));
   }
 });
-test("Underturned Natural Spin Turn: a bird shape over counts 4–5 (LF back curving into a pivot on his left, RF drawn in, then forward curving back to the line), then toe-pivots with an unweighted brush", () => {
+test("Underturned Natural Spin Turn: a bird shape over counts 4–5 (LF back curving into a pivot on his left, RF held, then forward curving back to the line), then toe-pivots with an unweighted brush", () => {
   // The lead's frame at the start: x right, y forward.
   const inStartFrame = (p: { x: number; y: number }) =>
     rotatePoint(p, -spin.startPose.lead.orientation);
@@ -176,7 +212,8 @@ test("Underturned Natural Spin Turn: a bird shape over counts 4–5 (LF back cur
   close(poseAtBeat(spin, 1).lead.orientation, 90);
   close(poseAtBeat(spin, 2).lead.orientation, 180);
   close(spin.endPose.lead.orientation, 225);
-  // The RF comes in to 15 cm to his right of the pivot, then goes out.
+  // The RF is held through the pivot, turning with him to his right and a
+  // little in front of the pivot, then goes out.
   const pivotEnd = poseAtBeat(spin, 1);
   const beside = rotatePoint(
     {
@@ -185,8 +222,33 @@ test("Underturned Natural Spin Turn: a bird shape over counts 4–5 (LF back cur
     },
     -pivotEnd.lead.orientation,
   );
-  close(beside.x, 0.15);
-  close(beside.y, 0);
+  assert.ok(beside.x > 0.15 && beside.x < 0.3, `RF ${beside.x} to his right`);
+  assert.ok(beside.y > 0 && beside.y < 0.2, `RF ${beside.y} in front`);
+  // She steps in between his feet and turns on the ball of her RF without
+  // moving it (the footprint's middle swings round the ball).
+  const ball = (beat: number) => {
+    const pose = poseAtBeat(spin, beat).follow,
+      h = (footHeading(pose, "right") * Math.PI) / 180,
+      { x, y } = pose.right.position;
+    return {
+      x: x + SWIVEL_POINT_AHEAD.ball * Math.sin(h),
+      y: y + SWIVEL_POINT_AHEAD.ball * Math.cos(h),
+    };
+  };
+  const herBall = ball(0.5);
+  for (const beat of [0.6, 0.75, 1]) {
+    const b = ball(beat);
+    assert.ok(
+      Math.hypot(b.x - herBall.x, b.y - herBall.y) < 0.01,
+      `her pivot moves at ${beat}`,
+    );
+  }
+  const herPivot = poseAtBeat(spin, 0.5).follow.right.position;
+  const hisPivot = pivotEnd.lead.left.position;
+  assert.ok(
+    Math.hypot(herPivot.x - hisPivot.x, herPivot.y - hisPivot.y) < 0.3,
+    "Her pivot foot is beside his",
+  );
   // It starts a stride away, where count 4 left it.
   assert.ok(
     Math.hypot(
@@ -220,24 +282,28 @@ test("Underturned Natural Spin Turn: a bird shape over counts 4–5 (LF back cur
   assert.ok(
     Math.abs(normalizeDegrees((heading(r4, r5) * 180) / Math.PI) - 180) < 5,
   );
-  const partial = poseAtBeat(spin, 0.5);
-  close(partial.follow.right.weight, 0.8);
-  close(partial.follow.left.weight, 0.2);
+  // Her pivoting action: all her weight is on the RF as it lands.
+  const stepIn = poseAtBeat(spin, 0.5);
+  close(stepIn.follow.right.weight, 1);
+  close(stepIn.follow.left.weight, 0);
   for (let i = 0; i <= 64; i++) {
     const p = poseAtBeat(spin, 1.65 + (0.35 * i) / 64);
     assert.equal(p.follow.left.weight, 1);
     assert.equal(p.follow.right.weight, 0);
   }
-  const after = poseAtBeat(spin, 2);
+  // The brush closes her RF beside her LF before it sets off early on
+  // count 6, so it's measured as the brush ends.
+  const brushed = poseAtBeat(spin, 1.91);
   const brush = rotatePoint(
     {
-      x: after.follow.right.position.x - after.follow.left.position.x,
-      y: after.follow.right.position.y - after.follow.left.position.y,
+      x: brushed.follow.right.position.x - brushed.follow.left.position.x,
+      y: brushed.follow.right.position.y - brushed.follow.left.position.y,
     },
-    -after.follow.orientation,
+    -brushed.follow.orientation,
   );
-  close(brush.x, 0.11);
-  close(brush.y, 0);
+  assert.ok(Math.abs(brush.x - 0.11) < 0.02, `brush ${brush.x} beside`);
+  assert.ok(Math.abs(brush.y) < 0.05, `brush ${brush.y} level`);
+  const after = poseAtBeat(spin, 2);
   assert.equal(after.follow.left.weight, 1);
   assert.equal(after.follow.right.weight, 0);
   assert.ok(
@@ -307,18 +373,21 @@ test("Natural Spin Turn halves: all six counts clear every footprint and thigh/s
     {
       name: "placed full figure",
       beats: 6,
+      spinStart: 3 as number | undefined,
       at: (beat: number, options: PoseOptions) =>
         sequencePoseAtBeat(entries, beat, options),
     },
     {
       name: "authored opening",
       beats: 3,
+      spinStart: undefined,
       at: (beat: number, options: PoseOptions) =>
         poseAtBeat(firstHalf, beat, options),
     },
     {
       name: "authored spin",
       beats: 3,
+      spinStart: 0,
       at: (beat: number, options: PoseOptions) =>
         poseAtBeat(spin, beat, options),
     },
@@ -370,7 +439,14 @@ test("Natural Spin Turn halves: all six counts clear every footprint and thigh/s
             const a = feet[i],
               b = feet[k];
             assert.ok(
-              footprintGap(a.p, a.h, b.p, b.h) >= 0.005,
+              footprintsClear(
+                a,
+                b,
+                i < 2 !== k < 2,
+                source.spinStart === undefined
+                  ? undefined
+                  : beat - source.spinStart,
+              ),
               `Footprints ${i}/${k} at ${beat}`,
             );
           }
@@ -380,7 +456,14 @@ test("Natural Spin Turn halves: all six counts clear every footprint and thigh/s
               b = bones[k];
             if (a.partner === b.partner && a.side === b.side) continue;
             assert.ok(
-              segmentDistance(a.a, a.b, b.a, b.b) - a.r - b.r >= 0.005,
+              segmentDistance(a.a, a.b, b.a, b.b) - a.r - b.r >=
+                legClearance(
+                  a,
+                  b,
+                  source.spinStart === undefined
+                    ? undefined
+                    : beat - source.spinStart,
+                ),
               `Legs ${a.partner} ${a.side}/${b.partner} ${b.side} at ${beat}`,
             );
           }

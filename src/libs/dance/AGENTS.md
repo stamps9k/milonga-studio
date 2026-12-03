@@ -534,7 +534,8 @@ the owner before building more on top of them.
   (`PIVOT_DISTANCE_SHARE`, provisional): in a pivot the forward partner's
   right heel goes close to the ball of the other's left foot, between
   their feet, so the couple turns about a common point; at the ordinary
-  distance one partner would have to travel round the other.
+  distance one partner would have to travel round the other. The
+  Underturned Natural Spin Turn's count 4 uses it.
   `"transition"` has no hold of its own: it marks a moment between two
   holds within one beat (stepping onto the promenade spot before
   swivelling). Its end must lie between the holds checked at the rows

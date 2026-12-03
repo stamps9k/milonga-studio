@@ -28,9 +28,25 @@ const SAMPLE = 1 / 128;
 const NOT_YET = new Set([
   "Natural Twist Turn",
   "Outside Change ending in Promenade Position",
-  "Underturned Natural Spin Turn (4–6)",
   "Weave from Promenade Position",
 ]);
+
+// Moments where a dancer deliberately moves both feet at once (owner's
+// decision), as local beats, with how far the foot moving less may
+// travel there.
+const STEPS_THROUGH: Record<
+  string,
+  { partner: Partner; from: number; to: number; max: number }[]
+> = {
+  // She steps through into the pivot, her left setting off as her right
+  // lands between his feet, and out of it on count 5, her right brushing
+  // in as her left lands. The pivot puts her feet close to his, so each
+  // step is longer than ordinary and the trailing foot can't wait.
+  "Underturned Natural Spin Turn (4–6)": [
+    { partner: "follow", from: 0.33, to: 0.51, max: 0.27 },
+    { partner: "follow", from: 1.45, to: 1.67, max: 0.27 },
+  ],
+};
 
 type Partner = "lead" | "follow";
 type Side = "left" | "right";
@@ -57,9 +73,15 @@ function slid(before: Pose, after: Pose, partner: Partner, side: Side) {
 /** The worst stretch where both of a dancer's feet slide together: how
  *  far the foot moving less travels before one of them stops. */
 function worstDoubleSlide(figure: Figure, easing: boolean) {
+  const through = STEPS_THROUGH[figure.name] ?? [];
   const options = easing ? { footEasing: footEase } : {};
   const end = figureDurationBeats(figure);
-  let worst = { distance: 0, beat: 0, partner: "lead" as Partner };
+  let worst = {
+    distance: 0,
+    beat: 0,
+    partner: "lead" as Partner,
+    max: MAX_SECOND_FOOT_SLIDE,
+  };
   const together: Record<Partner, [number, number]> = {
     lead: [0, 0],
     follow: [0, 0],
@@ -74,8 +96,12 @@ function worstDoubleSlide(figure: Figure, easing: boolean) {
         together[partner][0] += left;
         together[partner][1] += right;
         const second = Math.min(...together[partner]);
-        if (second > worst.distance)
-          worst = { distance: second, beat: beat + 1, partner };
+        const window = through.find(
+          (w) => w.partner === partner && w.from <= beat && beat <= w.to,
+        );
+        const max = window?.max ?? MAX_SECOND_FOOT_SLIDE;
+        if (second > max && second - max > worst.distance - worst.max)
+          worst = { distance: second, beat: beat + 1, partner, max };
       } else {
         together[partner] = [0, 0];
       }
@@ -98,7 +124,7 @@ test("figures: a dancer slides one foot at a time", async (t) => {
     await t.test(figure.name, () => {
       for (const easing of [false, true]) {
         const worst = worstDoubleSlide(figure, easing);
-        const passes = worst.distance <= MAX_SECOND_FOOT_SLIDE;
+        const passes = worst.distance <= worst.max;
         if (NOT_YET.has(figure.name)) {
           assert.ok(
             !passes || easing,
@@ -110,7 +136,7 @@ test("figures: a dancer slides one foot at a time", async (t) => {
           passes,
           `${worst.partner}'s feet both slide at once around beat ${worst.beat.toFixed(3)}` +
             ` (${easing ? "eased" : "linear"}): the second foot moves ${(worst.distance * 100).toFixed(1)} cm` +
-            ` (at most ${MAX_SECOND_FOOT_SLIDE * 100} cm)`,
+            ` (at most ${worst.max * 100} cm)`,
         );
       }
     });
