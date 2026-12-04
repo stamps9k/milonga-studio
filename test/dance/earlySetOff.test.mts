@@ -167,6 +167,61 @@ test("earlySetOff: a foot setting off early turns as it travels, without a snap 
   }
 });
 
+test("earlySetOff: a foot setting off as the body turns a long way turns with the body, not back the short way", () => {
+  // As in the book's Weave from Promenade Position (the lady's steps 1-3):
+  // the foot of the third step leaves pointing 1/8 right of the body,
+  // which is still turning 3/8 left on the second step, and lands 1/8
+  // left of the body after another 3/8 left. From where it leaves to
+  // where it lands is about half a turn, so the short way round is the
+  // wrong way (against the body), and flips as the step starts.
+  const authored = defineFigure({
+    name: "Turning walks",
+    style: "test",
+    time: "4/4",
+    steps: [
+      {
+        lead: { go: "forward", by: 0.5, pointing: { right: "1/8" } },
+        length: "Q",
+      },
+      {
+        lead: { go: "forward", by: 0.45, turn: { left: "3/8" } },
+        length: "Q",
+      },
+      {
+        lead: {
+          go: "forward",
+          by: 0.45,
+          turn: { left: "3/8" },
+          pointing: { left: "1/8" },
+        },
+        length: "Q",
+      },
+    ],
+    skipChecks: [...SKIP],
+  });
+  const figure: Figure = {
+    ...authored,
+    id: "turning-far",
+    steps: authored.steps.map((step, index) => ({
+      ...step,
+      id: String(index),
+    })),
+  };
+  const foot = figure.steps[2].foot;
+  const { from, to } = footTravelSpans(figure)[2];
+  for (const options of [{}, { footEasing: footEase }]) {
+    const heading = (beat: number) =>
+      footHeading(poseAtBeat(figure, beat, options).lead, foot);
+    // Turning left all the way from setting off to landing, in small
+    // steps: no snap, and never back to the right.
+    for (let beat = from; beat < to - 1e-9; beat += 1 / 128) {
+      const turn =
+        ((heading(beat + 1 / 128) - heading(beat) + 540) % 360) - 180;
+      assert.ok(turn <= 1e-9 && turn > -10, `turns ${turn}° at ${beat}`);
+    }
+  }
+});
+
 test("footTravelSpans: a foot that sets off early travels from then, and the foot before arrives as it leaves", () => {
   const early = walks();
   const first = early.steps[0].duration;

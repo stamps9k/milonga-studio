@@ -315,7 +315,13 @@ the owner before building more on top of them.
   the body faces, so data without them means what it always did; read a
   pose's with `footHeading`. `orientation` stays the body's facing, which
   the hold, the mirroring and the turning centre all use. A stepping foot
-  turns as it travels, arriving at its direction. The other foot follows
+  turns as it travels, arriving at its direction, and turns the way the
+  body does (`travellingFootTurn`): by the body's turn while it travels
+  plus its own swing relative to the body. That is the short way round
+  unless the body turns a long way meanwhile, as when a foot sets off
+  early while the body is still turning 3/8 on the step before; turning
+  the short way would then spin the foot against the body, and snap it
+  round where the short way flips. The other foot follows
   `swivelStandingFoot` (provisional): it is never twisted further from
   the body than it already was, so it holds while the body turns towards
   it (a chart's "body completes the turn") and swivels with the body

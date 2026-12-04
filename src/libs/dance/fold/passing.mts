@@ -7,8 +7,10 @@
 import { isFreeFootFollow, bodyHeadingBefore } from "../overlap.mts";
 import {
   addPoints,
+  angleBetweenDegrees,
   headingToUnitVector,
   lerpAngleDegrees,
+  normalizeDegrees,
   scalePoint,
   subPoints,
 } from "../heading.mts";
@@ -29,6 +31,7 @@ import {
   standingSwivelShift,
   swivelShift,
   swivelStandingFoot,
+  travellingFootTurn,
   turnsOnTheSpot,
 } from "./timing.mts";
 
@@ -436,12 +439,15 @@ export function stepPassings(
     const footsBefore = directionsBefore.get(step)!;
     // Which way the moving and standing feet point partway through the
     // step, as poseAtBeat turns them.
+    const movingTurn = travellingFootTurn(
+      bodyBefore,
+      footsBefore[step.foot],
+      angleBetweenDegrees(bodyBefore, step.orientation),
+      step.orientation,
+      step.footDirection ?? step.orientation,
+    );
     const movingHeading = (u: number) =>
-      lerpAngleDegrees(
-        footsBefore[step.foot],
-        step.footDirection ?? step.orientation,
-        u,
-      );
+      normalizeDegrees(footsBefore[step.foot] + movingTurn * u);
     const standingHeading = (u: number) =>
       swivelStandingFoot(
         footsBefore[other],
