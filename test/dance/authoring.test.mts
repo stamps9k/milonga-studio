@@ -1602,6 +1602,47 @@ test("hold: a pivot row expects the partners half as close as closed hold", () =
   );
 });
 
+test("hold: closed, mid and closed, near expect the follow three quarters and half as far in front", () => {
+  // Only her body moves, as above: she steps forward with all her weight.
+  const checks: Partial<FigureDefinition> = {
+    skipChecks: ["crossed feet", "own feet", "partner spacing"],
+  };
+  const forward = (by: number, hold?: StepRow["hold"]): StepRow => ({
+    lead: "in place",
+    follow: { go: "forward", by },
+    ...(hold ? { hold } : {}),
+    length: "Q",
+  });
+  // Mid's spot is 30 cm in front of him and near's 20 cm, each with the
+  // usual 20 cm tolerance. 30 cm closer (10 cm from him) suits near;
+  // 31 cm closer is 21 cm past mid's spot.
+  assert.doesNotThrow(() => figure([forward(0.3, "closed, near")], checks));
+  assert.throws(
+    () => figure([forward(0.31, "closed, mid")], checks),
+    /nearest is closed, mid, but the follow is 0\.21 from/,
+  );
+  // 10 cm closer, 30 cm from him: right for mid; near is 10 cm off.
+  assert.doesNotThrow(() => figure([forward(0.1, "closed, mid")], checks));
+  assert.doesNotThrow(() => figure([forward(0.1, "closed, near")], checks));
+  // Staying at the ordinary distance is 20 cm off near's spot: still
+  // within the tolerance, but 1 cm further misses it.
+  assert.throws(
+    () =>
+      figure(
+        [
+          {
+            lead: "in place",
+            follow: { go: "back", by: 0.01 },
+            hold: "closed, near",
+            length: "Q",
+          },
+        ],
+        checks,
+      ),
+    /nearest is closed, near, but the follow is 0\.21 from/,
+  );
+});
+
 test("hold: closed with the follow turned 1/8 right is explicit and uses the ordinary limits", () => {
   // Isolate hold recognition, as above: she pivots on the spot in closed
   // hold, so only her facing changes.

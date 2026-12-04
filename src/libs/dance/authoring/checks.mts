@@ -30,6 +30,7 @@ import {
   FOOT,
   HOLD_SHAPES,
   OTHER,
+  CLOSER_HOLD_SHARES,
   PIVOT_DISTANCE_SHARE,
   stancePose,
 } from "./stances.mts";
@@ -154,12 +155,21 @@ export function checkHold(
         ]
       : named === "closed, follow turned 1/8 right"
         ? [{ ...positions[0], name: named, facing: 225 }]
-        : named === "pivot"
+        : named === "pivot" ||
+            named === "closed, mid" ||
+            named === "closed, near"
           ? [
               {
                 ...positions[0],
                 name: named,
-                at: { x: offset, y: distance * PIVOT_DISTANCE_SHARE },
+                at: {
+                  x: offset,
+                  y:
+                    distance *
+                    (named === "pivot"
+                      ? PIVOT_DISTANCE_SHARE
+                      : CLOSER_HOLD_SHARES[named]),
+                },
               },
             ]
           : pose.lead.bodyOffset || pose.follow.bodyOffset

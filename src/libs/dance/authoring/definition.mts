@@ -129,6 +129,10 @@ export const TURN_CENTRES: readonly TurnCentre[] = [
  *   (PIVOT_DISTANCE_SHARE of the hold's distance), for the rows of a pivot (the Natural
  *   Spin Turn's count 4), where the pivoting feet sit almost side by
  *   side under a common turning point.
+ * - "closed, mid" and "closed, near": closed hold with the bodies closer
+ *   front to back outside a pivot (CLOSER_HOLD_SHARES: three quarters
+ *   and half the hold's distance), where the follow comes in close as
+ *   she crosses in front of the lead.
  * - "transition": a moment between two holds within one beat, such as
  *   stepping onto the promenade spot just before swivelling into
  *   promenade. Instead of a hold of its own, it must lie between the holds
@@ -141,11 +145,15 @@ export type RowHold =
   | "opposed promenade"
   | "closed, follow turned 1/8 right"
   | "pivot"
+  | "closed, mid"
+  | "closed, near"
   | "transition";
 export const ROW_HOLDS: readonly RowHold[] = [
   "opposed promenade",
   "closed, follow turned 1/8 right",
   "pivot",
+  "closed, mid",
+  "closed, near",
   "transition",
 ];
 

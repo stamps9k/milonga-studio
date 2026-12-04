@@ -536,6 +536,12 @@ the owner before building more on top of them.
   their feet, so the couple turns about a common point; at the ordinary
   distance one partner would have to travel round the other. The
   Underturned Natural Spin Turn's count 4 uses it.
+  `"closed, mid"` and `"closed, near"` are closed hold with the follow three
+  quarters and half as far in front (`CLOSER_HOLD_SHARES`, provisional), for
+  where she comes in close outside a pivot, such as crossing in front of
+  the lead as he turns: the hold isn't a fixed frame in real dancing, and
+  at the ordinary distance she would have to travel round him. Two fixed
+  levels rather than a free distance, as the owner suggested.
   `"transition"` has no hold of its own: it marks a moment between two
   holds within one beat (stepping onto the promenade spot before
   swivelling). Its end must lie between the holds checked at the rows

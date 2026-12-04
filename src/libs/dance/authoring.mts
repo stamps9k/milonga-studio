@@ -72,6 +72,7 @@ export {
   CONTRA_CHECK_TURN,
   CONTRA_CHECK_LOWERING,
   STANCE_NAMES,
+  CLOSER_HOLD_SHARES,
   stancePose,
 } from "./authoring/stances.mts";
 export {
