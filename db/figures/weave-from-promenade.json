@@ -9,8 +9,8 @@
       "beat": 1,
       "lead": {
         "go": {
-          "forward": 0.7071067811865477,
-          "right": -0.6656854249492378
+          "forward": 0.7071067811865,
+          "right": -0.6656854249492
         },
         "turn": {
           "left": 0.041666666666666664
@@ -32,8 +32,8 @@
       },
       "follow": {
         "go": {
-          "forward": 0.7576093065034892,
-          "right": 0.6151828996322964
+          "forward": 0.8185767330372,
+          "right": 0.6005459155258
         },
         "turn": {
           "right": 0.041666666666666664
@@ -51,29 +51,15 @@
           "forward": 0.0050000000000000044,
           "right": -0.008660254037844385
         },
-        "cross": true,
-        "duration": 1
-      }
-    },
-    {
-      "beat": 1.85,
-      "follow": {
-        "go": {
-          "forward": 0.6137854311529423,
-          "right": 0.28869622736355066
-        },
-        "foot": "R",
-        "weight": false,
-        "duration": 0.1499999999999999,
-        "label": "right foot drawn up beside the left"
+        "cross": true
       }
     },
     {
       "beat": 2,
       "lead": {
         "go": {
-          "forward": 0.4186096126674824,
-          "right": -0.31787314635546515
+          "forward": 0.4186096126675,
+          "right": -0.3178731463555
         },
         "turn": {
           "left": "5/24"
@@ -86,50 +72,34 @@
         "bodyOffset": {
           "forward": -0.012976718260626494,
           "right": -0.011177980996278414
-        },
-        "earlySetOff": false
+        }
       },
       "follow": {
         "go": {
-          "forward": 0.5616393414087504,
-          "right": -0.5639205411729453
+          "forward": 0.9982424117066,
+          "right": -0.2466920819183
         },
         "turn": {
           "left": "1/2"
         },
-        "duration": 1,
         "rise": 0.04,
         "footwork": "T",
         "label": "side and slightly back, turning left to closed position",
-        "path": "around the front",
-        "pathSetOff": 20,
+        "path": "around the back",
+        "pathSetOff": 70,
         "bodyOffset": {
           "forward": -0.02400756708180368,
           "right": 0.018145610532892473
         }
-      }
-    },
-    {
-      "beat": 2.65,
-      "follow": {
-        "go": {
-          "forward": -0.6869397148149082,
-          "right": 0.18158860623313647
-        },
-        "foot": "L",
-        "weight": false,
-        "duration": 0.3500000000000001,
-        "label": "left foot drawn in beside the right",
-        "path": "around the front",
-        "pathSetOff": -128
-      }
+      },
+      "hold": "closed, near"
     },
     {
       "beat": 3,
       "lead": {
         "go": {
-          "forward": 0.6749734190671965,
-          "right": 0.30048033608120356
+          "forward": 0.6749734190672,
+          "right": 0.3004803360812
         },
         "turn": {
           "left": "1/4"
@@ -150,8 +120,8 @@
       },
       "follow": {
         "go": {
-          "forward": -0.2728402127811751,
-          "right": 0.27671904837347144
+          "forward": -0.9046782459944,
+          "right": 0.4283898825213
         },
         "turn": {
           "left": "7/24"
@@ -163,15 +133,17 @@
         "bodyOffset": {
           "forward": -0.010505389770381532,
           "right": 0.011970926878477589
-        }
+        },
+        "path": "around the front",
+        "pathSetOff": -120
       }
     },
     {
       "beat": 4,
       "lead": {
         "go": {
-          "forward": -0.8402227544192329,
-          "right": 0.539508824025878
+          "forward": -0.8402227544192,
+          "right": 0.5395088240258
         },
         "rise": 0.02,
         "riseTiming": "late",
@@ -184,8 +156,8 @@
       },
       "follow": {
         "go": {
-          "forward": 0.3478203719949585,
-          "right": -0.457816153018628
+          "forward": 0.3661185217752,
+          "right": -0.6363458563441
         },
         "rise": 0.02,
         "riseTiming": "late",
@@ -195,30 +167,30 @@
         "bodyOffset": {
           "forward": 0.007374994797755622,
           "right": -0.0012981769705717044
-        },
-        "earlySetOff": false
+        }
       }
     },
     {
       "beat": 5,
       "lead": {
         "go": {
-          "forward": -0.8166687196081102,
-          "right": 0.32336988985676857
+          "forward": -0.8166687196082,
+          "right": 0.3233698898568
         },
         "rise": 0.04,
         "footwork": "T",
         "label": "back",
-        "path": "auto",
+        "path": "around the back",
         "bodyOffset": {
           "forward": -0.004810712327931602,
           "right": 0.008118005313969487
-        }
+        },
+        "pathSetOff": 150
       },
       "follow": {
         "go": {
-          "forward": 0.7912227784891047,
-          "right": -0.3142778488156222
+          "forward": 0.7912227784891,
+          "right": -0.3142778488156
         },
         "rise": 0.04,
         "footwork": "T",
@@ -235,8 +207,8 @@
       "beat": 6,
       "lead": {
         "go": {
-          "forward": -0.44982683629573506,
-          "right": -0.14441950251579047
+          "forward": -0.4498268362958,
+          "right": -0.1444195025158
         },
         "turn": {
           "left": "1/8"
@@ -248,8 +220,8 @@
       },
       "follow": {
         "go": {
-          "forward": 0.372373995438582,
-          "right": 0.3003938579118626
+          "forward": 0.3723739954386,
+          "right": 0.3003938579118
         },
         "turn": {
           "right": "1/8"
@@ -273,5 +245,5 @@
     },
     "leadStandingOn": "L"
   },
-  "notes": "Book Weave from PP (DanceCentral and Ballroom Guide charts) for counts 1-3: promenade, then closed as the follow closes round in front of the lead while he turns left. On 4-5 he backs the line of dance with her outside partner on 4 and closed on 5, then they open into promenade on 6: the less-turned variant the owner dances (about 5/8 in all). Provisional: her free foot drawn in late on 1 and 2, his foot pointed an eighth left on 3, and her count-5 left uncrossing wide behind her right. Usually followed by Promenade Walk and Close."
+  "notes": "Book Weave from PP (DanceCentral and Ballroom Guide charts) for counts 1-3: promenade, then closed as the follow comes round in front of the lead while he turns left, coming in close on 2 (closed, near). On 4-5 he backs the line of dance with her outside partner on 4 and closed on 5, then they open into promenade on 6: the less-turned variant the owner dances (about 5/8 in all). Provisional: his foot pointed an eighth left on 3, and the routes of her counts 2-5. Usually followed by Promenade Walk and Close."
 }
