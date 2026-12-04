@@ -32,6 +32,24 @@ export const PARTNER_DISTANCE = 0.4;
 export const PIVOT_DISTANCE_SHARE = 0.5;
 
 /**
+ * Closed hold with the partners closer front to back than usual, outside
+ * a pivot, as shares of the hold's closed distance: "closed, mid" three
+ * quarters (30 cm in standard hold) and "closed, near" half (20 cm, as
+ * close as a pivot). In real dancing the hold isn't a fixed frame: where
+ * the follow crosses in front of the lead while he turns (the Weave from
+ * Promenade Position's count 2, where he brings her in line), she comes in
+ * close, and the hold eases back out over the next steps. At the ordinary
+ * distance she would have to travel round him instead. Provisional: the
+ * two levels are a judgement call (owner's suggestion of a few fixed
+ * levels rather than a free distance), each with the hold check's usual
+ * tolerance either side. Used by the row holds of the same names.
+ */
+export const CLOSER_HOLD_SHARES = {
+  "closed, mid": 0.75,
+  "closed, near": 0.5,
+} as const;
+
+/**
  * How far the follow stands to the lead's right in closed hold, in
  * metres, measured across his facing between the centres of the two
  * partners' feet. Standard closed hold is offset, each partner a little
