@@ -405,7 +405,7 @@ const SAMPLE_DANCES: {
     dance: "Waltz open natural turn to weave practice",
     tempo: 87,
     notes:
-      "Twelve counts: an Open Natural Turn into closed hold, an Outside Change backing down the line and opening into promenade with a slight left turn, then the Weave from promenade.",
+      "Twelve counts: an Open Natural Turn into closed hold, an Outside Change backing down the line, then opening into a promenade that travels a little left of his starting facing, then the Weave from promenade.",
   },
   {
     sequence: "Waltz Routine 1",

@@ -48,7 +48,7 @@ test("Outside Change ending in PP joins Open Natural Turn to Weave from Promenad
   assert.ok(out.maxFootGap < 1e-6, `foot gap ${out.maxFootGap}`);
 });
 
-test("Outside Change ending in PP: back, back past, then side into promenade with a slight left turn; she walks forward between his feet", () => {
+test("Outside Change ending in PP: back, back just past, then into a promenade travelling 1/16 left of his starting facing", () => {
   const start = outsideChange.startPose;
   // In the lead's starting frame: x to his right, y forward.
   const inStart = (p: { x: number; y: number }) =>
@@ -64,30 +64,28 @@ test("Outside Change ending in PP: back, back past, then side into promenade wit
   const back = inStart(one.lead.left.position);
   assert.ok(Math.abs(back.x) < 0.02 && back.y < -0.45, "LF straight back");
   assert.equal(one.lead.left.weight, 1);
-  // Count 2: his RF passes the LF going back; she steps forward again,
-  // in front of him, still in closed hold.
+  // Count 2: his RF goes back just past the LF; she turns into
+  // promenade, ending on his right.
   const two = poseAtBeat(onTheCount(outsideChange), 2);
   assert.equal(two.lead.right.weight, 1);
-  assert.ok(
-    inStart(two.lead.right.position).y < back.y - 0.4,
-    "RF back past the LF",
-  );
+  const past = inStart(two.lead.right.position).y - back.y;
+  assert.ok(past < 0 && past > -0.2, `RF ${past} just past the LF`);
   assert.equal(two.follow.left.weight, 1);
-  const ahead = rotatePoint(
+  const side = rotatePoint(
     {
       x: two.follow.left.position.x - two.lead.right.position.x,
       y: two.follow.left.position.y - two.lead.right.position.y,
     },
     -two.lead.orientation,
   );
-  assert.ok(ahead.y > 0.2, "She is in front of him");
-  // Count 3: he turns 1/16 to the left, she turns right into promenade.
+  assert.ok(side.x > 0.3, "She is on his right");
+  // Count 3: his body ends 1/16 right of his starting facing, so the
+  // promenade (45° left of his facing) travels 1/16 left of it.
   const end = outsideChange.endPose;
   const turn = (a: number, b: number) => ((((a - b) % 360) + 540) % 360) - 180;
-  assert.ok(
-    Math.abs(turn(end.lead.orientation, start.lead.orientation) + 22.5) < 1e-6,
-    "1/16 to his left",
-  );
+  const turned = turn(end.lead.orientation, start.lead.orientation);
+  assert.ok(Math.abs(turned - 22.5) < 1e-6, `turned ${turned}`);
+  assert.ok(Math.abs(turned - 45 + 22.5) < 1e-6, "travels 1/16 left");
   assert.equal(end.lead.left.weight, 1);
   assert.equal(end.follow.right.weight, 1);
 });

@@ -3,7 +3,7 @@
   "name": "Outside Change ending in Promenade Position",
   "style": "waltz",
   "time": "3/4",
-  "notes": "Standard name (International Style waltz), as the book has it with an underturned opening. Links Open Natural Turn (ends closed) to Weave from Promenade Position (starts in \"promenade apart\"). Book shape, the owner's choice (2026-12-03): he goes back on LF and back on RF past it while she walks forward between his feet; on 3 he turns 1/16 left and steps side into promenade as she turns right and steps side. The book turns 1/4 left; the owner dances less. Provisional: step sizes and putting all his turn on count 3.",
+  "notes": "Standard name (International Style waltz). Links Open Natural Turn (ends closed) to Weave from Promenade Position (starts in \"promenade apart\"). Owner's version of the book figure (2026-12-04): he goes back on LF, then RF back just past it; she walks forward between his feet and turns into promenade, mostly on 2; on 3 both step into promenade, which travels 1/16 left of the way he faced at the start (his body ends 1/16 right of it). The book turns 1/4 left. Provisional: step sizes and how her turn splits between 2 and 3.",
   "start": "closed",
   "expectBeats": 3,
   "steps": [
@@ -31,44 +31,44 @@
       "lead": {
         "go": {
           "right": 0.05,
-          "forward": -1
+          "forward": -0.6
         },
         "foot": "R",
-        "label": "back, passing the left foot"
+        "label": "back, just past the left foot"
       },
       "follow": {
         "go": {
-          "forward": 1.068716530232,
-          "right": -0.195461326197
+          "forward": 0.939314580305,
+          "right": -0.357820156241
         },
         "foot": "L",
         "turn": {
-          "right": "1/16"
+          "right": "1/4"
         },
-        "label": "forward"
+        "label": "forward, turning into promenade"
       }
     },
     {
       "beat": 3,
       "lead": {
         "go": {
-          "forward": -0.38519497029,
-          "right": -0.211939766256
+          "forward": 0.307820156241,
+          "right": 0.004538673803
         },
         "foot": "L",
         "turn": {
-          "left": "1/16"
+          "right": "1/16"
         },
-        "label": "side and slightly forward, into promenade"
+        "label": "forward and slightly side, into promenade"
       },
       "follow": {
         "go": {
-          "forward": 0.280417380345,
-          "right": -0.167719112837
+          "forward": -0.503015126531,
+          "right": 0.022625185951
         },
         "foot": "R",
         "turn": {
-          "right": "1/8"
+          "right": "1/16"
         },
         "label": "side, into promenade"
       }
@@ -77,11 +77,11 @@
   "expectEnd": {
     "stance": "promenade apart",
     "moved": {
-      "right": -0.311939766256,
-      "forward": -0.88519497029
+      "right": -0.095461326197,
+      "forward": -0.192179843759
     },
     "turned": {
-      "right": "1/16"
+      "right": "3/16"
     },
     "leadStandingOn": "L"
   }
