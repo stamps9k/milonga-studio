@@ -3,20 +3,9 @@
   "name": "Outside Change ending in Promenade Position",
   "style": "waltz",
   "time": "3/4",
-  "notes": "Standard name (International Style waltz), the nearest book figure; the owner's version closes on count 2 instead of passing back. Links Open Natural Turn (ends closed) to Weave from Promenade Position (starts in \"promenade apart\"), with the promenade travelling back up the line the lead backed down. Owner's description, confirmed by sketch 2026-11-20: lead LF back, RF closes, LF forward in promenade; the follow curves round to his right side on count 2. The lead's turn mostly on count 2 is provisional: needed to keep hold as she comes round. Flat, like the Open Natural Turn.",
+  "notes": "Standard name (International Style waltz). Links Open Natural Turn (ends closed) to Weave from Promenade Position (starts in \"promenade apart\"). Owner's version of the book figure (2026-12-04): he goes back on LF, then RF back just past it; she walks forward between his feet and turns into promenade, mostly on 2; on 3 both step into promenade, which travels 1/16 left of the way he faced at the start (his body ends 1/16 right of it). The book turns 1/4 left. Provisional: step sizes and how her turn splits between 2 and 3.",
   "start": "closed",
   "expectBeats": 3,
-  "expectEnd": {
-    "stance": "promenade apart",
-    "moved": {
-      "right": -0.004416755658,
-      "forward": -0.140403368485
-    },
-    "turned": {
-      "right": "1/4"
-    },
-    "leadStandingOn": "L"
-  },
   "steps": [
     {
       "beat": 1,
@@ -34,70 +23,66 @@
           "forward": 0.5
         },
         "foot": "R",
-        "label": "forward"
+        "label": "forward, between his feet"
       }
     },
     {
       "beat": 2,
       "lead": {
-        "go": "close",
-        "foot": "R",
-        "turn": {
-          "right": "3/32"
+        "go": {
+          "right": 0.05,
+          "forward": -0.6
         },
-        "label": "back, closing to the left foot"
+        "foot": "R",
+        "label": "back, just past the left foot"
       },
       "follow": {
         "go": {
-          "right": -0.266293922461,
-          "forward": 1.111114046604
+          "forward": 0.939314580305,
+          "right": -0.357820156241
         },
         "foot": "L",
         "turn": {
-          "right": "3/8"
+          "right": "1/4"
         },
-        "duration": 1,
-        "label": "round him to his right side, turning into promenade",
-        "path": "around the front",
-        "pathSetOff": -45
-      }
-    },
-    {
-      "beat": 2.3,
-      "follow": {
-        "go": {
-          "right": 0.090023115037,
-          "forward": -0.804268887901
-        },
-        "foot": "R",
-        "weight": false,
-        "duration": 0.7,
-        "label": "right foot follows round beside the left",
-        "path": "around the front",
-        "pathSetOff": 120
+        "label": "forward, turning into promenade"
       }
     },
     {
       "beat": 3,
       "lead": {
         "go": {
-          "right": -0.120306621248,
-          "forward": 0.352096877123
+          "forward": 0.307820156241,
+          "right": 0.004538673803
         },
         "foot": "L",
         "turn": {
-          "right": "1/32"
+          "right": "1/16"
         },
-        "label": "forward in promenade"
+        "label": "forward and slightly side, into promenade"
       },
       "follow": {
         "go": {
-          "right": 0.232842712475,
-          "forward": 0.282842712475
+          "forward": -0.503015126531,
+          "right": 0.022625185951
         },
         "foot": "R",
-        "label": "forward in promenade"
+        "turn": {
+          "right": "1/16"
+        },
+        "label": "side, into promenade"
       }
     }
-  ]
+  ],
+  "expectEnd": {
+    "stance": "promenade apart",
+    "moved": {
+      "right": -0.095461326197,
+      "forward": -0.192179843759
+    },
+    "turned": {
+      "right": "3/16"
+    },
+    "leadStandingOn": "L"
+  }
 }

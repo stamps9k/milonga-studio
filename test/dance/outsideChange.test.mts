@@ -48,7 +48,7 @@ test("Outside Change ending in PP joins Open Natural Turn to Weave from Promenad
   assert.ok(out.maxFootGap < 1e-6, `foot gap ${out.maxFootGap}`);
 });
 
-test("Outside Change ending in PP: lead straight back and closing, the follow coming round to his right, then promenade back up the line", () => {
+test("Outside Change ending in PP: back, back just past, then into a promenade travelling 1/16 left of his starting facing", () => {
   const start = outsideChange.startPose;
   // In the lead's starting frame: x to his right, y forward.
   const inStart = (p: { x: number; y: number }) =>
@@ -59,19 +59,18 @@ test("Outside Change ending in PP: lead straight back and closing, the follow co
       },
       -start.lead.orientation,
     );
-  const one = poseAtBeat(outsideChange, 1);
-  // Measured where his LF comes to rest, as count 3 starts: it lands a
-  // little short and its swivel on the ball during count 2 carries it
-  // there.
-  const back = inStart(
-    poseAtBeat(onTheCount(outsideChange), 2).lead.left.position,
-  );
-  assert.ok(Math.abs(back.x) < 1e-9 && back.y < -0.45, "LF straight back");
+  // Count 1: his LF straight back, her RF forward.
+  const one = poseAtBeat(onTheCount(outsideChange), 1);
+  const back = inStart(one.lead.left.position);
+  assert.ok(Math.abs(back.x) < 0.02 && back.y < -0.45, "LF straight back");
   assert.equal(one.lead.left.weight, 1);
-  // Count 2: his RF closes; she ends on his right side, facing his way
-  // (up to the promenade's opening), standing on her LF.
-  const two = poseAtBeat(outsideChange, 2);
+  // Count 2: his RF goes back just past the LF; she turns into
+  // promenade, ending on his right.
+  const two = poseAtBeat(onTheCount(outsideChange), 2);
   assert.equal(two.lead.right.weight, 1);
+  const past = inStart(two.lead.right.position).y - back.y;
+  assert.ok(past < 0 && past > -0.2, `RF ${past} just past the LF`);
+  assert.equal(two.follow.left.weight, 1);
   const side = rotatePoint(
     {
       x: two.follow.left.position.x - two.lead.right.position.x,
@@ -80,19 +79,13 @@ test("Outside Change ending in PP: lead straight back and closing, the follow co
     -two.lead.orientation,
   );
   assert.ok(side.x > 0.3, "She is on his right");
-  assert.equal(two.follow.left.weight, 1);
-  // Count 3: both forward, back up the line he started facing.
+  // Count 3: his body ends 1/16 right of his starting facing, so the
+  // promenade (45° left of his facing) travels 1/16 left of it.
   const end = outsideChange.endPose;
-  for (const [partner, foot] of [
-    ["lead", "left"],
-    ["follow", "right"],
-  ] as const) {
-    const from = two[partner][foot].position,
-      to = end[partner][foot].position;
-    assert.ok(
-      inStart(to).y - inStart(from).y > 0.25,
-      `${partner} travels up the line`,
-    );
-    assert.equal(end[partner][foot].weight, 1);
-  }
+  const turn = (a: number, b: number) => ((((a - b) % 360) + 540) % 360) - 180;
+  const turned = turn(end.lead.orientation, start.lead.orientation);
+  assert.ok(Math.abs(turned - 22.5) < 1e-6, `turned ${turned}`);
+  assert.ok(Math.abs(turned - 45 + 22.5) < 1e-6, "travels 1/16 left");
+  assert.equal(end.lead.left.weight, 1);
+  assert.equal(end.follow.right.weight, 1);
 });

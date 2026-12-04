@@ -27,7 +27,6 @@ const SAMPLE = 1 / 128;
 // PR, which takes it off this list. The last refit removes the list.
 const NOT_YET = new Set([
   "Natural Twist Turn",
-  "Outside Change ending in Promenade Position",
   "Weave from Promenade Position",
 ]);
 
