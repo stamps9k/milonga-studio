@@ -4,21 +4,21 @@
   "time": "2/4",
   "slow": 1,
   "start": "tango promenade",
-  "notes": "The book Natural Twist Turn (owner's request): the man crosses behind and twists 5/8 over 5-6 while the lady walks round him: RF fwd facing LOD, LF fwd facing about DW, RF fwd in CBMP outside him, LF fwd and swivel to PP. Owner-approved deviation: on 5 she faces about 15 degrees past Wall (and on 4 a little short of DW), so 6 can turn 3/8 and swivel almost the full 1/4. Provisional: her chest turning up to about 15 degrees towards him (the chart gives no chest angle), and the split of his 5/8 (1/4 then 5/16).",
+  "notes": "The book Natural Twist Turn's 3/4 alternative (owner's class turns a quarter less than the book's full turn): the man crosses behind and twists 5/16 over 5-6 while the lady walks round him, RF fwd in CBMP outside him, LF fwd and swivel to PP. Steps 1-4 are as before. Owner-approved earlier: on 4 she faces a little short of DW. Provisional: her chest turning up to about 15 degrees towards him, the split of his 5/16 (1/8 then 3/16), and her right drawn in to promenade while her left lands.",
   "steps": [
     {
       "beat": 1,
       "lead": {
         "go": {
-          "forward": 0.2983990616606706,
-          "right": -0.29839906166069463
+          "forward": 0.2983990616607,
+          "right": -0.2983990616607
         },
         "label": "to side"
       },
       "follow": {
         "go": {
-          "forward": 0.08412418504203802,
-          "right": 0.2616359412042324
+          "forward": 0.084124185042,
+          "right": 0.2616359412042
         },
         "label": "to side"
       }
@@ -27,16 +27,16 @@
       "beat": 2,
       "lead": {
         "go": {
-          "forward": 0.6718483758530893,
-          "right": -0.8130615792887156
+          "forward": 0.6718483758531,
+          "right": -0.8130615792887
         },
         "cross": true,
         "label": "forward and across in CBMP"
       },
       "follow": {
         "go": {
-          "forward": 0.8131727983645295,
-          "right": 0.6717514421272204
+          "forward": 0.8131727983645,
+          "right": 0.6717514421272
         },
         "pointing": {
           "right": "1/8"
@@ -51,8 +51,8 @@
       "hold": "closed, follow turned 1/8 right",
       "lead": {
         "go": {
-          "forward": 0.5083784678296556,
-          "right": -0.2579959993000612
+          "forward": 0.5790353607026,
+          "right": -0.2355035645371
         },
         "turn": {
           "right": "1/4"
@@ -66,8 +66,8 @@
       },
       "follow": {
         "go": {
-          "forward": 0.2034134626019079,
-          "right": 0.37406508486590323
+          "forward": 0.2034134626019,
+          "right": 0.3740650848659
         },
         "turn": {
           "right": "1/8"
@@ -85,8 +85,8 @@
       "hold": "closed, follow turned 1/8 right",
       "lead": {
         "go": {
-          "forward": 0.21213203413072537,
-          "right": -0.4721320344372687
+          "forward": 0.2721320341307,
+          "right": -0.5321320344373
         },
         "turn": {
           "right": "3/16"
@@ -105,8 +105,8 @@
       },
       "follow": {
         "go": {
-          "forward": 0.19760646369064833,
-          "right": -0.30433549127224935
+          "forward": 0.1591325630729,
+          "right": -0.3018083624399
         },
         "turn": {
           "right": 0.10627876928322988
@@ -129,7 +129,7 @@
         "foot": "R",
         "weight": 0.75,
         "turn": {
-          "right": "1/4"
+          "right": "1/8"
         },
         "label": "twist",
         "swivel": "ball",
@@ -141,11 +141,11 @@
       },
       "follow": {
         "go": {
-          "forward": 0.30713123312354956,
-          "right": -0.435549851252896
+          "forward": 0.0473445755473,
+          "right": -0.6803645452649
         },
         "turn": {
-          "right": 0.18534327944310133
+          "right": 0.08122123071677012
         },
         "chest": {
           "right": 0.029344513496264796
@@ -167,7 +167,7 @@
         "go": "in place",
         "foot": "R",
         "turn": {
-          "right": "5/16"
+          "right": "3/16"
         },
         "weight": 1,
         "duration": 0.5,
@@ -177,39 +177,40 @@
       },
       "follow": {
         "go": {
-          "forward": 0.765048708266834,
-          "right": -0.1906789359968021
+          "forward": 0.7388373846641,
+          "right": -0.2402523974726
         },
         "turn": {
-          "right": 0.33863030997311416
+          "right": "3/16"
         },
         "chest": {
           "right": 0.03730940269527032
         },
         "duration": 0.3652604762750898,
         "label": "forward",
-        "path": "around the standing foot",
+        "path": "around the back",
         "bodyArc": true,
         "bodyOffset": {
           "forward": -0.035,
           "right": -0.03
         },
-        "earlySetOff": false
+        "earlySetOff": false,
+        "pathSetOff": -110
       }
     },
     {
       "beat": 4.8,
       "follow": {
         "go": {
-          "forward": -0.258782925197774,
-          "right": -0.14664390533296076
+          "forward": 0.257827375154,
+          "right": -0.2311081190857
         },
         "foot": "R",
         "weight": false,
         "duration": 0.2,
         "label": "into promenade",
         "pointing": {
-          "right": 0.24474764130055462
+          "right": "1/4"
         }
       }
     },
@@ -217,8 +218,8 @@
       "beat": 4.8481,
       "lead": {
         "go": {
-          "forward": 0.33720288076669863,
-          "right": -0.04453448394133271
+          "forward": -0.1129730810398,
+          "right": 0.0465459879271
         },
         "foot": "L",
         "weight": false,
@@ -232,7 +233,7 @@
         "go": "pivot",
         "foot": "L",
         "turn": {
-          "right": 0.24474764130055462
+          "right": "1/4"
         },
         "duration": 0.13473952372491022,
         "label": "swivel into promenade",
@@ -247,8 +248,11 @@
   "expectEnd": {
     "stance": "tango promenade",
     "moved": {
-      "forward": 0.3839949493661166,
-      "right": -1.2338376618407358
+      "forward": 0.4688477630067273,
+      "right": -1.2338376620574805
+    },
+    "turned": {
+      "right": "3/4"
     },
     "leadStandingOn": "R"
   }
