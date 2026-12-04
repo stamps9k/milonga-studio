@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
+  CLOSER_HOLD_SHARES,
   defineFigure,
   HOLD_SHAPES,
   HOLD_TOLERANCE,
@@ -72,7 +73,7 @@ function poseClose(a: Pose, b: Pose) {
   }
 }
 
-test("Weave: six alternating weighted counts, with her free foot drawn in on 1 and 2", () => {
+test("Weave: six alternating weighted counts, each foot moving on its own", () => {
   assert.deepEqual(definition.skipChecks ?? [], []);
   assert.equal(figureDurationBeats(weave), 6);
   assert.equal(definition.time, "3/4");
@@ -93,26 +94,12 @@ test("Weave: six alternating weighted counts, with her free foot drawn in on 1 a
       weighted.map((s) => [s.beat, s.duration]),
       [1, 2, 3, 4, 5, 6].map((beat) => [beat, 1]),
     );
-    // The follow's free foot is drawn in during counts 1 and 2 and arrives
-    // by the next count, so every weighted step starts from a collected foot.
-    const free = steps.filter((s) => s.weight !== 1);
-    assert.deepEqual(
-      free.map((s) => [s.foot, Math.ceil(s.beat)]),
-      partner === "lead"
-        ? []
-        : [
-            ["right", 2],
-            ["left", 3],
-          ],
-    );
-    for (const s of free) {
-      assert.equal(s.weight, 0);
-      assert.ok(s.beat + s.duration <= Math.ceil(s.beat) + 1e-9);
-    }
+    // No free-foot rows: each foot travels on its own weighted step.
+    assert.deepEqual(steps, weighted);
   }
 });
 
-test("Weave: promenade on 1, closed through the turn on 2-3, outside partner on 4, closed on 5, promenade on 6", () => {
+test("Weave: promenade on 1, closed through the turn on 2-3 (closer on 2), outside partner on 4, closed on 5, promenade on 6", () => {
   const { offset, distance } = HOLD_SHAPES.standard;
   const relative = (beat: number) => {
     const p = poseAtBeat(weave, beat),
@@ -130,7 +117,10 @@ test("Weave: promenade on 1, closed through the turn on 2-3, outside partner on 
   for (const beat of [2, 3, 4, 5]) {
     const { at, facing } = relative(beat),
       across = at.x - offset,
-      along = at.y - distance;
+      // On 2 she comes in close as she crosses in front of him: the
+      // "closed, near" hold, half the usual distance in front.
+      along =
+        at.y - distance * (beat === 2 ? CLOSER_HOLD_SHARES["closed, near"] : 1);
     assert.ok(facingOff(facing, 180) <= 30, `Facing on ${beat}`);
     if (beat === 4) {
       // Outside partner: she has moved at least 10 cm to his right of

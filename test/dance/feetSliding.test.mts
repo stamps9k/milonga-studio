@@ -25,10 +25,7 @@ const SAMPLE = 1 / 128;
 
 // Figures still sliding both feet at once, each to be refitted in its own
 // PR, which takes it off this list. The last refit removes the list.
-const NOT_YET = new Set([
-  "Natural Twist Turn",
-  "Weave from Promenade Position",
-]);
+const NOT_YET = new Set(["Natural Twist Turn"]);
 
 // Moments where a dancer deliberately moves both feet at once (owner's
 // decision), as local beats, with how far the foot moving less may
