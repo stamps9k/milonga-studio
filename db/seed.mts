@@ -408,6 +408,18 @@ const SAMPLE_DANCES: {
       "Twelve counts: an Open Natural Turn into closed hold, an Outside Change backing down the line, then opening into a promenade that travels a little left of his starting facing, then the Weave from promenade.",
   },
   {
+    sequence: "Open Natural Turn to book Weave",
+    figures: [
+      "Open Natural Turn",
+      "Outside Change ending in Promenade Position",
+      "Weave from Promenade Position (book)",
+    ],
+    dance: "Waltz open natural turn to book weave practice",
+    tempo: 87,
+    notes:
+      "The same twelve counts with the Weave as the book charts it, for comparison: he faces diagonal centre on 2, the turn comes on 3-6, and it ends in closed hold.",
+  },
+  {
     sequence: "Waltz Routine 1",
     figures: [
       "Box Turn (forward half)",

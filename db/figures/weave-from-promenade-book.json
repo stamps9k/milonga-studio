@@ -1,0 +1,225 @@
+{
+  "$schema": "../figure.schema.json",
+  "name": "Weave from Promenade Position (book)",
+  "style": "waltz",
+  "time": "3/4",
+  "start": "promenade apart",
+  "notes": "The Weave from PP as the Ballroom Guide chart gives it, for comparison with the owner's version: he faces diagonal centre on 2, the turn comes on 3-6, and it ends closed as the chart's main ending does. Owner asked for it to stick to the book. Provisional: she comes in to 20 cm on 2 and 30 cm on 3 as she crosses in front of him (closed, near and closed, mid), his count-3 right foot waits until her left has passed (earlySetOff false), and the step lengths are judgement calls.",
+  "steps": [
+    {
+      "beat": 1,
+      "lead": {
+        "go": {
+          "forward": 0.6646803743154,
+          "right": -0.6826559876977
+        },
+        "turn": {
+          "left": "1/24"
+        },
+        "pointing": {
+          "left": "1/12"
+        },
+        "rise": 0.02,
+        "riseTiming": "late",
+        "footwork": "HT",
+        "label": "forward across in promenade",
+        "path": "around the front",
+        "pathSetOff": -16,
+        "cross": true
+      },
+      "follow": {
+        "go": {
+          "forward": 0.785893577751,
+          "right": 0.6468986283848
+        },
+        "pointing": {
+          "right": "1/8"
+        },
+        "rise": 0.02,
+        "riseTiming": "late",
+        "footwork": "HT",
+        "label": "forward and across in promenade, commencing to turn left",
+        "path": "around the front",
+        "pathSetOff": 30,
+        "cross": true
+      }
+    },
+    {
+      "beat": 2,
+      "lead": {
+        "go": {
+          "forward": 0.5862177826491,
+          "right": -0.3846410161514
+        },
+        "turn": {
+          "left": "1/12"
+        },
+        "rise": 0.04,
+        "footwork": "T",
+        "label": "forward, facing diagonal centre",
+        "path": "auto"
+      },
+      "follow": {
+        "go": {
+          "forward": 1.1323759005324,
+          "right": 0.2818376618407
+        },
+        "turn": {
+          "left": "3/8"
+        },
+        "rise": 0.04,
+        "footwork": "T",
+        "label": "side and slightly back, backing diagonal centre",
+        "path": "around the back",
+        "pathSetOff": 70
+      },
+      "hold": "closed, near"
+    },
+    {
+      "beat": 3,
+      "lead": {
+        "go": {
+          "forward": 0.7604264068712,
+          "right": 0.4044264068712
+        },
+        "turn": {
+          "left": "1/4"
+        },
+        "rise": 0,
+        "riseTiming": "late",
+        "footwork": "TH",
+        "label": "side and slightly back, backing diagonal wall",
+        "path": "around the back",
+        "pathSetOff": 90,
+        "earlySetOff": false
+      },
+      "follow": {
+        "go": {
+          "forward": -0.8575735931288,
+          "right": 0.2524264068711
+        },
+        "turn": {
+          "left": "1/4"
+        },
+        "pointing": {
+          "left": "1/8"
+        },
+        "rise": 0,
+        "riseTiming": "late",
+        "footwork": "TH",
+        "label": "side and slightly forward, pointing along the line of dance",
+        "path": "around the front",
+        "pathSetOff": 170
+      },
+      "hold": "closed, mid"
+    },
+    {
+      "beat": 4,
+      "lead": {
+        "go": {
+          "forward": -0.97,
+          "right": 1.04
+        },
+        "turn": {
+          "left": "1/8"
+        },
+        "rise": 0.02,
+        "riseTiming": "late",
+        "footwork": "TH",
+        "label": "back in CBMP, partner outside",
+        "path": "around the back",
+        "pathSetOff": 150,
+        "cross": true
+      },
+      "follow": {
+        "go": {
+          "forward": 0.5233095244169,
+          "right": -0.7410050506339
+        },
+        "turn": {
+          "left": "1/8"
+        },
+        "rise": 0.02,
+        "riseTiming": "late",
+        "footwork": "HT",
+        "cross": true,
+        "label": "forward in CBMP, outside partner"
+      }
+    },
+    {
+      "beat": 5,
+      "lead": {
+        "go": {
+          "forward": -1.0750104602052,
+          "right": 0.4454772721475
+        },
+        "rise": 0.04,
+        "footwork": "T",
+        "label": "back"
+      },
+      "follow": {
+        "go": {
+          "forward": 0.7915790027002,
+          "right": -0.1777817459305
+        },
+        "rise": 0.04,
+        "footwork": "T",
+        "label": "forward",
+        "path": "around the front",
+        "pathSetOff": -60
+      }
+    },
+    {
+      "beat": 6,
+      "lead": {
+        "go": {
+          "forward": -0.5868986283848,
+          "right": 0.1343502884254
+        },
+        "turn": {
+          "left": "1/8"
+        },
+        "rise": 0,
+        "riseTiming": "late",
+        "footwork": "TH",
+        "label": "side and slightly forward, pointing diagonal wall",
+        "pointing": {
+          "left": "1/4"
+        }
+      },
+      "follow": {
+        "go": {
+          "forward": 0.6333452377915,
+          "right": 0.3377817459306
+        },
+        "turn": {
+          "left": "1/8"
+        },
+        "pointing": {
+          "left": "1/4"
+        },
+        "rise": 0,
+        "riseTiming": "late",
+        "footwork": "TH",
+        "label": "side and slightly back, backing diagonal wall"
+      }
+    }
+  ],
+  "expectBeats": 6,
+  "expectEnd": {
+    "feet": {
+      "lead": {
+        "L": [-2.25, 1.25],
+        "R": [-2.3176, 0.9076]
+      },
+      "follow": {
+        "L": [-1.9854, 0.554],
+        "R": [-1.85, 1.15]
+      }
+    },
+    "facing": {
+      "lead": 90,
+      "follow": 270
+    }
+  }
+}
