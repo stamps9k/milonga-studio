@@ -17,6 +17,7 @@ import {
   lerpAngleDegrees,
   headingToUnitVector,
   lerpPoint,
+  normalizeDegrees,
   scalePoint,
   subPoints,
 } from "../heading.mts";
@@ -44,6 +45,7 @@ import {
   standingSwivelShift,
   swivelShift,
   swivelStandingFoot,
+  travellingFootTurn,
   turnsOnTheSpot,
 } from "./timing.mts";
 import type { PoseOptions } from "./timing.mts";
@@ -328,6 +330,30 @@ function foldPoseAtBeat(
     foot: Foot;
     direction: number;
   }[] = [];
+  // How far a step's foot turns from the way it points now to where it
+  // lands (travellingFootTurn): with the body, which turns from its
+  // facing now to the step's, through the end of the step before for a
+  // foot setting off early (early.frame), plus the foot's own swing
+  // relative to the body. Before the step starts the foot's direction
+  // and the body's facing still change with the step before, so this is
+  // worked out afresh each time, and comes to the same turn either side
+  // of the step's start.
+  const footTurn = (step: DanceStep): number => {
+    const early = context.early.get(step);
+    const body = orientations[step.partner];
+    const bodyTurn =
+      early && localBeat <= step.beat - 1
+        ? angleBetweenDegrees(body, early.frame) +
+          angleBetweenDegrees(early.frame, step.orientation)
+        : angleBetweenDegrees(body, step.orientation);
+    return travellingFootTurn(
+      body,
+      directions[step.partner][step.foot],
+      bodyTurn,
+      step.orientation,
+      step.footDirection ?? step.orientation,
+    );
+  };
 
   for (const step of orderedSteps) {
     const stepStart = step.beat - 1;
@@ -419,10 +445,8 @@ function foldPoseAtBeat(
       );
       // It turns as it travels, as it goes on to once the step starts.
       if (earlyTurns)
-        directions[step.partner][step.foot] = lerpAngleDegrees(
-          directions[step.partner][step.foot],
-          step.footDirection ?? step.orientation,
-          travelled,
+        directions[step.partner][step.foot] = normalizeDegrees(
+          directions[step.partner][step.foot] + footTurn(step) * travelled,
         );
       continue;
     }
@@ -584,12 +608,10 @@ function foldPoseAtBeat(
         orientations[step.partner],
         bodyNow,
       );
-    // The stepping foot turns as it travels, arriving pointed when it
-    // lands.
-    const directionNow = lerpAngleDegrees(
-      directions[step.partner][step.foot],
-      step.footDirection ?? step.orientation,
-      footProgress,
+    // The stepping foot turns as it travels, with the body (footTurn),
+    // arriving pointed when it lands.
+    const directionNow = normalizeDegrees(
+      directions[step.partner][step.foot] + footTurn(step) * footProgress,
     );
     if (turnsOnTheSpot(step))
       positions[step.partner][step.foot] = addPoints(

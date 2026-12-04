@@ -179,6 +179,34 @@ export function swivelStandingFoot(
 }
 
 /**
+ * How far a travelling foot turns, in degrees (positive clockwise), from
+ * where it points now (`fromDirection`, the body facing `fromBody`) to
+ * where it lands (`landingDirection`, the body facing `landingBody`),
+ * while the body turns `bodyTurn` degrees from now until it lands. A
+ * foot off the floor is carried round by the hips, so it turns with the
+ * body, plus its own swing from its direction relative to the body now
+ * to its landing one. That is usually the short way round. Where the
+ * body turns a long way while the foot travels (a foot setting off
+ * early, during the step before, while the body turns 3/8), it can be
+ * the long way: turned the short way, the foot would spin against the
+ * body, and since the short way flips as the turn left passes a half
+ * turn, it would snap round partway.
+ */
+export function travellingFootTurn(
+  fromBody: number,
+  fromDirection: number,
+  bodyTurn: number,
+  landingBody: number,
+  landingDirection: number,
+): number {
+  return (
+    bodyTurn +
+    angleBetweenDegrees(landingBody, landingDirection) -
+    angleBetweenDegrees(fromBody, fromDirection)
+  );
+}
+
+/**
  * How far in front of the middle of a footprint each swivel point is, in
  * metres (the heel's is behind it). A footprint is FOOTPRINT_LENGTH
  * (26 cm) long, centred on the foot's position; the ball is about 7 cm
