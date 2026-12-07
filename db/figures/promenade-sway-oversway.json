@@ -4,7 +4,7 @@
   "style": "tango",
   "time": "2/4",
   "slow": 1,
-  "notes": "Owner's description: from closed position (after the Closed Promenade), a Promenade Sway and a Change of Sway into the Oversway, then a whisk on the spot into promenade, all slows. Names from American-style and round-dance tango; the ending is the owner's class's simplification of the book Oversway's Ending 4 (chassé, whisk, close to PP) without the chassé. He stands on his right through the ending. Provisional: sway, lowering and head sizes, the whisk opening an eighth each way as in the book, and her left moving to the promenade spot on step 5.",
+  "notes": "Owner's description: from closed position (after the Closed Promenade), a Promenade Sway and a Change of Sway into the Oversway on two slows, then a whisk on the spot into promenade on four quicks. Names from American-style and round-dance tango; the ending is the owner's class's simplification of the book Oversway's Ending 4 (chassé, whisk, close to PP) without the chassé. He stands on his right through the ending. Provisional: sway, lowering and head sizes, the whisk opening an eighth each way as in the book, and her left moving to the promenade spot on step 5.",
   "steps": [
     {
       "length": "S",
@@ -84,13 +84,13 @@
       }
     },
     {
-      "length": "S",
+      "length": "Q",
       "label": "weight back to the extended foot",
       "lead": "in place",
       "follow": "in place"
     },
     {
-      "length": "S",
+      "length": "Q",
       "label": "cross behind into promenade (whisk)",
       "lead": {
         "go": {
@@ -118,7 +118,7 @@
       }
     },
     {
-      "length": "S",
+      "length": "Q",
       "label": "weight back to the front foot",
       "lead": {
         "go": "in place",
@@ -138,7 +138,7 @@
       }
     },
     {
-      "length": "S",
+      "length": "Q",
       "label": "uncross to the side into promenade, no weight",
       "lead": {
         "go": {
@@ -162,7 +162,7 @@
       }
     }
   ],
-  "expectBeats": 6,
+  "expectBeats": 4,
   "expectEnd": {
     "stance": "tango promenade",
     "moved": {
