@@ -122,7 +122,7 @@ as the lead would describe it, and he swings round her:
 
 is Box Turn (forward half)'s count 2: she goes 0.4 back and 0.5 to her left,
 and he lands 0.9 forward and 0.2 right of where his foot was.
-`"turnCentre"` only goes with `both` and a `turn`, on a step that travels.
+`"turnCentre"` only goes with `both` and a `turn`.
 
 Put a `both` turn on a travelling step, or on the close straight after one.
 On a close, the bodies keep turning through it, as a chart's "1/8 between 2 and
@@ -141,9 +141,19 @@ A turn can also start earlier, spread over several mirrored steps (a chart's
 the turn on count 1 is what keeps the partner on the outside of a turn from
 lunging round on count 2; see the backward halves of the box turns.
 
-A turn on a `both` close needs a mirrored travelling step before it. A turn on
-a `both` in place or pivot is an error, because each partner would turn on
-their own standing foot and the hold would come apart.
+A turn on a `both` close needs a mirrored travelling step before it.
+
+A turn on a `both` step on the spot, a weight change in place (a rock with
+turn, such as the Rock Turn's "transfer weight to RF, 1/8 turn") or a pivot,
+keeps both feet where they stand and turns the couple in the bodies: each body
+is carried round the point between the two feet carrying the weight (or the
+row's `"turnCentre"`), so the partners end the step exactly in hold, with the
+hips a little off their feet. The next mirrored travelling step of that pair
+of feet places them for the whole turn, and the bodies come back over the feet:
+
+```json
+{ "both": "in place", "turn": { "right": "1/8" }, "length": "Q" }
+```
 
 A partner can be written as just an action (`"lead": "forward"`, using the
 options on the row), or as an object with its own options:

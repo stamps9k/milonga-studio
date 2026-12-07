@@ -352,18 +352,73 @@ test("both: turnCentre needs `both`, a turn and a step on the floor", () => {
   );
 });
 
-test("both: a turn on in place or pivot is rejected, since the hold would come apart", () => {
+test("both: a turn on the spot (in place or a pivot) keeps the feet and turns the couple's bodies round the point between them", () => {
+  // A rock with turn (forward, then back onto the free foot turning an
+  // eighth) and a pivot (forward, then turning an eighth on that foot).
+  // The feet stay where they are; each body is carried round the point
+  // between the two weighted feet, so the follow stays exactly where
+  // closed hold puts her from the lead (the hold check runs too).
   for (const action of ["in place", "pivot"] as const) {
-    assert.throws(
-      () =>
-        figure([
-          { both: "forward", by: 0.4, length: "Q" },
-          { both: action, turn: { right: 1 / 8 }, length: "Q" },
-        ]),
-      (error: unknown) =>
-        error instanceof FigureError &&
-        /step 2: with `both`, a turn can't go on/.test(error.message),
+    const turned = figure(
+      [
+        { both: "forward", by: 0.4, length: "Q" },
+        // Turning flat ("middle") keeps each foot's centre exactly where
+        // it was; a swivel on the ball shifts it a little, as in any turn.
+        {
+          both: action,
+          turn: { right: 1 / 8 },
+          swivel: "middle",
+          length: "Q",
+        },
+      ],
+      { skipChecks: undefined },
     );
+    const before = poseAtBeat(
+      {
+        ...turned,
+        id: "t",
+        steps: turned.steps.map((step, index) => ({
+          ...step,
+          id: String(index),
+        })),
+      },
+      1,
+    );
+    const end = turned.endPose;
+    const weighted = (pose: Pose, partner: "lead" | "follow") =>
+      pose[partner].left.weight > pose[partner].right.weight ? "left" : "right";
+    const body = (pose: Pose, partner: "lead" | "follow") => {
+      const foot = pose[partner][weighted(pose, partner)].position;
+      return {
+        x: foot.x + (pose[partner].bodyOffset?.x ?? 0),
+        y: foot.y + (pose[partner].bodyOffset?.y ?? 0),
+      };
+    };
+    for (const partner of ["lead", "follow"] as const) {
+      const foot = weighted(end, partner);
+      // The foot carrying the weight at the end was already on the floor.
+      const was =
+        action === "pivot"
+          ? before[partner][foot].position
+          : turned.startPose[partner][foot].position;
+      pointClose(end[partner][foot].position, [was.x, was.y]);
+    }
+    // The offset between the bodies is the one closed hold gives between
+    // those two feet, turned an eighth with the couple.
+    const lead = end.lead[weighted(end, "lead")].position;
+    const follow = end.follow[weighted(end, "follow")].position;
+    const c = Math.SQRT1_2;
+    const apart = { x: follow.x - lead.x, y: follow.y - lead.y };
+    const bodies = {
+      x: body(end, "follow").x - body(end, "lead").x,
+      y: body(end, "follow").y - body(end, "lead").y,
+    };
+    pointClose(bodies, [apart.x * c + apart.y * c, -apart.x * c + apart.y * c]);
+    // Each body moves the same distance, round the point between them.
+    const moved = (partner: "lead" | "follow") =>
+      Math.hypot(end[partner].bodyOffset!.x, end[partner].bodyOffset!.y);
+    assert.ok(Math.abs(moved("lead") - moved("follow")) < 1e-9, action);
+    assert.ok(moved("lead") > 0.01, action);
   }
 });
 
