@@ -1,0 +1,177 @@
+{
+  "$schema": "../figure.schema.json",
+  "name": "Promenade Sway and Oversway (whisk ending)",
+  "style": "tango",
+  "time": "2/4",
+  "slow": 1,
+  "notes": "Owner's description: from closed position (after the Closed Promenade), a Promenade Sway and a Change of Sway into the Oversway, then a whisk on the spot into promenade, all slows. Names from American-style and round-dance tango; the ending is the owner's class's simplification of the book Oversway's Ending 4 (chassé, whisk, close to PP) without the chassé. He stands on his right through the ending. Provisional: sway, lowering and head sizes, the whisk opening an eighth each way as in the book, and her left moving to the promenade spot on step 5.",
+  "steps": [
+    {
+      "length": "S",
+      "label": "side into promenade, promenade sway",
+      "lead": {
+        "go": "side left",
+        "by": 0.22,
+        "foot": "L",
+        "rise": -0.06,
+        "lean": {
+          "forward": 0,
+          "right": -10
+        },
+        "head": {
+          "turn": {
+            "left": "1/8"
+          },
+          "tilt": 0
+        }
+      },
+      "follow": {
+        "go": {
+          "forward": -0.14,
+          "right": 0.05
+        },
+        "turn": {
+          "right": "1/4"
+        },
+        "rise": -0.06,
+        "lean": {
+          "forward": 0,
+          "right": 10
+        },
+        "head": {
+          "turn": {
+            "right": "1/8"
+          },
+          "tilt": 0
+        }
+      }
+    },
+    {
+      "length": "S",
+      "label": "change of sway into the oversway",
+      "lead": {
+        "go": "in place",
+        "foot": "R",
+        "weight": false,
+        "rise": -0.08,
+        "lean": {
+          "forward": 0,
+          "right": 12
+        },
+        "head": {
+          "turn": {
+            "right": "1/8"
+          },
+          "tilt": 0
+        }
+      },
+      "follow": {
+        "go": "pivot",
+        "turn": {
+          "left": "1/4"
+        },
+        "rise": -0.08,
+        "lean": {
+          "forward": 0,
+          "right": -12
+        },
+        "head": {
+          "turn": {
+            "left": "1/8"
+          },
+          "tilt": 0
+        }
+      }
+    },
+    {
+      "length": "S",
+      "label": "weight back to the extended foot",
+      "lead": "in place",
+      "follow": "in place"
+    },
+    {
+      "length": "S",
+      "label": "cross behind into promenade (whisk)",
+      "lead": {
+        "go": {
+          "forward": -0.222,
+          "right": 0.632
+        },
+        "turn": {
+          "left": "1/8"
+        },
+        "cross": true,
+        "path": "around the back",
+        "pathSetOff": 100
+      },
+      "follow": {
+        "go": {
+          "forward": -0.082,
+          "right": -0.462
+        },
+        "turn": {
+          "right": "1/8"
+        },
+        "cross": true,
+        "path": "around the back",
+        "pathSetOff": -100
+      }
+    },
+    {
+      "length": "S",
+      "label": "weight back to the front foot",
+      "lead": {
+        "go": "in place",
+        "turn": {
+          "right": "1/16"
+        },
+        "cross": true
+      },
+      "follow": {
+        "go": {
+          "forward": -0.0615,
+          "right": -0.276
+        },
+        "turn": {
+          "right": "1/8"
+        }
+      }
+    },
+    {
+      "length": "S",
+      "label": "uncross to the side into promenade, no weight",
+      "lead": {
+        "go": {
+          "forward": 0.362757,
+          "right": -0.295709
+        },
+        "turn": {
+          "right": "1/16"
+        },
+        "weight": false,
+        "path": "around the back",
+        "pathSetOff": -140
+      },
+      "follow": {
+        "go": {
+          "forward": 0.412,
+          "right": -0.222
+        },
+        "weight": false,
+        "path": "auto"
+      }
+    }
+  ],
+  "expectBeats": 6,
+  "expectEnd": {
+    "stance": "tango promenade",
+    "moved": {
+      "forward": -0.04,
+      "right": 0.1
+    },
+    "turned": {
+      "right": "1/8"
+    },
+    "leadStandingOn": "R"
+  }
+}
