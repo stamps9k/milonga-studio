@@ -291,21 +291,6 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
       start = beat - 1;
     }
 
-    if (
-      row.both !== undefined &&
-      row.turn !== undefined &&
-      turnDegrees(row.turn) !== 0 &&
-      (row.both === "in place" || row.both === "pivot")
-    ) {
-      // On these steps each partner turns over their own standing foot,
-      // which doesn't move, so the two can't swing round each other and
-      // closed hold would silently come apart (the follow would end up
-      // beside the lead instead of in front of him). A turning close is
-      // different: see carriedTurn above.
-      throw new FigureError(
-        `${where}: with \`both\`, a turn can't go on "${row.both}": each partner would turn on their own standing foot and the hold would come apart. Put the turn on a travelling step, or write \`lead\` and \`follow\` separately`,
-      );
-    }
     if (row.turnCentre !== undefined) {
       if (row.both === undefined) {
         throw new FigureError(
@@ -331,6 +316,9 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
     // Where each partner's moving foot lands on a travelling `both` row,
     // worked out together when the lead's step is reached (see below).
     let targets: Record<Partner, Point2D> | undefined;
+    // How far each body is carried round the couple's turning centre on
+    // a turning `both` weight change in place (see below).
+    let orbits: Record<Partner, Point2D> | undefined;
     for (const { partner, move, label } of movesOfRow(row, where)) {
       let explicit: Foot | undefined = move.foot ? FOOT[move.foot] : undefined;
       if (row.both !== undefined && partner === "follow") {
@@ -432,6 +420,66 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
           partnerMove = {
             ...move,
             go: normalizeDegrees(absolute - state.follow.orientation),
+          };
+        }
+      }
+      // A turning `both` step on the spot: a weight change in place (a
+      // rock with turn, such as the Rock Turn's "transfer weight to RF,
+      // 1/8 turn") or a pivot. The couple turns round a shared centre,
+      // but neither foot moves: each takes weight, or turns, where it
+      // already stands. So the turn is taken in the bodies: each pelvis
+      // is carried round the turning centre C, from over its foot P to
+      //
+      //   C + R(P - C),
+      //
+      // where R turns by everything the pair of feet carrying the weight
+      // (his foot and her other one) still owes the couple's facing: this
+      // step's turn plus any turn since that pair was last placed
+      // (pairFacing). The difference becomes the step's bodyOffset (added
+      // to any written one), so after the step the bodies are exactly in
+      // hold while the feet stay put. The pair isn't re-placed, so the
+      // next mirrored travelling step of that pair places its feet for
+      // the whole turn, and the body comes back over the feet as the
+      // offset eases out on the next step. C is the point between the two
+      // feet unless the row's turnCentre says otherwise. Each partner
+      // turning on their own foot without this would leave the follow
+      // beside the lead rather than in front of him.
+      if (
+        (row.both === "in place" || row.both === "pivot") &&
+        move.turn !== undefined &&
+        turnDegrees(move.turn) !== 0
+      ) {
+        if (partner === "lead") {
+          const leadAt = state.lead.position[foot];
+          const followAt = state.follow.position[OTHER[foot]];
+          const t = TURN_CENTRE_FRACTION[row.turnCentre ?? "between"];
+          const centre = addPoints(
+            leadAt,
+            scalePoint(subPoints(followAt, leadAt), t),
+          );
+          const degrees = angleBetweenDegrees(
+            pairFacing[foot],
+            state.lead.orientation + turnDegrees(move.turn),
+          );
+          const orbit = (from: Point2D) =>
+            subPoints(
+              addPoints(centre, rotatePoint(subPoints(from, centre), degrees)),
+              from,
+            );
+          orbits = { lead: orbit(leadAt), follow: orbit(followAt) };
+        }
+        if (orbits) {
+          // bodyOffset is written in the dancer's facing after the step.
+          const local = rotatePoint(
+            orbits[partner],
+            -(state[partner].orientation + turnDegrees(move.turn)),
+          );
+          partnerMove = {
+            ...partnerMove,
+            bodyOffset: {
+              forward: (move.bodyOffset?.forward ?? 0) + local.y,
+              right: (move.bodyOffset?.right ?? 0) + local.x,
+            },
           };
         }
       }

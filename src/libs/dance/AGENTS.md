@@ -478,10 +478,18 @@ the owner before building more on top of them.
   pivots turn round a point between the partners (owner's decision,
   2026-11-17). So a written turning step is the centre's step, which
   means a forward turning step is the follow's mirror of it. A `both`
-  turn on in place or a pivot is still rejected: each partner would
-  turn on their own standing foot. A `both` turn on a close is allowed
-  (owner's option A, 2026-11-17): the bodies turn on the close, as a
-  chart's "1/8 between 2 and 3", but the feet were already placed for it.
+  turn on the spot, a weight change in place or a pivot, is allowed
+  (owner's choice, 2026-12-07, for the Rock Turn's rock and the Natural
+  Promenade Turn's pivot): the feet stay put and the couple turns round
+  the point between the two feet carrying the weight (or `turnCentre`),
+  taken in the bodies as a pelvis offset (`bodyOffset`) that keeps the
+  partners exactly in hold; the pair isn't re-placed, so its next
+  mirrored travelling step places it for the whole turn. Provisional:
+  real dancers share this between the hips, a flex in the hold and the
+  feet swivelling, and the default centre is a judgement call. A `both`
+  turn on a close is allowed (owner's option A, 2026-11-17): the bodies
+  turn on the close, as a chart's "1/8 between 2 and 3", but the feet
+  were already placed for it.
   `defineFigure` carries the close's turn back into the previous row's
   foot placement (`carriedTurn`; that row must be a mirrored travelling
   step), while each body turns only by its own row's `turn`. So the

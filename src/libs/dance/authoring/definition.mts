@@ -336,7 +336,8 @@ export interface StepRow extends Omit<
   path?: CurvedPath | { lead?: CurvedPath; follow?: CurvedPath };
   both?: Action;
   /** On a turning `both` step, what the couple turns around (see
-   *  TurnCentre). Default: whoever the step sends backward. Only
+   *  TurnCentre). Default: whoever the step sends backward, or
+   *  "between" on a turn on the spot (in place or a pivot). Only
    *  allowed with `both` and a `turn`. */
   turnCentre?: TurnCentre;
   /** The hold to check at this row's end instead of closed hold or
