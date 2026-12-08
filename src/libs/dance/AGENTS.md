@@ -252,6 +252,13 @@ the owner before building more on top of them.
   travel at most 2 cm. A `weight: false` path authored to overlap a
   travelling step still slides both feet; the figures that do are listed
   there until they are refitted.
+- The partners' bodies stay at least 14 cm apart (provisional):
+  `test/dance/bodySpacing.test.mts` samples every figure, linear and
+  eased, and fails where `bodyPosition` of lead and follow come closer.
+  The hold check alone can't catch it, because its 20 cm tolerance
+  allows almost any closeness at the `"pivot"` distance. The limit sits
+  just under the closest accepted figure, the owner's Weave (14.7 cm
+  where she crosses in front of him in `"closed, near"`).
 - A foot belongs to its step while it travels, not only over the count:
   `footTravelSpans` (`fold/playback.mts`) gives each step's foot travel,
   early set-off and early arrival included. The authoring checks use it,
