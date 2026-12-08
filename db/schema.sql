@@ -84,6 +84,16 @@ CREATE TABLE movement_arc (
 	set_off     REAL NOT NULL DEFAULT 0 -- degrees from the facing before the step; 0 = straight ahead
 );
 
+-- Further pieces of an arc route (Movement arc `then`), in order, each
+-- setting off the way the one before ends. None for a single arc.
+CREATE TABLE movement_arc_pieces (
+	movement_id INTEGER NOT NULL REFERENCES movement_arc(movement_id) ON DELETE CASCADE,
+	piece       INTEGER NOT NULL, -- 0-based, after the arc's own first piece
+	curvature   REAL NOT NULL CHECK (curvature != 0),
+	arc_length  REAL NOT NULL,
+	PRIMARY KEY (movement_id, piece)
+);
+
 CREATE TRIGGER movement_straight_type_check
 AFTER INSERT ON movement_straight
 BEGIN

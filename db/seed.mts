@@ -104,6 +104,9 @@ const insertMovementStraight = db.prepare(
 const insertMovementArc = db.prepare(
   "INSERT INTO movement_arc (movement_id, curvature, arc_length, set_off) VALUES (?, ?, ?, ?)",
 );
+const insertMovementArcPiece = db.prepare(
+  "INSERT INTO movement_arc_pieces (movement_id, piece, curvature, arc_length) VALUES (?, ?, ?, ?)",
+);
 const insertFigure = db.prepare(
   `INSERT INTO figures (name, style, beats_per_measure, beat_unit, start_pose_id, end_pose_id)
 	 VALUES (?, ?, ?, ?, ?, ?)`,
@@ -226,6 +229,14 @@ function seedFigure(figure: AuthoredFigure): SeededFigure {
         step.movement.curvature,
         step.movement.arcLength,
         step.movement.setOff ?? 0,
+      );
+      (step.movement.then ?? []).forEach((piece, index) =>
+        insertMovementArcPiece.run(
+          movementId,
+          index,
+          piece.curvature,
+          piece.arcLength,
+        ),
       );
     }
     insertStep.run(

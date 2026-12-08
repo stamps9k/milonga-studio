@@ -23,6 +23,13 @@ export {
   footprintGap,
   passingPoint,
 } from "./fold/passing.mts";
+export {
+  arcPieces,
+  arcRouteLength,
+  arcRouteSweep,
+  movementEndpoint,
+  movementPointAt,
+} from "./fold/paths.mts";
 export type { FootTrails, TrailGap } from "./fold/trails.mts";
 export {
   figureFootTrails,

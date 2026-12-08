@@ -190,6 +190,20 @@ the owner before building more on top of them.
   circles tighter than `MIN_ORBIT_RADIUS` (0.12 m). It compiles to an
   ordinary arc (`setOff`, `curvature`, `arcLength`), so nothing persisted
   changes (2026-11-20, owner's request, for big reverse turns).
+  An arc may continue with further arcs (`Movement.arc.then`, pieces of
+  `curvature` and `arcLength`, stored in `movement_arc_pieces`), each
+  setting off along the direction the one before ended; playback, trails
+  and swivel landings (`retarget` bends only the last piece) walk all the
+  pieces (`arcRouteAt`, `arcRouteLength`, `arcRouteSweep`).
+  `"around the standing foot, then the partner"`
+  (`aroundStandingFootThenPartner`) uses two: the circle round the
+  standing foot at the foot's starting distance, then a single arc to the
+  landing. Of the ways out of the circle (a degree at a time) whose arc
+  curves the way the couple turns and keeps at least the circle's
+  distance from the standing foot, it takes the shortest whole route. It
+  is for a foot crossed behind on a step round the partner (the lead's
+  left in the Natural Promenade Turn and Rock Turn, provisional), needs a
+  `turn`, refuses `pathSetOff` and defaults `bodyArc` to `true`.
   `"auto"` (`routeAutoPaths` in `authoring/autoPath.mts`) chooses the route
   itself once every step's timing is known: straight if the foot's
   outline stays `AUTO_PATH_CLEARANCE` (5 mm) clear of every standing foot
@@ -201,8 +215,8 @@ the owner before building more on top of them.
   none clears, the figure is refused with how close the best came, since
   that usually means the landing spot is wrong. Moving feet aren't
   avoided (their timing differs between linear and eased playback);
-  the ordinary checks cover them. One arc can't pass close and then swing
-  out; a two-part route would be a new movement type. The limits are
+  the ordinary checks cover them. It tries single arcs only, so it can't
+  pass close and then swing out. The limits are
   provisional, agreed with the owner as roughly 12-15 cm and 15%.
   Trails draw arcs as curves (`ARC_TRAIL_SAMPLES`).
 - A straight step's foot passes close beside the standing foot when its
