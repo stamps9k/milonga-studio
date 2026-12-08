@@ -1,6 +1,12 @@
 import { stepOverlapError } from "./overlap.mts";
 import type { Dance } from "./dance.mts";
-import type { Figure, DanceStep, Movement, SwivelPoint } from "./step.mts";
+import type {
+  ArcPiece,
+  Figure,
+  DanceStep,
+  Movement,
+  SwivelPoint,
+} from "./step.mts";
 import type {
   Pose,
   PartnerPose,
@@ -209,7 +215,25 @@ function movement(value: unknown, path: string): Movement {
     ...(row.setOff === undefined
       ? {}
       : { setOff: angle(row.setOff, `${path}.setOff`) }),
+    ...(row.then === undefined
+      ? {}
+      : { then: arcPieces(row.then, `${path}.then`) }),
   };
+}
+/** Movement arc `then`: further pieces of the route, none of them
+ *  straight. */
+function arcPieces(value: unknown, path: string): ArcPiece[] {
+  if (!Array.isArray(value) || value.length === 0) invalid(path);
+  return value.map((item, index) => {
+    const piece = record(item, `${path}[${index}]`);
+    const curvature = number(piece.curvature, `${path}[${index}].curvature`);
+    if (curvature === 0 || Math.abs(curvature) < 1e-9)
+      invalid(`${path}[${index}].curvature`);
+    return {
+      curvature,
+      arcLength: number(piece.arcLength, `${path}[${index}].arcLength`, 0),
+    };
+  });
 }
 function step(value: unknown, path: string, version: number): DanceStep {
   const row = record(value, path);

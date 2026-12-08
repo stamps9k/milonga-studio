@@ -35,6 +35,24 @@ function asVersion1(dance: ReturnType<typeof sampleDance>) {
     },
   };
 }
+test("persistence: an arc route's further pieces survive a round trip", () => {
+  const dance = sampleDance();
+  dance.sequence.entries[0].figure.steps[0].movement = {
+    type: "arc",
+    curvature: 5,
+    arcLength: 0.3,
+    setOff: 90,
+    then: [{ curvature: 0.2, arcLength: 0.4 }],
+  };
+  const parsed = parseDanceJSON(JSON.stringify(dance));
+  assert.deepEqual(parsed.sequence.entries[0].figure.steps[0].movement, {
+    type: "arc",
+    curvature: 5,
+    arcLength: 0.3,
+    setOff: 90,
+    then: [{ curvature: 0.2, arcLength: 0.4 }],
+  });
+});
 test("persistence: legacy Sequence exports import with a default tempo", () => {
   const dance = sampleDance();
   const parsed = parseDance(asVersion1(dance).sequence);
@@ -160,6 +178,28 @@ test("persistence: validates movements, weights, poses and timing before rendere
           type: "arc",
           curvature: 0,
           arcLength: 0.5,
+        };
+      },
+    ],
+    [
+      "empty route pieces",
+      (dance) => {
+        dance.sequence.entries[0].figure.steps[0].movement = {
+          type: "arc",
+          curvature: 2,
+          arcLength: 0.5,
+          then: [],
+        };
+      },
+    ],
+    [
+      "straight route piece",
+      (dance) => {
+        dance.sequence.entries[0].figure.steps[0].movement = {
+          type: "arc",
+          curvature: 2,
+          arcLength: 0.5,
+          then: [{ curvature: 0, arcLength: 0.2 }],
         };
       },
     ],

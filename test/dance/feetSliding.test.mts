@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 
 import { loadFigures } from "../../db/figures/index.mts";
 import {
+  defineFigure,
+  parseFigureDefinition,
+} from "../../src/libs/dance/authoring.mts";
+import {
   figureDurationBeats,
   footEase,
   poseAtBeat,
@@ -66,6 +70,28 @@ function slid(before: Pose, after: Pose, partner: Partner, side: Side) {
   );
 }
 
+/** Whether a foot is turning round the couple's centre at `beat`: on a
+ *  step that moves it while it carries all its dancer's weight. Only a
+ *  couple turn on the spot moves a foot under the weight (its pivot
+ *  foot goes round the centre with the partner's, see defineFigure), as
+ *  interlocked feet turn in a pivot, so that isn't a slide. */
+function turnsWithCouple(
+  figure: Figure,
+  beat: number,
+  partner: Partner,
+  side: Side,
+): boolean {
+  return figure.steps.some(
+    (step) =>
+      step.partner === partner &&
+      step.foot === side &&
+      step.movement.type === "arc" &&
+      step.beat - 1 < beat &&
+      beat <= step.beat - 1 + step.duration + 1e-9 &&
+      poseAtBeat(figure, step.beat - 1)[partner][side].weight >= 1,
+  );
+}
+
 /** The worst stretch where both of a dancer's feet slide together: how
  *  far the foot moving less travels before one of them stops. */
 function worstDoubleSlide(figure: Figure, easing: boolean) {
@@ -86,8 +112,12 @@ function worstDoubleSlide(figure: Figure, easing: boolean) {
   for (let beat = SAMPLE; beat <= end + 1e-9; beat += SAMPLE) {
     const after = poseAtBeat(figure, beat, options);
     for (const partner of ["lead", "follow"] as const) {
-      const left = slid(before, after, partner, "left");
-      const right = slid(before, after, partner, "right");
+      const left = turnsWithCouple(figure, beat, partner, "left")
+        ? 0
+        : slid(before, after, partner, "left");
+      const right = turnsWithCouple(figure, beat, partner, "right")
+        ? 0
+        : slid(before, after, partner, "right");
       if (left > STILL && right > STILL) {
         together[partner][0] += left;
         together[partner][1] += right;
@@ -137,4 +167,57 @@ test("figures: a dancer slides one foot at a time", async (t) => {
       }
     });
   }
+});
+
+test("a pivot foot turning round the couple's centre isn't a slide, while the free foot turns with the body", () => {
+  // Forward, then a quarter-turn couple pivot on that foot, each free
+  // foot held off the floor's weight and carried round with the body.
+  const authored = defineFigure(
+    parseFigureDefinition(
+      {
+        name: "Pivot",
+        style: "waltz",
+        time: "3/4",
+        notes: "test",
+        skipChecks: ["crossed feet", "own feet", "partner spacing", "hold"],
+        steps: [
+          { beat: 1, both: "forward", by: 0.4 },
+          { beat: 2, both: "pivot", turn: { right: "1/4" } },
+          {
+            beat: 2,
+            lead: {
+              go: { forward: -0.1, right: 0.1 },
+              foot: "R",
+              weight: false,
+            },
+          },
+          {
+            beat: 2,
+            follow: {
+              go: { forward: 0.1, right: -0.1 },
+              foot: "L",
+              weight: false,
+            },
+          },
+        ],
+        expectBeats: 3,
+      },
+      "test",
+    ),
+  );
+  const figure: Figure = {
+    ...authored,
+    id: "pivot",
+    steps: authored.steps.map((step, index) => ({
+      ...step,
+      id: String(index),
+    })),
+  };
+  // The pivot feet do go round: they move.
+  const pivot = figure.steps.find(
+    (step) => step.partner === "lead" && step.movement.type === "arc",
+  );
+  assert.ok(pivot);
+  for (const easing of [false, true])
+    assert.equal(worstDoubleSlide(figure, easing).distance, 0);
 });

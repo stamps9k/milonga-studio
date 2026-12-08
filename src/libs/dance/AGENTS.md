@@ -190,6 +190,23 @@ the owner before building more on top of them.
   circles tighter than `MIN_ORBIT_RADIUS` (0.12 m). It compiles to an
   ordinary arc (`setOff`, `curvature`, `arcLength`), so nothing persisted
   changes (2026-11-20, owner's request, for big reverse turns).
+  An arc may continue with further arcs (`Movement.arc.then`, pieces of
+  `curvature` and `arcLength`, stored in `movement_arc_pieces`), each
+  setting off along the direction the one before ended; playback, trails
+  and swivel landings (`retarget` bends only the last piece) walk all the
+  pieces (`arcRouteAt`, `arcRouteLength`, `arcRouteSweep`).
+  `"around the standing foot, then the partner"`
+  (`aroundStandingFootThenPartner`) uses up to three: a way in that meets
+  the circle round the standing foot's swivel point along its tangent,
+  the circle (32.5 cm about the ball, so the footprints stay apart
+  whichever way the passing foot points; closer if the foot starts
+  closer, then with no way in), and a single arc out to the landing that
+  curves the way the couple turns. Joining and leaving points are tried
+  2° apart; of the routes whose way in and way out keep at least the
+  circle's distance from the swivel point, it takes the shortest. It is
+  for a foot crossed behind on a step round the partner (the lead's left
+  in the Natural Promenade Turn and Rock Turn, provisional), needs a
+  `turn`, refuses `pathSetOff` and defaults `bodyArc` to `true`.
   `"auto"` (`routeAutoPaths` in `authoring/autoPath.mts`) chooses the route
   itself once every step's timing is known: straight if the foot's
   outline stays `AUTO_PATH_CLEARANCE` (5 mm) clear of every standing foot
@@ -201,8 +218,8 @@ the owner before building more on top of them.
   none clears, the figure is refused with how close the best came, since
   that usually means the landing spot is wrong. Moving feet aren't
   avoided (their timing differs between linear and eased playback);
-  the ordinary checks cover them. One arc can't pass close and then swing
-  out; a two-part route would be a new movement type. The limits are
+  the ordinary checks cover them. It tries single arcs only, so it can't
+  pass close and then swing out. The limits are
   provisional, agreed with the owner as roughly 12-15 cm and 15%.
   Trails draw arcs as curves (`ARC_TRAIL_SAMPLES`).
 - A straight step's foot passes close beside the standing foot when its
@@ -252,6 +269,13 @@ the owner before building more on top of them.
   travel at most 2 cm. A `weight: false` path authored to overlap a
   travelling step still slides both feet; the figures that do are listed
   there until they are refitted.
+- The partners' bodies stay at least 14 cm apart (provisional):
+  `test/dance/bodySpacing.test.mts` samples every figure, linear and
+  eased, and fails where `bodyPosition` of lead and follow come closer.
+  The hold check alone can't catch it, because its 20 cm tolerance
+  allows almost any closeness at the `"pivot"` distance. The limit sits
+  just under the closest accepted figure, the owner's Weave (14.7 cm
+  where she crosses in front of him in `"closed, near"`).
 - A foot belongs to its step while it travels, not only over the count:
   `footTravelSpans` (`fold/playback.mts`) gives each step's foot travel,
   early set-off and early arrival included. The authoring checks use it,
@@ -480,13 +504,20 @@ the owner before building more on top of them.
   means a forward turning step is the follow's mirror of it. A `both`
   turn on the spot, a weight change in place or a pivot, is allowed
   (owner's choice, 2026-12-07, for the Rock Turn's rock and the Natural
-  Promenade Turn's pivot): the feet stay put and the couple turns round
-  the point between the two feet carrying the weight (or `turnCentre`),
-  taken in the bodies as a pelvis offset (`bodyOffset`) that keeps the
-  partners exactly in hold; the pair isn't re-placed, so its next
-  mirrored travelling step places it for the whole turn. Provisional:
-  real dancers share this between the hips, a flex in the hold and the
-  feet swivelling, and the default centre is a judgement call. A `both`
+  Promenade Turn's pivot): the couple turns round the point between the
+  step's two feet (his foot and her other one, or `turnCentre`), and
+  both feet go round it with the couple on an arc (`orbitMovement`), on
+  the step's own count (`earlySetOff: false`), turning by everything the
+  pair owes the couple's facing; the pair is then placed for the new
+  facing. Her foot keeps its place from his through the turn, as
+  interlocked feet either side of a real couple's axis do; feet kept on
+  their spots would swing her round beside him (half a turn puts her on
+  his other side). A pivot foot so moves under the weight, which the
+  one-foot-slides test counts as turning, not sliding
+  (`turnsWithCouple`, owner's decision, 2026-12-08). Provisional: real
+  dancers keep the two feet nearly together, so they move only a
+  little; here they're at least 10 cm apart, and the default centre is
+  a judgement call. A `both`
   turn on a close is allowed (owner's option A, 2026-11-17): the bodies
   turn on the close, as a chart's "1/8 between 2 and 3", but the feet
   were already placed for it.

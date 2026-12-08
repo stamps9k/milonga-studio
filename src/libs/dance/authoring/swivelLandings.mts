@@ -29,10 +29,15 @@
  */
 
 import { bodyHeadingBefore } from "../overlap.mts";
-import { figureDurationBeats, poseAtBeat, turnsOnTheSpot } from "../fold.mts";
+import {
+  arcRouteSweep,
+  figureDurationBeats,
+  movementEndpoint,
+  poseAtBeat,
+  turnsOnTheSpot,
+} from "../fold.mts";
 import {
   angleBetweenDegrees,
-  headingToUnitVector,
   normalizeDegrees,
   subPoints,
 } from "../heading.mts";
@@ -56,24 +61,39 @@ function headingOf(vector: Point2D): number {
 
 /** Where a movement ends, from (0, 0), setting off from `facing`. */
 function chordOf(movement: Movement, facing: number): Point2D {
-  if (movement.type === "straight") {
-    const unit = headingToUnitVector(movement.direction);
-    return { x: unit.x * movement.distance, y: unit.y * movement.distance };
-  }
-  // As arcEndpoint in fold/paths.mts: the landing spot is theta round
-  // from the set-off heading, where the arc turns through 2·theta.
-  const radians = (movement.curvature * movement.arcLength) / 2;
-  const chord = (2 * Math.sin(radians)) / movement.curvature;
-  const unit = headingToUnitVector(
-    facing + (movement.setOff ?? 0) + radians * RAD_TO_DEG,
-  );
-  return { x: unit.x * chord, y: unit.y * chord };
+  return movementEndpoint({ x: 0, y: 0 }, facing, movement);
+}
+
+/** The same single arc or straight step, setting off along `heading`
+ *  (absolute), bent to reach `chord` instead. */
+function retargetArc(
+  piece: { curvature: number; arcLength: number },
+  heading: number,
+  chord: Point2D,
+): { curvature: number; arcLength: number } | null {
+  const distance = Math.hypot(chord.x, chord.y);
+  const before = (piece.curvature * piece.arcLength) / 2;
+  // The new spot's angle from the set-off heading, kept on the same
+  // side as the old one (an arc round a standing foot may sweep more
+  // than half a circle).
+  const was = before * RAD_TO_DEG;
+  const theta =
+    (was +
+      angleBetweenDegrees(normalizeDegrees(heading + was), headingOf(chord))) /
+    RAD_TO_DEG;
+  if (distance < 1e-12 || Math.abs(Math.sin(theta)) < 1e-12) return null;
+  return {
+    curvature: (2 * Math.sin(theta)) / distance,
+    arcLength: (distance * theta) / Math.sin(theta),
+  };
 }
 
 /**
  * The same kind of movement, reaching `chord` instead. A straight step
  * goes straight there; an arc keeps the heading it sets off along, as
  * curveAround in moves.mts builds it, and bends to reach the new spot.
+ * A route of several arcs keeps every piece but the last, and bends the
+ * last, from where and the way the others leave it, to reach the spot.
  */
 function retarget(movement: Movement, facing: number, chord: Point2D) {
   const distance = Math.hypot(chord.x, chord.y);
@@ -84,22 +104,30 @@ function retarget(movement: Movement, facing: number, chord: Point2D) {
       distance,
     };
   const setOff = facing + (movement.setOff ?? 0);
-  const before = (movement.curvature * movement.arcLength) / 2;
-  // The new spot's angle from the set-off heading, kept on the same
-  // side as the old one (an arc round a standing foot may sweep more
-  // than half a circle).
-  const was = before * RAD_TO_DEG;
-  const theta =
-    (was +
-      angleBetweenDegrees(normalizeDegrees(setOff + was), headingOf(chord))) /
-    RAD_TO_DEG;
-  if (Math.abs(Math.sin(theta)) < 1e-12)
-    return { type: "straight" as const, direction: headingOf(chord), distance };
-  return {
-    ...movement,
-    curvature: (2 * Math.sin(theta)) / distance,
-    arcLength: (distance * theta) / Math.sin(theta),
-  };
+  const pieces = movement.then ?? [];
+  if (pieces.length === 0) {
+    const bent = retargetArc(movement, setOff, chord);
+    if (!bent)
+      return {
+        type: "straight" as const,
+        direction: headingOf(chord),
+        distance,
+      };
+    return { ...movement, ...bent };
+  }
+  // Where the pieces before the last leave the foot, and which way.
+  const leading = { ...movement, then: pieces.slice(0, -1) };
+  const from = movementEndpoint({ x: 0, y: 0 }, facing, leading);
+  const heading = setOff + arcRouteSweep(leading);
+  const last = retargetArc(pieces[pieces.length - 1], heading, {
+    x: chord.x - from.x,
+    y: chord.y - from.y,
+  });
+  if (!last)
+    throw new FigureError(
+      "couldn't bend the last piece of a route to reach where its swivel puts the foot",
+    );
+  return { ...movement, then: [...pieces.slice(0, -1), last] };
 }
 
 /**

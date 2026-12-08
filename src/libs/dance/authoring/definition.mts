@@ -17,11 +17,18 @@ import type { ShortFoot, StanceName } from "./stances.mts";
 
 /** The curved foot paths a step can ask for (MoveOptions.path). */
 export type CurvedPath =
-  "around the front" | "around the back" | "around the standing foot" | "auto";
+  | "around the front"
+  | "around the back"
+  | "around the standing foot"
+  | "around the partner"
+  | "around the standing foot, then the partner"
+  | "auto";
 export const CURVED_PATHS: readonly CurvedPath[] = [
   "around the front",
   "around the back",
   "around the standing foot",
+  "around the partner",
+  "around the standing foot, then the partner",
   "auto",
 ];
 
@@ -284,6 +291,26 @@ export interface MoveOptions {
    *    turns a long way. For big turns, where a straight or front/back
    *    curve would cross the feet or clip the standing foot (owner's
    *    request, 2026-11-20). Needs a `turn`; no `pathSetOff`.
+   *  - "around the partner": on a turning step in hold, the foot goes
+   *    round the arc the couple turns along: a circle from where it sets
+   *    off to where it lands whose direction turns with the step's
+   *    turn, as a dancer walking round the partner does (the lead going
+   *    round the follow in the Natural Promenade Turn's step 3, owner's
+   *    request 2026-12-08). The body goes round with it (bodyArc
+   *    defaults to true). Needs a `turn`; no `pathSetOff`.
+   *  - "around the standing foot, then the partner": the foot draws in
+   *    to pass just clear of the standing foot's heel, goes round the
+   *    point the standing foot turns on (its ball) the way the body
+   *    turns until it can head out round the partner, then goes round
+   *    the partner on an arc curving the way the couple turns, to where
+   *    it lands. For a foot that has to unwind
+   *    behind the standing foot before it travels round her: the lead's
+   *    left in the Natural Promenade Turn's step 3, behind his right
+   *    after the forward and across step (owner's request,
+   *    2026-12-08). It joins and leaves the circle where the whole
+   *    route is shortest, among the routes whose way in and way out
+   *    stay as far from the standing foot as the circle does. The body goes round with it
+   *    (bodyArc defaults to true). Needs a `turn`; no `pathSetOff`.
    *  - "auto": straight if the foot passes clear of the standing feet,
    *    otherwise the gentlest single arc that does, within the flow
    *    limits in autoPath.mts (see routeAutoPaths). No `pathSetOff`. */

@@ -85,7 +85,23 @@ export type Movement =
        *  absolute heading, so placing a figure on the floor (a
        *  FloorTransform) needs no change to it. */
       setOff?: number;
+      /** Further arcs the route goes on along, each setting off the way
+       *  the one before ends (so the route has no corner), for a foot
+       *  that bends one way and then another: round behind the standing
+       *  foot, then out round the partner (`path: "around the standing
+       *  foot, then the partner"`). Left out for a single arc, as every
+       *  arc was before this field existed. `curvature` and `arcLength`
+       *  above are the first piece. */
+      then?: ArcPiece[];
     };
+
+/** One more piece of an arc route (Movement arc `then`). */
+export interface ArcPiece {
+  /** Signed curvature (1 / radius), as Movement arc's; never 0. */
+  curvature: number;
+  /** Length along this piece. */
+  arcLength: number;
+}
 
 export interface DanceStep {
   /** Stable id for editing/reordering in the UI. */

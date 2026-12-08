@@ -161,6 +161,9 @@ const movementStraightStmt = db.prepare(
 const movementArcStmt = db.prepare(
   "SELECT curvature, arc_length, set_off FROM movement_arc WHERE movement_id = ?",
 );
+const movementArcPiecesStmt = db.prepare(
+  "SELECT curvature, arc_length FROM movement_arc_pieces WHERE movement_id = ? ORDER BY piece",
+);
 
 function assembleMovement(movementId: number): Movement {
   const row = movementStmt.get(movementId) as MovementRow | undefined;
@@ -180,6 +183,11 @@ function assembleMovement(movementId: number): Movement {
   }
 
   const arc = movementArcStmt.get(movementId) as MovementArcRow;
+  // Further pieces of a route of several arcs, left out for one arc.
+  const pieces = movementArcPiecesStmt.all(movementId) as Pick<
+    MovementArcRow,
+    "curvature" | "arc_length"
+  >[];
   // setOff is left out when 0 (straight ahead), as in figures written
   // before it existed, so they come back exactly as they were stored.
   return {
@@ -187,6 +195,14 @@ function assembleMovement(movementId: number): Movement {
     curvature: arc.curvature,
     arcLength: arc.arc_length,
     ...(arc.set_off !== 0 ? { setOff: arc.set_off } : {}),
+    ...(pieces.length === 0
+      ? {}
+      : {
+          then: pieces.map((piece) => ({
+            curvature: piece.curvature,
+            arcLength: piece.arc_length,
+          })),
+        }),
   };
 }
 

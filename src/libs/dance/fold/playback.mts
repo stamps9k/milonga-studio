@@ -32,7 +32,11 @@ import type {
 import type { FloorTransform } from "../sequence.mts";
 import type { DanceStep, Figure, Foot, Partner } from "../step.mts";
 import { stepPassings, stepPointAt } from "./passing.mts";
-import { airborneExcursionAt, movementEndpoint } from "./paths.mts";
+import {
+  airborneExcursionAt,
+  arcRouteSweep,
+  movementEndpoint,
+} from "./paths.mts";
 import {
   figureDurationBeats,
   footPitchAt,
@@ -731,7 +735,7 @@ function followContext(figure: Figure): FollowContext {
     for (const step of free) {
       const arc = step.movement;
       if (arc.type !== "arc") continue;
-      const sweep = (arc.curvature * arc.arcLength * 180) / Math.PI;
+      const sweep = arcRouteSweep(arc);
       if (
         figure.steps.some(
           (driver) =>
