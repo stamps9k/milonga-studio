@@ -15,7 +15,12 @@ import {
   scalePoint,
   subPoints,
 } from "../heading.mts";
-import { swivelStandingFoot } from "../fold.mts";
+import {
+  DEFAULT_SWIVEL_POINT,
+  FOOTPRINT_LENGTH,
+  SWIVEL_POINT_AHEAD,
+  swivelStandingFoot,
+} from "../fold.mts";
 import type { Point2D } from "../pose.mts";
 import type { DanceStep, Foot, Movement, Partner } from "../step.mts";
 import { DIRECTION_DEGREES, FigureError } from "./definition.mts";
@@ -516,10 +521,26 @@ export function applyMove(
         `${where}: "around the standing foot, then the partner" sets off where the circle does; leave out "pathSetOff"`,
       );
     }
+    // The standing foot turns with the body about its swivel point
+    // (the ball unless the step says otherwise), which stays put while
+    // the rest of the foot swings round it: the route goes round that
+    // point, far enough out to clear its heel. The standing foot's
+    // resting place is where it is after this step's swivel.
+    const ahead = SWIVEL_POINT_AHEAD[move.swivel ?? DEFAULT_SWIVEL_POINT];
+    const pivot = addPoints(
+      state.position[OTHER[foot]],
+      scalePoint(
+        headingToUnitVector(
+          swivelStandingFoot(state.direction[OTHER[foot]], before, after),
+        ),
+        ahead,
+      ),
+    );
     movement = aroundStandingFootThenPartner(
       start,
       addPoints(start, scalePoint(headingToUnitVector(direction), distance)),
-      state.position[OTHER[foot]],
+      pivot,
+      FOOTPRINT_LENGTH / 2 + ahead + FOOTPRINT_LENGTH / 2 + CLOSE_PASS_MARGIN,
       before,
       turnDegrees(move.turn),
       where,
@@ -920,24 +941,106 @@ function aroundPartner(
 }
 
 /**
+ * How much room `path: "around the standing foot, then the partner"`
+ * leaves between the standing foot's heel and the foot passing round
+ * it, in metres, with the passing foot's toe or heel pointing at it (the
+ * closest the two footprints can come). Provisional: a modelling choice,
+ * not a rule from the book.
+ */
+const CLOSE_PASS_MARGIN = 0.005;
+
+/**
+ * The arc that runs from `start` to `end` and arrives heading
+ * `endHeading` (degrees clockwise from +y), or undefined if that arc
+ * would be nearly straight (it has no curvature to store) or turn back
+ * on itself. An arc's start and end headings lie the same angle θ either
+ * side of its chord, so θ is the end heading less the chord's heading;
+ * for a chord of length d the arc has curvature 2 sin θ / d and length
+ * d θ / sin θ, as in swivelLandings' retarget.
+ */
+function arcArriving(
+  start: Point2D,
+  end: Point2D,
+  endHeading: number,
+): { startHeading: number; curvature: number; arcLength: number } | undefined {
+  const chord = subPoints(end, start);
+  const length = Math.hypot(chord.x, chord.y);
+  if (length < 1e-9) return undefined;
+  const chordHeading = Math.atan2(chord.x, chord.y) * RAD_TO_DEG;
+  const thetaDegrees = normalizeDegrees(endHeading - chordHeading + 180) - 180;
+  if (Math.abs(thetaDegrees) < 0.5 || Math.abs(thetaDegrees) > 179) return;
+  const theta = thetaDegrees * DEG_TO_RAD;
+  return {
+    startHeading: chordHeading - thetaDegrees,
+    curvature: (2 * Math.sin(theta)) / length,
+    arcLength: (length * theta) / Math.sin(theta),
+  };
+}
+
+/** Whether every point along an arc, sampled 24 times, keeps at least
+ *  `radius` from `centreOfFoot`. */
+function arcKeepsClear(
+  from: Point2D,
+  heading: number,
+  curvature: number,
+  arcLength: number,
+  centreOfFoot: Point2D,
+  radius: number,
+): boolean {
+  const centre = addPoints(
+    from,
+    scalePoint(headingToUnitVector(heading + 90), 1 / curvature),
+  );
+  for (let i = 1; i < 24; i++) {
+    const point = addPoints(
+      centre,
+      rotatePoint(
+        subPoints(from, centre),
+        (arcLength * curvature * RAD_TO_DEG * i) / 24,
+      ),
+    );
+    if (
+      Math.hypot(point.x - centreOfFoot.x, point.y - centreOfFoot.y) <
+      radius - 1e-9
+    )
+      return false;
+  }
+  return true;
+}
+
+/**
  * The route for `path: "around the standing foot, then the partner"`:
- * two arcs with no corner between them. The first circles the standing
- * foot F the way the body turns, at the distance the foot starts from
- * it, for some angle α; the second leaves the circle along its tangent
- * and bends to land on E, the single arc through E tangent there.
+ * up to three arcs with no corner between them, the way a foot crossed
+ * behind unwinds and then steps round the partner. The foot draws in
+ * to pass close round the standing foot F, goes round it the way the
+ * body turns, then leaves along that circle's tangent and bends round
+ * the partner to land on E.
  *
- * α is the whole degree (from 1) giving the shortest route among those
- * whose second arc both curves the way the couple turns (round the
- * partner, not back round the standing foot) and keeps at least as far
- * from F as the circle does, so the foot unwinds round the back of the
- * standing foot and then heads out by the most direct way. For a chord of length d from the leaving point, at
- * angle θ from the tangent, the second arc has curvature 2 sin θ / d and
- * length d θ / sin θ, as in swivelLandings' retarget.
+ * F is the point the standing foot turns about (its ball unless the
+ * step's `swivel` says otherwise), which stays put while its heel swings
+ * round. The circle round F has radius r, the passing radius: just far
+ * enough out that the footprints stay apart whichever way the passing
+ * foot points (the heel's reach behind F, half a footprint and
+ * CLOSE_PASS_MARGIN: 32.5 cm about the ball), or the distance the foot
+ * starts from F if that's closer (at least MIN_ORBIT_RADIUS). F is taken
+ * where the standing foot rests after this step, so a standing foot put
+ * down short for later swivels makes it approximate.
+ * A foot starting further out first draws in on an arc that meets the
+ * circle along its tangent (arcArriving), joining it at whichever point
+ * β round F. It goes round the circle by α and leaves along the
+ * tangent on the single arc that lands on E. β and α are tried in 2°
+ * steps (α from 2°) and the shortest whole route is kept, among those
+ * where the way in and the way out both keep at least r from F and the
+ * way out curves the way the couple turns (round the partner, not back
+ * round F). So the foot comes in behind the heel, rounds it, and heads
+ * out by the most direct way. A foot starting on the circle has no way
+ * in: the route is the circle and the way out.
  */
 function aroundStandingFootThenPartner(
   start: Point2D,
   end: Point2D,
   standing: Point2D,
+  passRadius: number,
   facing: number,
   turn: number,
   where: string,
@@ -949,64 +1052,101 @@ function aroundStandingFootThenPartner(
     );
   }
   const out = subPoints(start, standing);
-  const radius = Math.hypot(out.x, out.y);
-  if (radius < MIN_ORBIT_RADIUS) {
+  const startDistance = Math.hypot(out.x, out.y);
+  if (startDistance < MIN_ORBIT_RADIUS) {
     throw new FigureError(
-      `${where}: ${name} would circle ${radius.toFixed(2)} m from the standing foot's centre (at least ${MIN_ORBIT_RADIUS})`,
+      `${where}: ${name} would circle ${startDistance.toFixed(2)} m from the standing foot's centre (at least ${MIN_ORBIT_RADIUS})`,
     );
   }
-  const clockwise = turn > 0;
-  const sign = clockwise ? 1 : -1;
+  const radius = Math.min(startDistance, passRadius);
+  const drawsIn = startDistance > radius + 1e-6;
+  const sign = turn > 0 ? 1 : -1;
   const headingOf = (p: Point2D) => Math.atan2(p.x, p.y) * RAD_TO_DEG;
+  const startAngle = headingOf(out);
   let best:
-    | { alpha: number; curvature: number; arcLength: number; total: number }
+    | {
+        total: number;
+        setOff: number;
+        pieces: { curvature: number; arcLength: number }[];
+      }
     | undefined;
-  for (let alpha = 1; alpha < 360; alpha++) {
-    // Going round clockwise the heading from F grows.
-    const leave = addPoints(standing, rotatePoint(out, sign * alpha));
-    const tangent = headingOf(subPoints(leave, standing)) + sign * 90;
-    const chord = subPoints(end, leave);
-    const length = Math.hypot(chord.x, chord.y);
-    if (length < 1e-9) continue;
-    const theta =
-      (normalizeDegrees(headingOf(chord) - tangent + 180) - 180) * DEG_TO_RAD;
-    if (Math.abs(theta) < DEG_TO_RAD || Math.sign(theta) !== sign) continue;
-    const curvature = (2 * Math.sin(theta)) / length;
-    const arcLength = (length * theta) / Math.sin(theta);
-    // The second arc keeps clear of the standing foot.
-    let clear = true;
-    const centre = addPoints(
-      leave,
-      scalePoint(headingToUnitVector(tangent + 90), 1 / curvature),
+  // Where the foot joins the circle: on it already, or each 2° round F.
+  const joins = drawsIn
+    ? Array.from({ length: 180 }, (_, i) => i * 2)
+    : [startAngle];
+  for (const joinAngle of joins) {
+    const join = addPoints(
+      standing,
+      scalePoint(headingToUnitVector(joinAngle), radius),
     );
-    for (let i = 1; i <= 24 && clear; i++) {
-      const sweep = (arcLength * curvature * RAD_TO_DEG * i) / 24;
-      const point = addPoints(
-        centre,
-        rotatePoint(subPoints(leave, centre), sweep),
-      );
+    // Going round clockwise the heading from F grows.
+    const joinTangent = joinAngle + sign * 90;
+    let way: ReturnType<typeof arcArriving>;
+    if (drawsIn) {
+      way = arcArriving(start, join, joinTangent);
       if (
-        Math.hypot(point.x - standing.x, point.y - standing.y) <
-        radius - 1e-9
+        way === undefined ||
+        !arcKeepsClear(
+          start,
+          way.startHeading,
+          way.curvature,
+          way.arcLength,
+          standing,
+          radius,
+        )
       )
-        clear = false;
+        continue;
     }
-    if (!clear) continue;
-    const total = (radius * alpha) / RAD_TO_DEG + arcLength;
-    if (best === undefined || total < best.total)
-      best = { alpha, curvature, arcLength, total };
+    for (let alpha = 2; alpha < 360; alpha += 2) {
+      const leaveAngle = joinAngle + sign * alpha;
+      const leave = addPoints(
+        standing,
+        scalePoint(headingToUnitVector(leaveAngle), radius),
+      );
+      const tangent = leaveAngle + sign * 90;
+      const chord = subPoints(end, leave);
+      const length = Math.hypot(chord.x, chord.y);
+      if (length < 1e-9) continue;
+      const theta =
+        (normalizeDegrees(headingOf(chord) - tangent + 180) - 180) * DEG_TO_RAD;
+      if (Math.abs(theta) < DEG_TO_RAD || Math.sign(theta) !== sign) continue;
+      const curvature = (2 * Math.sin(theta)) / length;
+      const arcLength = (length * theta) / Math.sin(theta);
+      const around = (radius * alpha) / RAD_TO_DEG;
+      const total = (way?.arcLength ?? 0) + around + arcLength;
+      if (best !== undefined && total >= best.total) continue;
+      if (
+        !arcKeepsClear(leave, tangent, curvature, arcLength, standing, radius)
+      )
+        continue;
+      const circle = { curvature: sign / radius, arcLength: around };
+      const outward = { curvature, arcLength };
+      best = {
+        total,
+        setOff: (way?.startHeading ?? joinTangent) - facing,
+        pieces:
+          way === undefined
+            ? [circle, outward]
+            : [
+                { curvature: way.curvature, arcLength: way.arcLength },
+                circle,
+                outward,
+              ],
+      };
+    }
   }
-  if (best !== undefined)
-    return {
-      type: "arc",
-      curvature: sign / radius,
-      arcLength: (radius * best.alpha) / RAD_TO_DEG,
-      setOff: normalizeDegrees(headingOf(out) + sign * 90 - facing + 180) - 180,
-      then: [{ curvature: best.curvature, arcLength: best.arcLength }],
-    };
-  throw new FigureError(
-    `${where}: ${name} found no way out of the circle round the standing foot that then curves round the partner to the landing spot`,
-  );
+  if (best === undefined)
+    throw new FigureError(
+      `${where}: ${name} found no way round the standing foot that then curves round the partner to the landing spot`,
+    );
+  const [first, ...then] = best.pieces;
+  return {
+    type: "arc",
+    curvature: first.curvature,
+    arcLength: first.arcLength,
+    setOff: normalizeDegrees(best.setOff + 180) - 180,
+    then,
+  };
 }
 
 /** The follow's name for the direction of a mirrored step: the same

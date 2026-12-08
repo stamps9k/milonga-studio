@@ -196,13 +196,16 @@ the owner before building more on top of them.
   and swivel landings (`retarget` bends only the last piece) walk all the
   pieces (`arcRouteAt`, `arcRouteLength`, `arcRouteSweep`).
   `"around the standing foot, then the partner"`
-  (`aroundStandingFootThenPartner`) uses two: the circle round the
-  standing foot at the foot's starting distance, then a single arc to the
-  landing. Of the ways out of the circle (a degree at a time) whose arc
-  curves the way the couple turns and keeps at least the circle's
-  distance from the standing foot, it takes the shortest whole route. It
-  is for a foot crossed behind on a step round the partner (the lead's
-  left in the Natural Promenade Turn and Rock Turn, provisional), needs a
+  (`aroundStandingFootThenPartner`) uses up to three: a way in that meets
+  the circle round the standing foot's swivel point along its tangent,
+  the circle (32.5 cm about the ball, so the footprints stay apart
+  whichever way the passing foot points; closer if the foot starts
+  closer, then with no way in), and a single arc out to the landing that
+  curves the way the couple turns. Joining and leaving points are tried
+  2° apart; of the routes whose way in and way out keep at least the
+  circle's distance from the swivel point, it takes the shortest. It is
+  for a foot crossed behind on a step round the partner (the lead's left
+  in the Natural Promenade Turn and Rock Turn, provisional), needs a
   `turn`, refuses `pathSetOff` and defaults `bodyArc` to `true`.
   `"auto"` (`routeAutoPaths` in `authoring/autoPath.mts`) chooses the route
   itself once every step's timing is known: straight if the foot's
