@@ -110,7 +110,7 @@ test("GET /api/dances: lists dances, most recently updated first", async () => {
   const { status, body } = await get("/api/dances");
   assert.equal(status, 200);
   const dances = body.message as { updatedAt: string; tempo: number }[];
-  assert.equal(dances.length, 12);
+  assert.equal(dances.length, 13);
   const times = dances.map((dance) => Date.parse(dance.updatedAt));
   assert.deepEqual(
     times,
@@ -127,6 +127,7 @@ test("GET /api/dances: each dance carries its figures' style for grouping", asyn
   const style = (name: string) =>
     dances.find((dance) => dance.name === name)?.style;
   assert.equal(style("Waltz Routine 1"), "waltz");
+  assert.equal(style("Tango Routine 1"), "tango");
   // Every seeded dance keeps to one style.
   for (const dance of dances) {
     assert.ok(!["mixed", "other"].includes(dance.style), dance.name);

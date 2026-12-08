@@ -457,6 +457,26 @@ const SAMPLE_DANCES: {
       "The owner's class waltz as studied so far: 17 figures, 51 counts. Box Turn, RF Closed Change, Reverse Box Turn, Whisk, Promenade Chassé, Open Natural Turn, Outside Change into promenade, Weave, Promenade Walk and Close, the underturned spin turn, Reverse Turn (4–6), Reverse Box Turn, then Contra Check and recovery into promenade.",
   },
   {
+    sequence: "Tango Routine 1",
+    figures: [
+      "Two Walks and Progressive Link",
+      "Closed Promenade",
+      "Back Corté",
+      "Open Reverse Turn, Lady Outside",
+      "Five Step",
+      "Natural Twist Turn",
+      "Closed Promenade",
+      "Promenade Sway and Oversway (whisk ending)",
+      "Natural Promenade Turn and Rock Turn",
+      "Five Step",
+      "Closed Promenade",
+    ],
+    dance: "Tango Routine 1",
+    tempo: 64,
+    notes:
+      "The owner's class tango: 11 figures, 40 beats (20 bars of 2/4). Two Walks and Progressive Link, Closed Promenade, Back Corté, Open Reverse Turn (lady outside), Five Step, Natural Twist Turn, Closed Promenade, Promenade Sway and Oversway with the whisk ending, Natural Promenade Turn and Rock Turn, Five Step, then Closed Promenade.",
+  },
+  {
     sequence: "Natural Spin Turn",
     figures: [
       "Natural Spin Turn (1–3)",
