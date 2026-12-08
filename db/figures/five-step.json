@@ -62,7 +62,9 @@
         "label": "back in CBMP, partner outside",
         "bodyOffset": {
           "right": 0.0267
-        }
+        },
+        "path": "around the back",
+        "pathSetOff": -150
       },
       "follow": {
         "go": {
@@ -84,7 +86,8 @@
           "forward": -0.5078,
           "right": 0.0393
         },
-        "label": "back"
+        "label": "back",
+        "path": "around the back"
       },
       "follow": {
         "go": {
