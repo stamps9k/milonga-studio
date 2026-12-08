@@ -2,6 +2,7 @@ import { useMemo } from "react";
 
 import {
   sequenceCurrentStepsAtBeat,
+  arcRouteLength,
   sequenceDurationBeats,
 } from "../libs/dance/fold.mts";
 import type { DanceStep, Partner } from "../libs/dance/step.mts";
@@ -49,7 +50,7 @@ function describeStep(step: DanceStep): string {
   }
 
   const way = step.movement.curvature > 0 ? "right" : "left";
-  return `${foot} · arc ${way} × ${step.movement.arcLength.toFixed(2)}`;
+  return `${foot} · arc ${way} × ${arcRouteLength(step.movement).toFixed(2)}`;
 }
 
 const ActiveStep = ({ entries, currentBeat }: ActiveStepProps) => {

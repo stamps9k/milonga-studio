@@ -12,7 +12,7 @@ import {
   subPoints,
 } from "../heading.mts";
 import type { PartnerPose, Point2D } from "../pose.mts";
-import type { Foot, Movement, Partner } from "../step.mts";
+import type { ArcPiece, Foot, Movement, Partner } from "../step.mts";
 
 export const PARTNERS: readonly Partner[] = ["lead", "follow"];
 export const FEET: readonly Foot[] = ["left", "right"];
@@ -26,23 +26,66 @@ export function straightEndpoint(
 }
 
 /**
- * Endpoint of an arc movement after travelling `arcLength` along it,
- * setting off along `initialHeading` (see arcHeading).
+ * Where an arc route is, and which way it heads, after travelling
+ * `distance` along it, setting off along `initialHeading` (see
+ * arcHeading). The route is the movement's first arc followed by any
+ * `then` pieces, each setting off the way the one before ends. Past the
+ * end it stays at the end.
  */
-function arcEndpoint(
+function arcRouteAt(
   start: Point2D,
   initialHeading: number,
-  curvature: number,
-  arcLength: number,
-): Point2D {
-  const radius = 1 / curvature;
-  const center = addPoints(
-    start,
-    scalePoint(headingToUnitVector(initialHeading + 90), radius),
+  movement: Extract<Movement, { type: "arc" }>,
+  distance: number,
+): { point: Point2D; heading: number } {
+  let point = start;
+  let heading = initialHeading;
+  let left = distance;
+  for (const piece of arcPieces(movement)) {
+    const along = Math.max(0, Math.min(left, piece.arcLength));
+    const radius = 1 / piece.curvature;
+    const center = addPoints(
+      point,
+      scalePoint(headingToUnitVector(heading + 90), radius),
+    );
+    const sweepDegrees = along * piece.curvature * RAD_TO_DEG;
+    point = addPoints(
+      center,
+      rotatePoint(subPoints(point, center), sweepDegrees),
+    );
+    heading += sweepDegrees;
+    left -= along;
+    if (left <= 0) break;
+  }
+  return { point, heading };
+}
+
+/** The pieces of an arc route, in order: the arc itself, then `then`. */
+export function arcPieces(
+  movement: Extract<Movement, { type: "arc" }>,
+): ArcPiece[] {
+  return [
+    { curvature: movement.curvature, arcLength: movement.arcLength },
+    ...(movement.then ?? []),
+  ];
+}
+
+/** How far an arc route travels: all its pieces. */
+export function arcRouteLength(
+  movement: Extract<Movement, { type: "arc" }>,
+): number {
+  return arcPieces(movement).reduce((sum, piece) => sum + piece.arcLength, 0);
+}
+
+/** How far, in degrees clockwise, an arc route's direction turns from
+ *  setting off to landing: all its pieces. */
+export function arcRouteSweep(
+  movement: Extract<Movement, { type: "arc" }>,
+): number {
+  return arcPieces(movement).reduce(
+    (sum, piece) => sum + piece.curvature * piece.arcLength * RAD_TO_DEG,
+    0,
   );
-  const sweepDegrees = arcLength * curvature * RAD_TO_DEG;
-  const relativeToCenter = subPoints(start, center);
-  return addPoints(center, rotatePoint(relativeToCenter, sweepDegrees));
 }
 
 /**
@@ -69,17 +112,18 @@ export function movementEndpoint(
 ): Point2D {
   return movement.type === "straight"
     ? straightEndpoint(start, movement.direction, movement.distance)
-    : arcEndpoint(
+    : arcRouteAt(
         start,
         arcHeading(headingBefore, movement),
-        movement.curvature,
-        movement.arcLength,
-      );
+        movement,
+        arcRouteLength(movement),
+      ).point;
 }
 
 /** Where a movement is after covering `progress` (0..1) of it. For an
  *  arc this traces the actual curve (travelling a fraction of its
- *  arcLength), not a straight-line shortcut between endpoints. */
+ *  length, through every piece), not a straight-line shortcut between
+ *  endpoints. */
 export function movementPointAt(
   start: Point2D,
   headingBefore: number,
@@ -88,12 +132,12 @@ export function movementPointAt(
 ): Point2D {
   return movement.type === "straight"
     ? straightEndpoint(start, movement.direction, movement.distance * progress)
-    : arcEndpoint(
+    : arcRouteAt(
         start,
         arcHeading(headingBefore, movement),
-        movement.curvature,
-        movement.arcLength * progress,
-      );
+        movement,
+        arcRouteLength(movement) * progress,
+      ).point;
 }
 
 export function positionsOf(partner: PartnerPose): Record<Foot, Point2D> {

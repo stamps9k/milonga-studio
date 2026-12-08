@@ -4,7 +4,13 @@ import {
   defineFigure,
   parseFigureDefinition,
 } from "../../src/libs/dance/authoring.mts";
-import { poseAtBeat } from "../../src/libs/dance/fold.mts";
+import {
+  arcRouteLength,
+  arcRouteSweep,
+  movementEndpoint,
+  movementPointAt,
+  poseAtBeat,
+} from "../../src/libs/dance/fold.mts";
 import { bodyPosition } from "../../src/libs/dance/weight.mts";
 
 /** One lead step from closed hold: his left foot travels `go` while he
@@ -125,4 +131,166 @@ test('"around the partner": needs a turn, and chooses its own set-off', () => {
     () => walkRound("3/8", false, { pathSetOff: 30 }),
     /"around the partner" sets off where the arc does/,
   );
+});
+
+/** One lead step from closed hold, standing on his right foot (0.1 m
+ *  right of centre): his left foot travels `go` turning `turn`, round
+ *  the back of the standing foot and then round the partner. */
+function behindThenRound(go: object, turn: string, extra: object = {}) {
+  return defineFigure(
+    parseFigureDefinition(
+      {
+        name: "Behind then round",
+        style: "waltz",
+        time: "3/4",
+        notes: "test",
+        skipChecks: ["hold", "partner spacing", "crossed feet", "own feet"],
+        steps: [
+          {
+            beat: 1,
+            lead: {
+              go,
+              foot: "L",
+              ...(turn === "0" ? {} : { turn: { right: turn } }),
+              path: "around the standing foot, then the partner",
+              ...extra,
+            },
+          },
+        ],
+        expectBeats: 3,
+      },
+      "test",
+    ),
+  );
+}
+
+test('"around the standing foot, then the partner": circles the standing foot, then curves round to where the step lands', () => {
+  const go = { forward: -0.1, right: 0.5 };
+  const route = behindThenRound(go, "3/8");
+  const straight = defineFigure(
+    parseFigureDefinition(
+      {
+        name: "Straight",
+        style: "waltz",
+        time: "3/4",
+        notes: "test",
+        skipChecks: ["hold", "partner spacing", "crossed feet", "own feet"],
+        steps: [{ beat: 1, lead: { go, foot: "L", turn: { right: "3/8" } } }],
+        expectBeats: 3,
+      },
+      "test",
+    ),
+  );
+  const landed = route.endPose.lead.left.position;
+  const target = straight.endPose.lead.left.position;
+  assert.ok(Math.hypot(landed.x - target.x, landed.y - target.y) < 1e-9);
+
+  const movement = route.steps[0].movement;
+  assert.equal(movement.type, "arc");
+  if (movement.type !== "arc") return;
+  assert.equal(movement.then?.length, 1);
+  const second = movement.then![0];
+  // Both pieces curve clockwise, the way the couple turns.
+  assert.ok(movement.curvature > 0 && second.curvature > 0);
+  // The first piece is the circle round the standing foot: the left foot
+  // starts 0.2 m from the right, so it circles at that radius.
+  assert.ok(Math.abs(movement.curvature - 1 / 0.2) < 1e-9);
+
+  const standing = { x: 0.1, y: 0 };
+  const length = arcRouteLength(movement);
+  const firstShare = movement.arcLength / length;
+  const start = { x: -0.1, y: 0 };
+  for (let i = 0; i <= 48; i++) {
+    const progress = i / 48;
+    const point = movementPointAt(start, 0, movement, progress);
+    const fromStanding = Math.hypot(point.x - standing.x, point.y - standing.y);
+    if (progress <= firstShare)
+      assert.ok(Math.abs(fromStanding - 0.2) < 1e-9, `circle at ${progress}`);
+    else assert.ok(fromStanding >= 0.2 - 1e-9, `clear at ${progress}`);
+  }
+  assert.equal(route.steps[0].bodyArc, true);
+});
+
+test('"around the standing foot, then the partner": needs a turn, and chooses its own set-off', () => {
+  const go = { forward: -0.1, right: 0.5 };
+  assert.throws(
+    () => behindThenRound(go, "0"),
+    /goes round the way the body turns/,
+  );
+  assert.throws(
+    () => behindThenRound(go, "3/8", { pathSetOff: 30 }),
+    /"around the standing foot, then the partner"/,
+  );
+});
+
+test("an arc route's pieces follow on from each other: two halves of an arc trace the whole arc", () => {
+  const whole = {
+    type: "arc" as const,
+    curvature: 2,
+    arcLength: 0.6,
+    setOff: 20,
+  };
+  const halves = {
+    ...whole,
+    arcLength: 0.3,
+    then: [{ curvature: 2, arcLength: 0.3 }],
+  };
+  assert.ok(Math.abs(arcRouteSweep(halves) - arcRouteSweep(whole)) < 1e-9);
+  assert.equal(arcRouteLength(halves), 0.6);
+  const start = { x: 0.3, y: -0.2 };
+  for (const progress of [0, 0.25, 0.5, 0.75, 1]) {
+    const a = movementPointAt(start, 45, whole, progress);
+    const b = movementPointAt(start, 45, halves, progress);
+    assert.ok(Math.hypot(a.x - b.x, a.y - b.y) < 1e-9, `at ${progress}`);
+  }
+  const end = movementEndpoint(start, 45, halves);
+  const wholeEnd = movementEndpoint(start, 45, whole);
+  assert.ok(Math.hypot(end.x - wholeEnd.x, end.y - wholeEnd.y) < 1e-9);
+});
+
+test('"around the standing foot, then the partner": a foot landed short for a swivel bends only the last piece', () => {
+  // He lands on his left and then turns on it as his right steps, so the
+  // left is put down short of its place by that swivel.
+  const twoSteps = (path?: string) =>
+    defineFigure(
+      parseFigureDefinition(
+        {
+          name: "Then swivel",
+          style: "waltz",
+          time: "3/4",
+          notes: "test",
+          skipChecks: ["hold", "partner spacing", "crossed feet", "own feet"],
+          steps: [
+            {
+              beat: 1,
+              lead: {
+                go: { forward: -0.1, right: 0.5 },
+                foot: "L",
+                turn: { right: "3/8" },
+                ...(path === undefined ? {} : { path }),
+              },
+            },
+            {
+              beat: 2,
+              lead: { go: { right: 0.2 }, foot: "R", turn: { right: "1/4" } },
+            },
+          ],
+          expectBeats: 3,
+        },
+        "test",
+      ),
+    );
+  const route = twoSteps("around the standing foot, then the partner");
+  const plain = twoSteps();
+  const landed = route.endPose.lead.left.position;
+  const target = plain.endPose.lead.left.position;
+  assert.ok(Math.hypot(landed.x - target.x, landed.y - target.y) < 1e-9);
+  const swivelFree = behindThenRound({ forward: -0.1, right: 0.5 }, "3/8")
+    .steps[0].movement;
+  const movement = route.steps[0].movement;
+  assert.ok(movement.type === "arc" && swivelFree.type === "arc");
+  assert.equal(movement.curvature, swivelFree.curvature);
+  assert.equal(movement.arcLength, swivelFree.arcLength);
+  assert.equal(movement.setOff, swivelFree.setOff);
+  assert.notEqual(movement.then?.[0].curvature, swivelFree.then?.[0].curvature);
 });

@@ -188,6 +188,34 @@ test("assembleFigure: an arc's set-off angle comes back as setOff, and is left o
   });
 });
 
+test("assembleFigure: an arc route's further pieces come back in order as then, and are left out for one arc", () => {
+  const plainId = insertFigure("One Arc");
+  assert.equal(
+    "then" in assemble.assembleFigure(plainId).steps[0].movement,
+    false,
+  );
+  const routeId = insertFigure("Two Arcs");
+  const { movement_id } = db
+    .prepare(
+      `SELECT movement_id FROM dance_steps WHERE figure_id = ? ORDER BY step_index LIMIT 1`,
+    )
+    .get(routeId) as { movement_id: number };
+  const insert = db.prepare(
+    "INSERT INTO movement_arc_pieces (movement_id, piece, curvature, arc_length) VALUES (?, ?, ?, ?)",
+  );
+  insert.run(movement_id, 1, -1.5, 0.3);
+  insert.run(movement_id, 0, 4, 0.2);
+  assert.deepEqual(assemble.assembleFigure(routeId).steps[0].movement, {
+    type: "arc",
+    curvature: -2.5,
+    arcLength: 0.4,
+    then: [
+      { curvature: 4, arcLength: 0.2 },
+      { curvature: -1.5, arcLength: 0.3 },
+    ],
+  });
+});
+
 test("assembleFigure: step ids are strings, a NULL label is omitted, and contact is kept", () => {
   const [labelled, unlabelled] = assemble.assembleFigure(
     insertFigure("Label Test"),
