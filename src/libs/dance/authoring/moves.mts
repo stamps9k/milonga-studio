@@ -505,6 +505,24 @@ export function applyMove(
       turnDegrees(move.turn),
       where,
     );
+  } else if (move.path === "around the partner") {
+    if (air || distance === 0) {
+      throw new FigureError(
+        `${where}: "path" needs a step that travels along the floor`,
+      );
+    }
+    if (move.pathSetOff !== undefined) {
+      throw new FigureError(
+        `${where}: "around the partner" sets off where the arc does; leave out "pathSetOff"`,
+      );
+    }
+    movement = aroundPartner(
+      direction,
+      distance,
+      before,
+      turnDegrees(move.turn),
+      where,
+    );
   } else if (move.path !== undefined) {
     if (air || distance === 0) {
       throw new FigureError(
@@ -658,7 +676,13 @@ export function applyMove(
       ? { footDirection: normalizeDegrees(after + turnDegrees(move.pointing)) }
       : {}),
     ...(move.swivel !== undefined ? { swivel: move.swivel } : {}),
-    ...(move.bodyArc === undefined ? {} : { bodyArc: move.bodyArc }),
+    // Going round the partner, the body goes round with the foot unless
+    // the step says otherwise.
+    ...(move.bodyArc === undefined
+      ? move.path === "around the partner" && targetWeight > 0
+        ? { bodyArc: true }
+        : {}
+      : { bodyArc: move.bodyArc }),
     ...(chestTurn !== 0 ? { chestTurn } : {}),
     ...(lean.forward !== 0 || lean.right !== 0 ? { lean } : {}),
     ...(head.turn !== 0 || head.tilt !== 0 ? { head } : {}),
@@ -830,6 +854,47 @@ function aroundStandingFoot(
     curvature: (clockwise ? 1 : -1) / radius,
     arcLength: (radius * sweep) / RAD_TO_DEG,
     setOff: normalizeDegrees(heading - facing + 180) - 180,
+  };
+}
+
+/**
+ * The arc for `path: "around the partner"`: walking round the partner,
+ * the foot's direction turns with the body, so its route is the circular
+ * arc from where it sets off to where it lands whose direction turns
+ * through the step's whole turn (the arc bodyArcOffset gives the body
+ * with `bodyArc: true`). Turning right it sets off half the turn left of
+ * the straight line and bulges to that side, with the centre on the
+ * right, round which the couple turns.
+ *
+ * For a chord of length c and a turn φ, the circle's radius is
+ * c / (2 sin(φ/2)) and the arc is φ of it. The result is an ordinary
+ * Movement arc, so playback, trails and storage need nothing new.
+ */
+function aroundPartner(
+  direction: number,
+  distance: number,
+  facing: number,
+  turn: number,
+  where: string,
+): Movement {
+  if (turn === 0) {
+    throw new FigureError(
+      `${where}: "around the partner" goes round the way the couple turns, so the step needs a \`turn\``,
+    );
+  }
+  const sweep = Math.abs(turn);
+  if (sweep >= 360) {
+    throw new FigureError(
+      `${where}: "around the partner" can't go a whole turn round in one step`,
+    );
+  }
+  const half = (sweep / 2) * DEG_TO_RAD;
+  const radius = distance / (2 * Math.sin(half));
+  return {
+    type: "arc",
+    curvature: (turn > 0 ? 1 : -1) / radius,
+    arcLength: radius * sweep * DEG_TO_RAD,
+    setOff: normalizeDegrees(direction - turn / 2 - facing + 180) - 180,
   };
 }
 
