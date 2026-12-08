@@ -44,9 +44,6 @@ const NOT_YET: Record<string, Partial<Record<Partner, number>>> = {
   "Promenade Sway and Oversway (whisk ending)": { lead: -0.056 },
   // The crosses on counts 3 and 4: shins 3.0 and 4.2 cm.
   "Weave from Promenade Position (book)": { lead: -0.031, follow: -0.043 },
-  // The whisk's cross behind: shins 2.7 cm.
-  Whisk: { lead: -0.028, follow: -0.028 },
-  "Back Whisk": { lead: -0.028, follow: -0.028 },
   // His step 1 closing across: thighs 2.4 cm.
   "Five Step": { lead: -0.025 },
 };
