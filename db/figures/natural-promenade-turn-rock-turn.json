@@ -1,0 +1,245 @@
+{
+  "$schema": "../figure.schema.json",
+  "name": "Natural Promenade Turn and Rock Turn",
+  "style": "tango",
+  "time": "2/4",
+  "slow": 1,
+  "notes": "Owner's choice: the book's Natural Promenade Turn (1-4) and Rock Turn (2-7) as one figure, from tango promenade to closed, about 3/4 turn right. The owner says most of the turn is on the pivot. Provisional: RF forward 1/8, a 3/8 couple pivot with the free feet held, side step 1/8 and no turn on the rock, then 1/4 left; step sizes fitted to the checks. Open: his left on count 3 and on the side step, and her held right in the pivot, take wide routes round the feet.",
+  "start": "tango promenade",
+  "steps": [
+    {
+      "beat": 1,
+      "lead": {
+        "go": {
+          "forward": 0.2983990616607001,
+          "right": -0.29839906166069996
+        },
+        "label": "to side"
+      },
+      "follow": {
+        "go": {
+          "forward": 0.08412418504199999,
+          "right": 0.26163594120419986
+        },
+        "label": "to side"
+      }
+    },
+    {
+      "beat": 2,
+      "lead": {
+        "go": {
+          "forward": 0.6718483758531,
+          "right": -0.8130615792887
+        },
+        "cross": true,
+        "label": "forward and across in CBMP"
+      },
+      "follow": {
+        "go": {
+          "forward": 0.6642787375133864,
+          "right": 0.5981315804449502
+        },
+        "pointing": {
+          "right": "1/8"
+        },
+        "cross": true,
+        "label": "forward and across in CBMP",
+        "path": "around the front"
+      }
+    },
+    {
+      "beat": 2.5,
+      "lead": {
+        "go": {
+          "forward": 0.8222458694658071,
+          "right": 0.22957701869541666
+        },
+        "turn": {
+          "right": "3/8"
+        },
+        "path": "around the standing foot, then the partner",
+        "label": "to side and slightly back, turning",
+        "bodyArc": false
+      },
+      "follow": {
+        "go": {
+          "forward": 0.027076991895037584,
+          "right": 0.31253517736033276
+        },
+        "turn": {
+          "right": "1/8"
+        },
+        "label": "forward between his feet, turning",
+        "path": "around the back"
+      },
+      "hold": "pivot"
+    },
+    {
+      "beat": 3,
+      "hold": "pivot",
+      "lead": {
+        "go": {
+          "forward": 0.3474575701171505,
+          "right": -0.266795529237846
+        },
+        "turn": {
+          "right": "1/8"
+        },
+        "label": "forward between her feet",
+        "cross": true
+      },
+      "follow": {
+        "go": {
+          "forward": -0.18575062926232722,
+          "right": -0.3719384639879434
+        },
+        "turn": {
+          "right": "1/8"
+        },
+        "label": "back"
+      }
+    },
+    {
+      "beat": 3.5,
+      "both": "pivot",
+      "turn": {
+        "right": "3/8"
+      },
+      "hold": "pivot",
+      "cross": true,
+      "label": {
+        "lead": "pivot",
+        "follow": "pivot"
+      }
+    },
+    {
+      "beat": 3.5,
+      "lead": {
+        "go": {
+          "forward": -0.6341465917525033,
+          "right": -0.44371721903384137
+        },
+        "foot": "L",
+        "weight": false,
+        "label": "held back, turning with the body"
+      },
+      "hold": "pivot"
+    },
+    {
+      "beat": 3.5,
+      "follow": {
+        "go": {
+          "forward": 0.29935263961969555,
+          "right": 0.5862889053193006
+        },
+        "foot": "R",
+        "weight": false,
+        "label": "held forward, turning with the body",
+        "path": "around the front",
+        "pathSetOff": -30
+      },
+      "hold": "pivot"
+    },
+    {
+      "beat": 4,
+      "lead": {
+        "go": {
+          "forward": 0.6125538054781896,
+          "right": -0.42344429568217423
+        },
+        "turn": {
+          "right": "1/8"
+        },
+        "label": "to side and slightly back, turning",
+        "path": "around the back",
+        "swivel": "middle"
+      },
+      "follow": {
+        "go": {
+          "forward": -0.6342086189365822,
+          "right": -0.13550930221896362
+        },
+        "turn": {
+          "right": "1/8"
+        },
+        "label": "to side and slightly forward, turning",
+        "path": "around the standing foot",
+        "swivel": "middle"
+      },
+      "hold": "pivot"
+    },
+    {
+      "beat": 4.5,
+      "both": "in place",
+      "label": {
+        "lead": "transfer weight forward to the right",
+        "follow": "transfer weight back to the left"
+      },
+      "hold": "pivot"
+    },
+    {
+      "beat": 5,
+      "both": {
+        "forward": -0.12510557114730553,
+        "right": -0.013281353469367894
+      },
+      "label": {
+        "lead": "back, small step",
+        "follow": "forward, small step"
+      }
+    },
+    {
+      "beat": 6,
+      "lead": {
+        "go": {
+          "forward": -0.2721918792787904,
+          "right": -0.21965408351597657
+        },
+        "label": "back",
+        "earlySetOff": false,
+        "path": "around the back",
+        "pathSetOff": 150
+      },
+      "follow": {
+        "go": {
+          "forward": 0.24784616206901625,
+          "right": 0.1370273397439163
+        },
+        "label": "forward",
+        "earlySetOff": false
+      }
+    },
+    {
+      "beat": 6.5,
+      "both": {
+        "forward": -0.5996265504109927,
+        "right": 0.18010764755704622
+      },
+      "turn": {
+        "left": "1/4"
+      },
+      "label": {
+        "lead": "to side and slightly forward, turning",
+        "follow": "to side and slightly back, turning"
+      }
+    },
+    {
+      "beat": 7,
+      "both": "close",
+      "duration": 1,
+      "label": "close"
+    }
+  ],
+  "expectBeats": 7,
+  "expectEnd": {
+    "stance": "closed",
+    "turned": {
+      "right": "5/8"
+    },
+    "leadStandingOn": "R",
+    "moved": {
+      "forward": -0.504,
+      "right": -0.43
+    }
+  }
+}
