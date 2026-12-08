@@ -504,13 +504,20 @@ the owner before building more on top of them.
   means a forward turning step is the follow's mirror of it. A `both`
   turn on the spot, a weight change in place or a pivot, is allowed
   (owner's choice, 2026-12-07, for the Rock Turn's rock and the Natural
-  Promenade Turn's pivot): the feet stay put and the couple turns round
-  the point between the two feet carrying the weight (or `turnCentre`),
-  taken in the bodies as a pelvis offset (`bodyOffset`) that keeps the
-  partners exactly in hold; the pair isn't re-placed, so its next
-  mirrored travelling step places it for the whole turn. Provisional:
-  real dancers share this between the hips, a flex in the hold and the
-  feet swivelling, and the default centre is a judgement call. A `both`
+  Promenade Turn's pivot): the couple turns round the point between the
+  step's two feet (his foot and her other one, or `turnCentre`), and
+  both feet go round it with the couple on an arc (`orbitMovement`), on
+  the step's own count (`earlySetOff: false`), turning by everything the
+  pair owes the couple's facing; the pair is then placed for the new
+  facing. Her foot keeps its place from his through the turn, as
+  interlocked feet either side of a real couple's axis do; feet kept on
+  their spots would swing her round beside him (half a turn puts her on
+  his other side). A pivot foot so moves under the weight, which the
+  one-foot-slides test counts as turning, not sliding
+  (`turnsWithCouple`, owner's decision, 2026-12-08). Provisional: real
+  dancers keep the two feet nearly together, so they move only a
+  little; here they're at least 10 cm apart, and the default centre is
+  a judgement call. A `both`
   turn on a close is allowed (owner's option A, 2026-11-17): the bodies
   turn on the close, as a chart's "1/8 between 2 and 3", but the feet
   were already placed for it.

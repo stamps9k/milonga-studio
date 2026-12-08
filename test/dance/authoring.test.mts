@@ -16,6 +16,7 @@ import type {
   StepRow,
 } from "../../src/libs/dance/authoring.mts";
 import type { Pose } from "../../src/libs/dance/pose.mts";
+import type { Foot } from "../../src/libs/dance/step.mts";
 import { poseAtBeat } from "../../src/libs/dance/fold.mts";
 import { assessJoin } from "../../src/libs/dance/join.mts";
 
@@ -352,73 +353,68 @@ test("both: turnCentre needs `both`, a turn and a step on the floor", () => {
   );
 });
 
-test("both: a turn on the spot (in place or a pivot) keeps the feet and turns the couple's bodies round the point between them", () => {
+test("both: a turn on the spot (in place or a pivot) turns the pair of feet on it round the point between them", () => {
   // A rock with turn (forward, then back onto the free foot turning an
   // eighth) and a pivot (forward, then turning an eighth on that foot).
-  // The feet stay where they are; each body is carried round the point
-  // between the two weighted feet, so the follow stays exactly where
-  // closed hold puts her from the lead (the hold check runs too).
+  // The step's foot of each partner (his foot and her other one) goes
+  // round the point between them, so the follow's foot keeps its place
+  // from the lead's, turned an eighth with the couple, and the bodies
+  // over them stay in hold (the hold check runs too).
   for (const action of ["in place", "pivot"] as const) {
     const turned = figure(
       [
         { both: "forward", by: 0.4, length: "Q" },
-        // Turning flat ("middle") keeps each foot's centre exactly where
-        // it was; a swivel on the ball shifts it a little, as in any turn.
-        {
-          both: action,
-          turn: { right: 1 / 8 },
-          swivel: "middle",
-          length: "Q",
-        },
+        { both: action, turn: { right: 1 / 8 }, length: "Q" },
       ],
       { skipChecks: undefined },
     );
-    const before = poseAtBeat(
-      {
-        ...turned,
-        id: "t",
-        steps: turned.steps.map((step, index) => ({
-          ...step,
-          id: String(index),
-        })),
-      },
-      1,
-    );
+    const playable = {
+      ...turned,
+      id: "t",
+      steps: turned.steps.map((step, index) => ({
+        ...step,
+        id: String(index),
+      })),
+    };
+    const before = poseAtBeat(playable, 1);
     const end = turned.endPose;
-    const weighted = (pose: Pose, partner: "lead" | "follow") =>
-      pose[partner].left.weight > pose[partner].right.weight ? "left" : "right";
-    const body = (pose: Pose, partner: "lead" | "follow") => {
-      const foot = pose[partner][weighted(pose, partner)].position;
-      return {
-        x: foot.x + (pose[partner].bodyOffset?.x ?? 0),
-        y: foot.y + (pose[partner].bodyOffset?.y ?? 0),
-      };
+    const leadFoot = turned.steps[2].foot;
+    const followFoot = turned.steps[3].foot;
+    assert.equal(followFoot, leadFoot === "left" ? "right" : "left");
+    const at = (pose: Pose, partner: "lead" | "follow", foot: Foot) =>
+      pose[partner][foot].position;
+    // The follow's foot from the lead's, turned an eighth clockwise.
+    const was = {
+      x: at(before, "follow", followFoot).x - at(before, "lead", leadFoot).x,
+      y: at(before, "follow", followFoot).y - at(before, "lead", leadFoot).y,
     };
-    for (const partner of ["lead", "follow"] as const) {
-      const foot = weighted(end, partner);
-      // The foot carrying the weight at the end was already on the floor.
-      const was =
-        action === "pivot"
-          ? before[partner][foot].position
-          : turned.startPose[partner][foot].position;
-      pointClose(end[partner][foot].position, [was.x, was.y]);
-    }
-    // The offset between the bodies is the one closed hold gives between
-    // those two feet, turned an eighth with the couple.
-    const lead = end.lead[weighted(end, "lead")].position;
-    const follow = end.follow[weighted(end, "follow")].position;
     const c = Math.SQRT1_2;
-    const apart = { x: follow.x - lead.x, y: follow.y - lead.y };
-    const bodies = {
-      x: body(end, "follow").x - body(end, "lead").x,
-      y: body(end, "follow").y - body(end, "lead").y,
+    const now = {
+      x: at(end, "follow", followFoot).x - at(end, "lead", leadFoot).x,
+      y: at(end, "follow", followFoot).y - at(end, "lead", leadFoot).y,
     };
-    pointClose(bodies, [apart.x * c + apart.y * c, -apart.x * c + apart.y * c]);
-    // Each body moves the same distance, round the point between them.
-    const moved = (partner: "lead" | "follow") =>
-      Math.hypot(end[partner].bodyOffset!.x, end[partner].bodyOffset!.y);
-    assert.ok(Math.abs(moved("lead") - moved("follow")) < 1e-9, action);
-    assert.ok(moved("lead") > 0.01, action);
+    pointClose(now, [was.x * c + was.y * c, -was.x * c + was.y * c]);
+    // Both go round the same point, the middle between them, which
+    // stays put: the feet move the same distance on arcs.
+    const middle = (pose: Pose) => ({
+      x: (at(pose, "lead", leadFoot).x + at(pose, "follow", followFoot).x) / 2,
+      y: (at(pose, "lead", leadFoot).y + at(pose, "follow", followFoot).y) / 2,
+    });
+    pointClose(middle(end), [middle(before).x, middle(before).y]);
+    for (const index of [2, 3]) {
+      const movement = turned.steps[index].movement;
+      assert.equal(movement.type, "arc", action);
+      if (movement.type === "arc") {
+        assert.ok(movement.curvature > 0, action);
+        assert.ok(
+          Math.abs(movement.curvature * movement.arcLength - Math.PI / 4) <
+            1e-9,
+          action,
+        );
+      }
+      // No body offset: the bodies are over their feet.
+      assert.equal(turned.steps[index].bodyOffset, undefined, action);
+    }
   }
 });
 
