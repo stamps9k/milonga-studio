@@ -164,7 +164,33 @@ function behindThenRound(go: object, turn: string, extra: object = {}) {
   );
 }
 
-test('"around the standing foot, then the partner": circles the standing foot, then curves round to where the step lands', () => {
+/** His left foot's route on `figure`'s step `index`, sampled 96 times
+ *  from `start`, and how close it comes to `pivot`; every sample at
+ *  least `radius` from it. */
+function closestApproach(
+  movement: ReturnType<typeof behindThenRound>["steps"][number]["movement"],
+  start: { x: number; y: number },
+  pivot: { x: number; y: number },
+  radius: number,
+): number {
+  let closest = Infinity;
+  for (let i = 0; i <= 96; i++) {
+    const point = movementPointAt(start, 0, movement, i / 96);
+    const from = Math.hypot(point.x - pivot.x, point.y - pivot.y);
+    assert.ok(from >= radius - 1e-9, `inside the circle at ${i / 96}`);
+    closest = Math.min(closest, from);
+  }
+  return closest;
+}
+
+/** The ball of his right foot (0.1 m right of centre) once it has turned
+ *  3/8 right with the body: 6 cm ahead of its middle, heading 135°. */
+const BALL = {
+  x: 0.1 + 0.06 * Math.sin((135 * Math.PI) / 180),
+  y: 0.06 * Math.cos((135 * Math.PI) / 180),
+};
+
+test('"around the standing foot, then the partner": circles the standing foot\'s ball, then curves round to where the step lands', () => {
   const go = { forward: -0.1, right: 0.5 };
   const route = behindThenRound(go, "3/8");
   const straight = defineFigure(
@@ -188,27 +214,65 @@ test('"around the standing foot, then the partner": circles the standing foot, t
   const movement = route.steps[0].movement;
   assert.equal(movement.type, "arc");
   if (movement.type !== "arc") return;
-  assert.equal(movement.then?.length, 1);
-  const second = movement.then![0];
-  // Both pieces curve clockwise, the way the couple turns.
-  assert.ok(movement.curvature > 0 && second.curvature > 0);
-  // The first piece is the circle round the standing foot: the left foot
-  // starts 0.2 m from the right, so it circles at that radius.
-  assert.ok(Math.abs(movement.curvature - 1 / 0.2) < 1e-9);
-
-  const standing = { x: 0.1, y: 0 };
-  const length = arcRouteLength(movement);
-  const firstShare = movement.arcLength / length;
+  // The left foot starts closer to the ball than the passing radius, so
+  // it circles at its own distance with no way in, then goes out round
+  // the partner: both pieces clockwise, the way the couple turns.
   const start = { x: -0.1, y: 0 };
-  for (let i = 0; i <= 48; i++) {
-    const progress = i / 48;
-    const point = movementPointAt(start, 0, movement, progress);
-    const fromStanding = Math.hypot(point.x - standing.x, point.y - standing.y);
-    if (progress <= firstShare)
-      assert.ok(Math.abs(fromStanding - 0.2) < 1e-9, `circle at ${progress}`);
-    else assert.ok(fromStanding >= 0.2 - 1e-9, `clear at ${progress}`);
-  }
+  const radius = Math.hypot(start.x - BALL.x, start.y - BALL.y);
+  assert.equal(movement.then?.length, 1);
+  assert.ok(Math.abs(movement.curvature - 1 / radius) < 1e-9);
+  assert.ok(movement.then![0].curvature > 0);
+  closestApproach(movement, start, BALL, radius);
   assert.equal(route.steps[0].bodyArc, true);
+});
+
+test('"around the standing foot, then the partner": a foot starting further out draws in to pass just clear of the heel', () => {
+  // His left first goes back and out, without weight, so it starts the
+  // route about 40 cm from his right foot.
+  const route = defineFigure(
+    parseFigureDefinition(
+      {
+        name: "Back then round",
+        style: "waltz",
+        time: "3/4",
+        notes: "test",
+        skipChecks: ["hold", "partner spacing", "crossed feet", "own feet"],
+        steps: [
+          {
+            beat: 1,
+            lead: {
+              go: { forward: -0.3, right: -0.15 },
+              foot: "L",
+              weight: false,
+            },
+          },
+          {
+            beat: 2,
+            lead: {
+              go: { forward: 0.8, right: 0.4 },
+              foot: "L",
+              turn: { right: "3/8" },
+              path: "around the standing foot, then the partner",
+            },
+          },
+        ],
+        expectBeats: 3,
+      },
+      "test",
+    ),
+  );
+  const movement = route.steps[1].movement;
+  assert.ok(movement.type === "arc");
+  // A way in, the circle and the way out.
+  assert.equal(movement.then?.length, 2);
+  // The circle is just clear of the heel whichever way the passing foot
+  // points: the heel's 19 cm behind the ball, plus half a footprint
+  // (13 cm) and 5 mm.
+  const radius = 0.13 + 0.06 + 0.13 + 0.005;
+  assert.ok(Math.abs(movement.then![0].curvature - 1 / radius) < 1e-9);
+  const start = { x: -0.25, y: -0.3 };
+  const closest = closestApproach(movement, start, BALL, radius);
+  assert.ok(Math.abs(closest - radius) < 1e-9);
 });
 
 test('"around the standing foot, then the partner": needs a turn, and chooses its own set-off', () => {
@@ -292,5 +356,10 @@ test('"around the standing foot, then the partner": a foot landed short for a sw
   assert.equal(movement.curvature, swivelFree.curvature);
   assert.equal(movement.arcLength, swivelFree.arcLength);
   assert.equal(movement.setOff, swivelFree.setOff);
-  assert.notEqual(movement.then?.[0].curvature, swivelFree.then?.[0].curvature);
+  const pieces = movement.then!;
+  const freePieces = swivelFree.then!;
+  assert.equal(pieces.length, freePieces.length);
+  const last = pieces.length - 1;
+  assert.deepEqual(pieces.slice(0, last), freePieces.slice(0, last));
+  assert.notEqual(pieces[last].curvature, freePieces[last].curvature);
 });

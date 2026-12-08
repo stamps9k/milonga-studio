@@ -48,6 +48,7 @@ export {
   footEase,
   swivelStandingFoot,
   SWIVEL_POINT_AHEAD,
+  DEFAULT_SWIVEL_POINT,
   swivelShift,
   standingShare,
   standingSwivelShift,
