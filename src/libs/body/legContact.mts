@@ -131,6 +131,20 @@ function legGap(
   return gap;
 }
 
+/**
+ * How far apart a dancer's own two legs are, surface to surface, in
+ * metres (negative where they pass into each other): the closest pair of
+ * the left leg's thigh and shin against the right leg's. Crossed legs
+ * (a whisk, a cruzada, a CBMP step) cross one in front of the other, so
+ * they should touch at most; test/body/ownLegs.test.mts holds every
+ * figure to that.
+ */
+export function ownLegGap(skeleton: PartnerSkeleton): number {
+  const right = legCapsules(skeleton, "right");
+  const [thigh, shin] = legCapsules(skeleton, "left");
+  return legGap(thigh.a, thigh.b, shin.b, right);
+}
+
 /** The knee swung `degrees` round the hip-ankle line (positive turns it
  *  clockwise looking from the hip down the leg). */
 function swungKnee(

@@ -59,7 +59,9 @@ frontend and a small Express + SQLite API.
   `legContact.mts` keeps the partners' legs from passing through each
   other: where they would, a knee swings sideways round its hip-ankle line
   (hips and feet stay put), and `test/body/legContact.test.mts` checks every
-  figure. `solveSkeleton` takes the figure's hold (`holdForStyle`; the 3D
+  figure. `test/body/ownLegs.test.mts` holds each dancer's own two legs to
+  brushing at most where they cross (`ownLegGap`, 1 cm), with the figures
+  that don't yet listed for review. `solveSkeleton` takes the figure's hold (`holdForStyle`; the 3D
   renderer passes the style of the figure at the current beat). In both
   holds his right arm wraps round her side under her left arm and hers
   lies along it; ballroom tango's hold is more compact, keeps the knees
