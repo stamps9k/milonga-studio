@@ -254,13 +254,46 @@ test("seed: only a free-foot follow overlaps the other foot's supporting action"
   }
 });
 
+/** Where an arc step's circle is centred, from where its foot starts. */
+function arcCentre(figure: Figure, step: Figure["steps"][number]) {
+  if (step.movement.type !== "arc") return undefined;
+  const before = poseAtBeat(figure, step.beat - 1)[step.partner];
+  const start = before[step.foot].position;
+  const heading =
+    ((before.orientation + (step.movement.setOff ?? 0) + 90) * Math.PI) / 180;
+  return {
+    x: start.x + Math.sin(heading) / step.movement.curvature,
+    y: start.y + Math.cos(heading) / step.movement.curvature,
+  };
+}
+
+/** Whether a step is one partner's half of a couple turn on the spot:
+ *  its arc goes round the same point as the other partner's step on the
+ *  same count. */
+function turnsWithCouple(figure: Figure, step: Figure["steps"][number]) {
+  const centre = arcCentre(figure, step);
+  if (centre === undefined) return false;
+  return figure.steps.some((other) => {
+    if (other.partner === step.partner || other.beat !== step.beat)
+      return false;
+    const theirs = arcCentre(figure, other);
+    return (
+      theirs !== undefined &&
+      Math.hypot(theirs.x - centre.x, theirs.y - centre.y) < 1e-6
+    );
+  });
+}
+
 test("seed: every step moves a foot the partner isn't standing on", async (t) => {
   // Provisional check, not a confirmed dance rule: a travelling step
   // has to be taken with the free foot, since the foot carrying all of
   // a partner's weight can't leave the floor. Zero-distance steps
   // (weight changes and pivots) are exempt, because they don't lift the
   // foot. This is the rule db/seed.mts uses to choose which foot each
-  // figure starts with.
+  // figure starts with. A couple turn on the spot is exempt too: its two
+  // feet stay on the floor and go round the couple's centre together
+  // (see defineFigure), so each is an arc round the same point as the
+  // partner's step on the same count.
   for (const figure of figures) {
     await t.test(figure.name, () => {
       for (const step of figure.steps) {
@@ -268,6 +301,7 @@ test("seed: every step moves a foot the partner isn't standing on", async (t) =>
         const travels =
           step.movement.type === "arc" || step.movement.distance > 0;
         if (!travels) continue;
+        if (turnsWithCouple(figure, step)) continue;
         const before = poseAtBeat(figure, step.beat - 1)[step.partner];
         assert.ok(
           before[step.foot].weight < 1 - 1e-9,
