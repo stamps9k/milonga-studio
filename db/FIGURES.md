@@ -145,11 +145,11 @@ A turn on a `both` close needs a mirrored travelling step before it.
 
 A turn on a `both` step on the spot, a weight change in place (a rock with
 turn, such as the Rock Turn's "transfer weight to RF, 1/8 turn") or a pivot,
-keeps both feet where they stand and turns the couple in the bodies: each body
-is carried round the point between the two feet carrying the weight (or the
-row's `"turnCentre"`), so the partners end the step exactly in hold, with the
-hips a little off their feet. The next mirrored travelling step of that pair
-of feet places them for the whole turn, and the bodies come back over the feet:
+turns the couple round the point between the step's two feet (his foot and
+her other one, or the row's `"turnCentre"`): both feet go round that point
+with the couple, on the step's own count, as interlocked feet do in a pivot.
+Her foot keeps its place from his, turned with the couple, so the partners end
+the step in hold with the bodies over their feet:
 
 ```json
 { "both": "in place", "turn": { "right": "1/8" }, "length": "Q" }
