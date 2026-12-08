@@ -129,8 +129,8 @@
       },
       "follow": {
         "go": {
-          "forward": -0.0615,
-          "right": -0.276
+          "forward": -0.06180193459556267,
+          "right": -0.276777110352524
         },
         "turn": {
           "right": "1/8"
@@ -142,8 +142,8 @@
       "label": "uncross to the side into promenade, no weight",
       "lead": {
         "go": {
-          "forward": 0.362757,
-          "right": -0.295709
+          "forward": 0.36276651735903825,
+          "right": -0.2956823275446005
         },
         "turn": {
           "right": "1/16"
