@@ -164,6 +164,8 @@
         "footwork": "HT",
         "cross": true,
         "label": "forward in CBMP, outside partner",
+        "path": "around the front",
+        "pathSetOff": -72,
         "bodyOffset": {
           "forward": 0.007374994797755622,
           "right": -0.0012981769705717044

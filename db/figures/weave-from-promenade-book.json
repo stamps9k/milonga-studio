@@ -145,7 +145,7 @@
         "cross": true,
         "label": "forward in CBMP, outside partner",
         "path": "around the front",
-        "pathSetOff": -30
+        "pathSetOff": -40
       }
     },
     {
