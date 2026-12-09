@@ -165,14 +165,6 @@ function partnerLegsMoved(
   return moved;
 }
 
-/**
- * Figures whose legs press in further than the contact allowance for
- * now, with how much further (metres), until they are refitted: the
- * Back Corté's first step, quicker under tango's staccato timing
- * (stepActionShare).
- */
-const NOT_YET = new Map([["Back Corté", 0.002]]);
-
 test("every figure: partners' legs at most touch, with knees sliding smoothly", () => {
   // How far a knee is moved from its natural bend may change between
   // samples 1/128 beat apart (under 10 ms at the fastest default tempo)
@@ -198,7 +190,7 @@ test("every figure: partners' legs at most touch, with knees sliding smoothly", 
         const couple = solveSkeleton(pose, DEFAULT_PROPORTIONS, hold);
         const gap = partnerLegGap(couple);
         assert.ok(
-          gap >= -contact - (NOT_YET.get(figure.name) ?? 0) - 1e-6,
+          gap >= -contact - 1e-6,
           `${figure.name}: legs press in ${gap} m at beat ${beat}`,
         );
         const shifts = (["lead", "follow"] as const).flatMap((partner) => {

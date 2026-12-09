@@ -28,15 +28,6 @@ const SAMPLE = 1 / 16;
  */
 const MAX_HIP_DROP = 0.16;
 
-/**
- * Figures whose hips sink further for now, with how far, until they are
- * refitted. Her second walk in Two Walks and Progressive Link is a 69 cm
- * stride, long for tango; with tango's staccato timing (stepActionShare)
- * her body arrives over her front foot while the back foot is held back
- * until her next step.
- */
-const NOT_YET = new Map([["Two Walks and Progressive Link", 0.21]]);
-
 const figures: Figure[] = loadFigures().map((figure) => ({
   ...figure,
   id: figure.name,
@@ -77,8 +68,8 @@ test("figures: the hips never sink further than an ordinary step needs", async (
     await t.test(figure.name, () => {
       const { drop, beat, partner } = worstAlong(figure).worstDrop;
       assert.ok(
-        drop <= (NOT_YET.get(figure.name) ?? MAX_HIP_DROP),
-        `the ${partner}'s hips sink ${drop.toFixed(2)} m at beat ${beat.toFixed(2)} to reach the feet (at most ${NOT_YET.get(figure.name) ?? MAX_HIP_DROP})`,
+        drop <= MAX_HIP_DROP,
+        `the ${partner}'s hips sink ${drop.toFixed(2)} m at beat ${beat.toFixed(2)} to reach the feet (at most ${MAX_HIP_DROP})`,
       );
     });
   }

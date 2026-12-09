@@ -4,17 +4,20 @@
   "style": "tango",
   "time": "2/4",
   "slow": 1,
-  "notes": "Owner's description: walk forward slow, slow; then quick, quick into promenade. Walks and Progressive Link as in the book (the owner's video matches): on the first quick he steps forward in CBMP and she back; on the second his right foot lands beside and slightly behind his left with little travel, while she steps to the side turning 1/4 right into promenade. He doesn't turn. Walks are straight (real tango walks curve gradually left), with no rise. Provisional: step sizes, and her back step setting off just right of straight back, past his right foot. 2/4: a slow is one beat.",
+  "notes": "Owner's description: walk forward slow, slow; then quick, quick into promenade. Walks and Progressive Link as in the book (the owner's video matches): on the first quick he steps forward in CBMP and she back; on the second his right foot lands beside and slightly behind his left with little travel, while she steps to the side turning 1/4 right into promenade. He doesn't turn. Walks are straight (real ones curve gradually left), with no rise. Her walks match his. Provisional: step sizes, and her back step setting off just right of straight back, past his right foot. 2/4: a slow is one beat.",
   "steps": [
     {
-      "both": "forward",
-      "by": 0.46,
-      "foot": "L",
-      "length": "S",
-      "label": {
-        "lead": "walk forward",
-        "follow": "walk back"
-      }
+      "lead": {
+        "go": "forward",
+        "by": 0.46,
+        "label": "walk forward"
+      },
+      "follow": {
+        "go": "back",
+        "by": 0.61,
+        "label": "walk back"
+      },
+      "length": "S"
     },
     {
       "lead": {
@@ -26,7 +29,7 @@
       },
       "follow": {
         "go": "back",
-        "by": 1.07,
+        "by": 1.03,
         "label": "walk back"
       },
       "length": "S"
@@ -42,7 +45,7 @@
       },
       "follow": {
         "go": {
-          "forward": -1,
+          "forward": -0.85,
           "right": -0.1499999999999999
         },
         "path": "around the front",
@@ -61,7 +64,7 @@
       },
       "follow": {
         "go": {
-          "forward": -0.2379898987322333,
+          "forward": -0.2779898987322333,
           "right": -0.3894112549695428
         },
         "turn": {
