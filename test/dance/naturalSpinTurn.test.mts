@@ -196,14 +196,16 @@ test("Underturned Natural Spin Turn: a bird shape over counts 4–5 (LF back cur
         "Partners stay roughly facing each other",
       );
       if (i / 256 >= 0.5 && i / 256 <= 1) {
-        // The pivot: all the weight on the LF, which doesn't move.
+        // The pivot: all the weight on the LF, to his left. It goes round
+        // the couple's centre with her RF (a couple pivot), so it moves a
+        // little; the stride back is measured where it lands.
         assert.equal(p.lead.left.weight, 1);
         const back = inStartFrame({
           x: p.lead.left.position.x - left0.x,
           y: p.lead.left.position.y - left0.y,
         });
         assert.ok(back.x < -0.15, "The pivot is to his left");
-        assert.ok(back.y < -0.45, "A full stride back");
+        if (i / 256 === 0.5) assert.ok(back.y < -0.45, "A full stride back");
       }
     }
     close(total, 225);
@@ -224,23 +226,30 @@ test("Underturned Natural Spin Turn: a bird shape over counts 4–5 (LF back cur
   );
   assert.ok(beside.x > 0.15 && beside.x < 0.3, `RF ${beside.x} to his right`);
   assert.ok(beside.y > 0 && beside.y < 0.2, `RF ${beside.y} in front`);
-  // She steps in between his feet and turns on the ball of her RF without
-  // moving it (the footprint's middle swings round the ball).
-  const ball = (beat: number) => {
-    const pose = poseAtBeat(spin, beat).follow,
-      h = (footHeading(pose, "right") * Math.PI) / 180,
-      { x, y } = pose.right.position;
+  // She steps in between his feet and they pivot together (a couple
+  // pivot): his LF and her RF go round the point between them, keeping
+  // their places from each other, so the interlocked feet don't slide into
+  // each other.
+  const pair = (beat: number) => {
+    const pose = poseAtBeat(spin, beat);
+    const his = pose.lead.left.position,
+      hers = pose.follow.right.position;
     return {
-      x: x + SWIVEL_POINT_AHEAD.ball * Math.sin(h),
-      y: y + SWIVEL_POINT_AHEAD.ball * Math.cos(h),
+      apart: Math.hypot(hers.x - his.x, hers.y - his.y),
+      middle: { x: (his.x + hers.x) / 2, y: (his.y + hers.y) / 2 },
     };
   };
-  const herBall = ball(0.5);
+  const start = pair(0.5);
   for (const beat of [0.6, 0.75, 1]) {
-    const b = ball(beat);
+    const now = pair(beat);
     assert.ok(
-      Math.hypot(b.x - herBall.x, b.y - herBall.y) < 0.01,
-      `her pivot moves at ${beat}`,
+      Math.abs(now.apart - start.apart) < 1e-6,
+      `pivot feet at ${beat}`,
+    );
+    assert.ok(
+      Math.hypot(now.middle.x - start.middle.x, now.middle.y - start.middle.y) <
+        1e-6,
+      `pivot centre moves at ${beat}`,
     );
   }
   const herPivot = poseAtBeat(spin, 0.5).follow.right.position;
@@ -259,15 +268,31 @@ test("Underturned Natural Spin Turn: a bird shape over counts 4–5 (LF back cur
   // The bird: the count-5 RF comes to rest where the start LF mirrors
   // across the pivot, on the line he started on, so both arms are the
   // same. It lands short and turns on its ball through count 6, so it
-  // comes to rest at the end of the figure.
+  // comes to rest at the end of the figure. The pivot is the ball of his
+  // LF where it lands; the couple pivot then carries the foot round the
+  // couple's centre with hers, so this holds to within 2 cm.
+  const landing = poseAtBeat(spin, 0.5).lead;
+  const ballAt = {
+    x:
+      landing.left.position.x +
+      SWIVEL_POINT_AHEAD.ball *
+        Math.sin((footHeading(landing, "left") * Math.PI) / 180),
+    y:
+      landing.left.position.y +
+      SWIVEL_POINT_AHEAD.ball *
+        Math.cos((footHeading(landing, "left") * Math.PI) / 180),
+  };
   const pivot = inStartFrame({
-      x: pivotEnd.lead.left.position.x - left0.x,
-      y: pivotEnd.lead.left.position.y - left0.y,
+      x: ballAt.x - left0.x,
+      y: ballAt.y - left0.y,
     }),
     rest = spin.endPose.lead.right.position,
     landed = inStartFrame({ x: rest.x - left0.x, y: rest.y - left0.y });
-  close(landed.x, 0);
-  close(landed.y, 2 * pivot.y);
+  assert.ok(Math.abs(landed.x) < 0.02, `bird across ${landed.x}`);
+  assert.ok(
+    Math.abs(landed.y - 2 * pivot.y) < 0.02,
+    `bird along ${landed.y} vs ${2 * pivot.y}`,
+  );
   // The arms curve: count 4 sets off straight back, count 5 arrives
   // heading straight down the line (the way he started backing), into
   // its landing at beat 1.65.

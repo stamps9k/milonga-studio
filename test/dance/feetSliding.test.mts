@@ -41,10 +41,13 @@ const STEPS_THROUGH: Record<
   // She steps through into the pivot, her left setting off as her right
   // lands between his feet, and out of it on count 5, her right brushing
   // in as her left lands. The pivot puts her feet close to his, so each
-  // step is longer than ordinary and the trailing foot can't wait.
+  // step is longer than ordinary and the trailing foot can't wait. Her
+  // brush sets off at 1.35, as his left turns on its ball beside her
+  // right, so the two feet slide together further there (owner's choice,
+  // 2026-12-09).
   "Underturned Natural Spin Turn (4–6)": [
     { partner: "follow", from: 0.33, to: 0.51, max: 0.27 },
-    { partner: "follow", from: 1.45, to: 1.67, max: 0.27 },
+    { partner: "follow", from: 1.35, to: 1.67, max: 0.36 },
   ],
 };
 

@@ -548,7 +548,14 @@ the owner before building more on top of them.
   (`turnsWithCouple`, owner's decision, 2026-12-08). Provisional: real
   dancers keep the two feet nearly together, so they move only a
   little; here they're at least 10 cm apart, and the default centre is
-  a judgement call. A `both`
+  a judgement call. Known limitation: through a shared pivot the
+  weight bears on the middle of each foot, where any other pivot keeps
+  it over the ball (`swivelSupport`). Keeping it over the ball instead
+  pulled the Natural Promenade Turn's bodies 9 cm together, since its
+  pivot feet point at each other, so it isn't done; the Underturned
+  Natural Spin Turn (4–6) sets its pivot's body offsets by hand instead.
+  A rule for where the weight sits in a pivot needs review against every
+  pivot figure, once there are more of them. A `both`
   turn on a close is allowed (owner's option A, 2026-11-17): the bodies
   turn on the close, as a chart's "1/8 between 2 and 3", but the feet
   were already placed for it.
