@@ -58,7 +58,12 @@ const arc = () =>
   });
 
 test("free-foot follows move independently while the support owns frame, rise, pelvis and weight", () => {
-  const driver = step({ id: "driver" }),
+  // The driver steps to the side (east), which keeps its count: a step
+  // forward would set its foot off a little late (STEP_LEAD_SHARE).
+  const driver = step({
+      id: "driver",
+      movement: { type: "straight", direction: 90, distance: 0.5 },
+    }),
     free = arc(),
     f = fixture([driver, free]);
   assert.equal(stepOverlapError(f.steps), undefined);
@@ -69,8 +74,8 @@ test("free-foot follows move independently while the support owns frame, rise, p
   assert.equal(p.bodyOffset, undefined);
   close(p.right.weight, 0.75);
   close(p.left.weight, 0.25);
-  close(p.right.position.x, 0.1);
-  close(p.right.position.y, 0.375);
+  close(p.right.position.x, 0.475);
+  close(p.right.position.y, 0);
   close(p.left.position.x, -0.1 + Math.SQRT1_2);
   close(p.left.position.y, -1 + Math.SQRT1_2);
   close(footHeading(p, "left"), 112.5);

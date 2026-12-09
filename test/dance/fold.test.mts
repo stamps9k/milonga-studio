@@ -616,25 +616,27 @@ test("figureFootTrails: negative curvature curves left (mirror of the positive q
 });
 
 test("poseAtBeat: footEasing changes how the foot travels, not where it goes or the weight", () => {
-  // The lead's left foot goes 0.4 north over one beat.
+  // The lead's left foot goes 0.4 to his left (west) over one beat: a
+  // side step, which keeps its count (a step forward or back sets off late
+  // or arrives early, STEP_LEAD_SHARE).
   const step = singleLeadStepFigure({
-    movement: { type: "straight", direction: 0, distance: 0.4 },
+    movement: { type: "straight", direction: 270, distance: 0.4 },
   });
   const eased = { footEasing: footEase };
   // A quarter of the way through the time, a steady foot has covered a
   // quarter of the way; an eased one has only just got going
   // (smoothstep(0.25) = 0.15625).
-  pointClose(poseAtBeat(step, 0.25).lead.left.position, { x: 0, y: 0.1 });
+  pointClose(poseAtBeat(step, 0.25).lead.left.position, { x: -0.1, y: 0 });
   pointClose(poseAtBeat(step, 0.25, eased).lead.left.position, {
-    x: 0,
-    y: 0.4 * 0.15625,
+    x: -0.4 * 0.15625,
+    y: 0,
   });
   // Halfway and at the end they agree.
   pointClose(poseAtBeat(step, 0.5, eased).lead.left.position, {
-    x: 0,
-    y: 0.2,
+    x: -0.2,
+    y: 0,
   });
-  pointClose(poseAtBeat(step, 1, eased).lead.left.position, { x: 0, y: 0.4 });
+  pointClose(poseAtBeat(step, 1, eased).lead.left.position, { x: -0.4, y: 0 });
   // The weight still moves steadily: on a straight step the foot is on
   // its straight line, so the steady body doesn't retime it.
   assert.ok(
@@ -1035,12 +1037,13 @@ test("poseAtBeat: a pointed foot turns as it travels, and the body completes the
     { follow: { go: "close", turn: { right: "1/8" } }, length: "Q" },
   ]);
   // Half way through the first step the body has turned 45. The foot,
-  // travelling linearly here, arrives three quarters of the way through
-  // the step (her left sets off for the close then), so it is two thirds
-  // of the way round: 90 of its 135.
+  // travelling linearly here, would arrive three quarters of the way
+  // through the step (her left sets off for the close then); a step back
+  // leads by a tenth of that (STEP_LEAD_SHARE), so it arrives at 0.675
+  // and is 20/27 of the way round: 100 of its 135.
   const midway = poseAtBeat(figure, 0.5).follow;
   assert.equal(midway.orientation, 225);
-  assert.equal(footHeading(midway, "right"), 270);
+  assert.ok(Math.abs(footHeading(midway, "right") - 280) < 1e-9);
   // Her left (pointing with her body before the step) swivels with it.
   assert.equal(footHeading(midway, "left"), 225);
 
@@ -1161,8 +1164,9 @@ test("poseAtBeat and trails: a walking foot curves in past the standing foot and
     [3.2, 3],
   ]);
   // Halfway round its route (both pieces are the same length here) the
-  // right foot is at the passing point.
-  pointClose(poseAtBeat(figure, 0.5).lead.right.position, { x: 0, y: 0.5 });
+  // right foot is at the passing point. A forward step sets off a tenth of
+  // its travel late (STEP_LEAD_SHARE), so that is at 0.55 of the beat.
+  pointClose(poseAtBeat(figure, 0.55).lead.right.position, { x: 0, y: 0.5 });
   pointClose(poseAtBeat(figure, 1).lead.right.position, { x: 0.1, y: 1 });
   // The trail draws the curve: it comes within PASSING_GAP of the left
   // foot, where a straight line would stay 0.2 away.

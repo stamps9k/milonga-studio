@@ -94,13 +94,17 @@ test("Cruzada: both partners stay in hold with flat rise, original facings and n
       close(p.follow.orientation, 180);
       close(p.lead.rise, 0);
       close(p.follow.rise, 0);
-      assert.equal(p.lead.bodyOffset, undefined);
-      assert.equal(p.follow.bodyOffset, undefined);
+
       assert.ok(
         Math.hypot(f.x - l.x - 0.1, f.y - l.y - 0.4) < 0.18,
         `Hold error at ${beat}`,
       );
     }
+  // No lasting shaping. (Partway through, a body offset can keep the body
+  // on the count while a foot steps forward late, STEP_LEAD_SHARE.)
+  const end = poseAtBeat(cruzada, 2);
+  assert.equal(end.lead.bodyOffset, undefined);
+  assert.equal(end.follow.bodyOffset, undefined);
 });
 
 test("Cruzada: complete footprints and all thigh/shin pairs clear through the cross", () => {

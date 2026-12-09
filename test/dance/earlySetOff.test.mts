@@ -7,6 +7,7 @@ import {
   figureDurationBeats,
   footEase,
   footTravelSpans,
+  STEP_LEAD_SHARE,
   poseAtBeat,
 } from "../../src/libs/dance/fold.mts";
 import { footHeading } from "../../src/libs/dance/pose.mts";
@@ -227,14 +228,20 @@ test("footTravelSpans: a foot that sets off early travels from then, and the foo
   const first = early.steps[0].duration;
   const second = early.steps[1].duration;
   const leaves = first - first / 4;
+  // Each walk is a step forward, so its foot also sets off a share of its
+  // travel late (STEP_LEAD_SHARE), after the body has started.
+  const late = (from: number, to: number) => ({
+    from: from + STEP_LEAD_SHARE * (to - from),
+    to,
+  });
   assert.deepEqual(footTravelSpans(early), [
-    { from: 0, to: leaves },
-    { from: leaves, to: first + second },
+    late(0, leaves),
+    late(leaves, first + second),
   ]);
   // Waiting, each foot travels over its own count.
   assert.deepEqual(footTravelSpans(walks(false)), [
-    { from: 0, to: first },
-    { from: first, to: first + second },
+    late(0, first),
+    late(first, first + second),
   ]);
 });
 

@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  bodyPosition,
   centerOfWeight,
   isStandingFoot,
 } from "../../src/libs/dance/weight.mts";
@@ -45,7 +46,7 @@ test("centerOfWeight: weights that don't sum to 1 are normalised, and no weight 
   assertPointClose(centerOfWeight(partner(0, 0)), { x: 0, y: 0.2 });
 });
 
-test("centerOfWeight: slides steadily from the old standing foot to the new one during a step", () => {
+test("bodyPosition: slides steadily from the old standing foot to the new one during a step", () => {
   // Lead stands on his right foot at (0.1, 0) and steps his left foot
   // from (-0.1, 0) to (-0.1, 0.4), taking the weight onto it.
   const forward: Figure = {
@@ -84,17 +85,18 @@ test("centerOfWeight: slides steadily from the old standing foot to the new one 
     endPose: {} as Figure["endPose"],
   };
 
-  assertPointClose(centerOfWeight(poseAtBeat(forward, 0).lead), {
+  assertPointClose(bodyPosition(poseAtBeat(forward, 0).lead), {
     x: 0.1,
     y: 0,
   });
-  // Halfway: the left foot is at (-0.1, 0.2) carrying half the weight,
-  // so the body is halfway between it and the right foot.
-  assertPointClose(centerOfWeight(poseAtBeat(forward, 0.5).lead), {
+  // Halfway: the body is halfway between the old standing foot and where
+  // the left foot lands. It keeps the step's count even though the foot,
+  // on a forward step, sets off a little late (STEP_LEAD_SHARE).
+  assertPointClose(bodyPosition(poseAtBeat(forward, 0.5).lead), {
     x: 0,
     y: 0.1,
   });
-  assertPointClose(centerOfWeight(poseAtBeat(forward, 1).lead), {
+  assertPointClose(bodyPosition(poseAtBeat(forward, 1).lead), {
     x: -0.1,
     y: 0.4,
   });
