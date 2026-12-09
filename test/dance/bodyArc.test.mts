@@ -144,12 +144,25 @@ test("bodyArc: left out, the body goes straight unless the partner turns the sam
       length: "S",
     },
   ];
-  const lead = (followTurn: "right" | "left") => {
+  const lead = (followTurn: "right" | "left", straight = false) => {
     const authored = defineFigure({
       name: "Arc",
       style: "test",
       time: "4/4",
-      steps: steps(followTurn),
+      steps: straight
+        ? [
+            {
+              ...steps(followTurn)[0],
+              lead: {
+                go: "forward",
+                by: 0.4,
+                turn: { right: "1/4" },
+                swivel: "middle",
+                bodyArc: false,
+              },
+            },
+          ]
+        : steps(followTurn),
       skipChecks: ["crossed feet", "own feet", "partner spacing", "hold"],
     });
     const f: Figure = {
@@ -160,10 +173,11 @@ test("bodyArc: left out, the body goes straight unless the partner turns the sam
         id: String(index),
       })),
     };
-    return poseAtBeat(f, figureDurationBeats(f) / 2).lead.bodyOffset;
+    return bodyPosition(poseAtBeat(f, figureDurationBeats(f) / 2).lead);
   };
-  // Turning together, the couple rotates and his body arcs.
-  assert.ok(lead("right") !== undefined);
+  // Against the same steps with `bodyArc: false`: turning together, the
+  // couple rotates and his body arcs.
+  assert.notDeepEqual(lead("right"), lead("right", true));
   // Turning apart (opening, say), it goes straight.
-  assert.equal(lead("left"), undefined);
+  assert.deepEqual(lead("left"), lead("left", true));
 });

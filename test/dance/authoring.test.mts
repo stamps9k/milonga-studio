@@ -883,13 +883,15 @@ test("partner spacing: a lead foot may not come within 10 cm of a follow foot", 
   // The lead's left foot goes 0.35 forward and 0.1 right, from (-0.1, 0)
   // straight at the follow's right foot at (0, 0.4) (she doesn't move).
   // The check reports the first moment it gets too close: seven eighths
-  // of the way, at (-0.0125, 0.30625), 0.095 short of her foot.
+  // of the way through the count, which for a forward step (setting off
+  // STEP_LEAD_SHARE of its travel late) is 31/36 of its travel, at
+  // (-0.0139, 0.3014), 0.0996 short of her foot.
   const treading: StepRow[] = [
     { lead: { forward: 0.35, right: 0.1 }, length: "Q" },
   ];
   assert.throws(
     () => figure(treading, { skipChecks: ["own feet", "hold"] }),
-    /at beat 1\.875 the lead's left foot and the follow's right foot are 0\.09 apart, centre to centre \(at least 0\.1 needed\)/,
+    /at beat 1\.875 the lead's left foot and the follow's right foot are 0\.10 apart, centre to centre \(at least 0\.1 needed\)/,
   );
   assert.doesNotThrow(() =>
     figure(treading, { skipChecks: ["partner spacing", "own feet", "hold"] }),

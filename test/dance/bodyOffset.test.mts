@@ -27,6 +27,23 @@ const figure: Figure = {
   id: "offset",
   steps: authored.steps.map((step, i) => ({ ...step, id: String(i) })),
 };
+// The same steps without the offset, for where the body would be anyway.
+const plainAuthored = defineFigure({
+  name: "Body placement",
+  style: "test",
+  time: "4/4",
+  start: "closed",
+  slow: 1,
+  steps: [
+    { both: "forward", by: 0.3, length: "S" },
+    { both: "forward", by: 0.3, length: "S" },
+  ],
+});
+const plain: Figure = {
+  ...plainAuthored,
+  id: "plain",
+  steps: plainAuthored.steps.map((step, i) => ({ ...step, id: String(i) })),
+};
 function close(actual: number, expected: number) {
   assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} != ${expected}`);
 }
@@ -40,8 +57,12 @@ test("bodyOffset: authoring uses each partner's facing and folding interpolates 
     [1.5, 0.04],
     [2, 0],
   ]) {
+    // Measured against the same steps without it: a forward step's foot
+    // sets off a little late (STEP_LEAD_SHARE), and the body offset also
+    // keeps the body on the step's count while it does.
     const p = poseAtBeat(figure, beat).lead;
-    close(bodyPosition(p).y - centerOfWeight(p).y, offset);
+    const without = poseAtBeat(plain, beat).lead;
+    close(bodyPosition(p).y - bodyPosition(without).y, offset);
   }
   assert.equal(poseAtBeat(figure, 2).lead.bodyOffset, undefined);
   assert.deepEqual(

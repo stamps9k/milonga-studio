@@ -61,6 +61,7 @@ export type { EntrySpan, ActiveStepInfo } from "./fold/playback.mts";
 export {
   poseAtBeat,
   footTravelSpans,
+  STEP_LEAD_SHARE,
   sequenceDurationBeats,
   sequenceEntrySpans,
   sequenceEntryIndexAtBeat,

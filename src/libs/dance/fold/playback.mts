@@ -12,6 +12,7 @@ import {
 import { applyTransform } from "../floor.mts";
 import {
   addPoints,
+  DEG_TO_RAD,
   angleBetweenDegrees,
   lerp,
   lerpAngleDegrees,
@@ -22,6 +23,7 @@ import {
   subPoints,
 } from "../heading.mts";
 import { footHeading, HEAD_NEUTRAL, UPRIGHT } from "../pose.mts";
+import { bodyPosition } from "../weight.mts";
 import type {
   HeadPose,
   PartnerPose,
@@ -66,6 +68,10 @@ interface FollowContext {
   /** Steps whose foot arrives before the step ends, because the other
    *  foot sets off early then: the local beat it arrives (earlySetOffs). */
   arrivals: Map<DanceStep, number>;
+  /** When each step's foot travels (local beats): early set-off and
+   *  arrival, then a backward foot leading and a forward one following
+   *  (footTravel). */
+  travel: Map<DanceStep, FootTravel>;
 }
 const followContexts = new WeakMap<Figure, FollowContext>();
 
@@ -79,7 +85,51 @@ export function poseAtBeat(
   localBeat: number,
   options: PoseOptions = {},
 ): Pose {
-  const pose = footPoseAtBeat(figure, localBeat, options);
+  const pose = supportedPoseAtBeat(figure, localBeat, options, true);
+  // A step back leading or a step forward following (footTravel) moves
+  // only the foot: the body keeps to the step's count. The body comes
+  // from where the weight is between the feet, so while a foot is ahead
+  // of or behind its count, the pose with the feet on their count says
+  // where the body is, and the difference goes into the body offset.
+  const context = followContext(figure);
+  const shifted = (["lead", "follow"] as const).filter((partner) =>
+    figure.steps.some((step) => {
+      if (step.partner !== partner) return false;
+      const { from, to, count } = context.travel.get(step)!;
+      return (
+        (from !== count.from || to !== count.to) &&
+        localBeat > Math.min(from, count.from) &&
+        localBeat < Math.max(to, count.to)
+      );
+    }),
+  );
+  if (shifted.length === 0) return pose;
+  const onCount = supportedPoseAtBeat(figure, localBeat, options, false);
+  const result = { ...pose };
+  for (const partner of shifted) {
+    const gap = subPoints(
+      bodyPosition(onCount[partner]),
+      bodyPosition(pose[partner]),
+    );
+    if (Math.hypot(gap.x, gap.y) < 1e-12) continue;
+    result[partner] = {
+      ...pose[partner],
+      bodyOffset: addPoints(pose[partner].bodyOffset ?? { x: 0, y: 0 }, gap),
+    };
+  }
+  return result;
+}
+
+/** The pose with the feet on their footTravel timing (`led`) or on their
+ *  count, and the weight on a swivelling foot over its swivel point
+ *  (swivelSupport). */
+function supportedPoseAtBeat(
+  figure: Figure,
+  localBeat: number,
+  options: PoseOptions,
+  led: boolean,
+): Pose {
+  const pose = footPoseAtBeat(figure, localBeat, options, { led });
   if (!swivelsMoveFeet(figure)) return pose;
   const supported = (partner: Partner): PartnerPose => {
     const before = pose[partner];
@@ -238,10 +288,13 @@ function footPoseAtBeat(
   figure: Figure,
   localBeat: number,
   options: PoseOptions = {},
-  { earlyTurns = true }: { earlyTurns?: boolean } = {},
+  {
+    earlyTurns = true,
+    led = true,
+  }: { earlyTurns?: boolean; led?: boolean } = {},
 ): Pose {
   const context = followContext(figure);
-  return foldPoseAtBeat(figure, localBeat, options, context, earlyTurns);
+  return foldPoseAtBeat(figure, localBeat, options, context, earlyTurns, led);
 }
 
 function foldPoseAtBeat(
@@ -250,6 +303,7 @@ function foldPoseAtBeat(
   options: PoseOptions,
   context: FollowContext,
   earlyTurns = true,
+  led = true,
 ): Pose {
   const easeFoot = options.footEasing ?? ((progress: number) => progress);
   const positions: Record<Partner, Record<Foot, Point2D>> = {
@@ -433,11 +487,12 @@ function foldPoseAtBeat(
     // A foot setting off early (earlySetOffs) is already on its way along
     // this step's path before the step's own count, from where it rests.
     const early = context.early.get(step);
-    // The foot travels from when it sets off to when it arrives: sooner
-    // than the step's own start and end where the feet hand over early.
-    const footStart = early ? early.from : stepStart;
-    const footEnd = context.arrivals.get(step) ?? stepEnd;
-    if (localBeat <= stepStart && early && localBeat > early.from) {
+    // The foot travels from when it sets off to when it arrives (footTravel):
+    // sooner than the step's own start and end where the feet hand over
+    // early, and a little sooner or later again for a step back or forward.
+    const travel = context.travel.get(step)!;
+    const { from: footStart, to: footEnd } = led ? travel : travel.count;
+    if (localBeat <= stepStart && early && localBeat > footStart) {
       const q = (localBeat - footStart) / (footEnd - footStart);
       const travelled = easeFoot(stepPhases(step, q).foot);
       positions[step.partner][step.foot] = stepPointAt(
@@ -472,7 +527,7 @@ function foldPoseAtBeat(
     const { weight: weightProgress } = stepPhases(step, progress);
     const footPhase = stepPhases(
       step,
-      Math.min(1, (localBeat - footStart) / (footEnd - footStart)),
+      Math.min(1, Math.max(0, (localBeat - footStart) / (footEnd - footStart))),
     ).foot;
     // A free-foot arc matching its stationary supporting pivot must turn
     // with the body; separate foot easing would pull it out of CBMP.
@@ -723,6 +778,7 @@ function followContext(figure: Figure): FollowContext {
       ),
       early: new Map(),
       arrivals: new Map(),
+      travel: new Map(),
     };
     if (free.size) {
       for (const step of figure.steps)
@@ -757,6 +813,7 @@ function followContext(figure: Figure): FollowContext {
     const { early, arrivals } = earlySetOffs(figure, context.free);
     context.early = early;
     context.arrivals = arrivals;
+    context.travel = footTravel(figure, context);
     followContexts.set(figure, context);
   }
   return context;
@@ -776,10 +833,96 @@ export function footTravelSpans(
   figure: Figure,
 ): { from: number; to: number }[] {
   const context = followContext(figure);
-  return figure.steps.map((step) => ({
-    from: context.early.get(step)?.from ?? step.beat - 1,
-    to: context.arrivals.get(step) ?? step.beat - 1 + step.duration,
-  }));
+  return figure.steps.map((step) => {
+    const { from, to } = context.travel.get(step)!;
+    return { from, to };
+  });
+}
+
+/** When a step's foot travels, in local beats (footTravel), and when it
+ *  would on its count, without a step back leading or a step forward
+ *  following (`count`). */
+interface FootTravel {
+  from: number;
+  to: number;
+  count: { from: number; to: number };
+}
+
+/**
+ * How much of a foot's travel a step back leads by and a step forward
+ * follows by, as a share of that travel. Provisional (owner's estimate,
+ * 2026-12-09): technique books give the order but no figure.
+ */
+export const STEP_LEAD_SHARE = 0.1;
+
+/**
+ * Within this many degrees of the dancer's facing (or of straight back),
+ * a step counts as forward (or back) for STEP_LEAD_SHARE; anything in
+ * between, a diagonal or side step, keeps its timing. Provisional: at 60°
+ * the Natural Twist Turn's diagonal side step (51° off his facing) counted
+ * as forward and was held back into her curving foot.
+ */
+const STEP_LEAD_CONE = 45;
+
+/**
+ * When each step's foot travels, in local beats. It starts from the
+ * step's own count, moved earlier where the foot sets off early and its
+ * end earlier where the foot arrives as the other sets off (earlySetOffs).
+ *
+ * Then a step back leads and a step forward follows. A backward walk
+ * starts with the leg, swinging back from the hip before the body goes
+ * with it; a forward walk starts with the body, and the foot follows. So
+ * where one partner steps back as the other steps forward into the space
+ * (the Box Turns, a walk in closed hold), the retreating foot is a little
+ * ahead and the advancing one doesn't overtake it. A back step's foot
+ * finishes its travel STEP_LEAD_SHARE of it sooner; a forward step's foot
+ * starts that much later. Neither moves a landing or the body: poseAtBeat
+ * keeps the body where it would be with the feet on their count, through
+ * the body offset, so a forward step's body moves before its foot and a
+ * back step's foot goes before its body. Both stay inside the span the
+ * foot had, so a dancer's two feet still slide one at a time.
+ *
+ * Forward and back are the way from where the foot sets off to where it
+ * lands, against the dancer's facing as the step starts, within
+ * STEP_LEAD_CONE. Side steps, steps on the spot (under 5 cm), airborne
+ * steps and free-foot moves under another step keep their timing, and so
+ * do curved routes (arcs, "around the front" and the like): those are
+ * drawn round the standing foot as it swivels over the step's count, so
+ * a curved foot arriving early would land before the standing foot had
+ * turned out of its way.
+ */
+function footTravel(
+  figure: Figure,
+  context: Pick<FollowContext, "free" | "pivots" | "early" | "arrivals">,
+): Map<DanceStep, FootTravel> {
+  const travel = new Map<DanceStep, FootTravel>();
+  const cone = Math.cos(STEP_LEAD_CONE * DEG_TO_RAD);
+  for (const step of figure.steps) {
+    const count = {
+      from: context.early.get(step)?.from ?? step.beat - 1,
+      to: context.arrivals.get(step) ?? step.beat - 1 + step.duration,
+    };
+    let { from, to } = count;
+    if (
+      !context.free.has(step) &&
+      !context.pivots.has(step) &&
+      step.contact !== "air" &&
+      step.movement.type === "straight"
+    ) {
+      const frame = bodyHeadingBefore(step, figure.steps, figure.startPose);
+      const chord = movementEndpoint({ x: 0, y: 0 }, frame, step.movement);
+      const length = Math.hypot(chord.x, chord.y);
+      if (length > 0.05) {
+        const facing = headingToUnitVector(frame);
+        const along = (chord.x * facing.x + chord.y * facing.y) / length;
+        const lead = STEP_LEAD_SHARE * (to - from);
+        if (along <= -cone) to -= lead;
+        else if (along >= cone) from += lead;
+      }
+    }
+    travel.set(step, { from, to, count });
+  }
+  return travel;
 }
 
 interface EarlySetOff {

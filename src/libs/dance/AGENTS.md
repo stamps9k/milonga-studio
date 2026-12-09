@@ -258,6 +258,20 @@ the owner before building more on top of them.
   `earlySetOff: false` (`DanceStep.earlySetOff`). It works within a figure,
   so a figure ending on an open stride (the Walking Step) still ends with
   the front foot out.
+- A step back leads and a step forward follows (provisional; the order is
+  standard technique, the amount is the owner's estimate): a backward
+  walk starts with the leg and a forward walk with the body, so where one
+  partner steps back as the other steps forward into the space, her foot
+  is out of the way before his arrives. A straight step within 45° of
+  straight back finishes its foot's travel a tenth of it sooner, and one
+  within 45° of straight forward starts it a tenth later
+  (`STEP_LEAD_SHARE`, `footTravel` in `fold/playback.mts`). Side steps,
+  steps on the spot, airborne steps, free-foot moves and curved routes
+  keep their timing; a curved route is drawn round the standing foot as
+  it swivels over the count, so it can't arrive early. Only the foot
+  moves: `poseAtBeat` keeps the body where it is with the feet on their
+  count, adding the difference to the body offset, so bodies, the hold
+  and the landings are unchanged.
 - One foot slides at a time (provisional, the owner's rule): the step that
   releases a foot setting off early has its own foot arrive, and stop, as
   the released foot sets off (`arrivals` in `fold/playback.mts`); its
@@ -278,9 +292,10 @@ the owner before building more on top of them.
   where she crosses in front of him in `"closed, near"`).
 - A foot belongs to its step while it travels, not only over the count:
   `footTravelSpans` (`fold/playback.mts`) gives each step's foot travel,
-  early set-off and early arrival included. The authoring checks use it,
-  so `"auto"` routes treat a foot that has set off early as moving rather
-  than standing, and a crossing it makes before its count belongs to its
+  early set-off, early arrival and a step back leading or forward
+  following included. The authoring checks use it, so `"auto"` routes
+  treat a foot that has set off early as moving rather than standing,
+  and a crossing it makes before its count belongs to its
   own step (its `cross`) rather than the step it set off during.
 - Rise and footwork (2026-11-17, before the figure clean-up, so charts
   are transcribed once): `DanceStep.riseTiming: "late"` holds the rise and
