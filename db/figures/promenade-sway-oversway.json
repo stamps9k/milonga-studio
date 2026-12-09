@@ -101,8 +101,7 @@
           "left": "1/8"
         },
         "cross": true,
-        "path": "around the back",
-        "pathSetOff": 100
+        "path": "around the back"
       },
       "follow": {
         "go": {
