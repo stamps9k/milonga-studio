@@ -37,7 +37,6 @@ const PARTNER_FEET_TOLERANCE = 0.005;
  * it can come off the list.
  */
 const NOT_YET: Record<string, number> = {
-  "Closed Promenade": -0.034,
   "Natural Promenade Turn and Rock Turn": -0.09,
   "Underturned Natural Spin Turn (4–6)": -0.083,
   "Natural Twist Turn": -0.09,
