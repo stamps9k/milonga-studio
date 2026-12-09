@@ -128,7 +128,7 @@
         "footwork": "TH",
         "label": "back in CBMP, partner outside",
         "path": "around the back",
-        "pathSetOff": 150,
+        "pathSetOff": 165,
         "cross": true
       },
       "follow": {
@@ -143,7 +143,9 @@
         "riseTiming": "late",
         "footwork": "HT",
         "cross": true,
-        "label": "forward in CBMP, outside partner"
+        "label": "forward in CBMP, outside partner",
+        "path": "around the front",
+        "pathSetOff": -30
       }
     },
     {

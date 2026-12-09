@@ -40,8 +40,6 @@ const PARTNERS = ["lead", "follow"] as const;
 const NOT_YET: Record<string, Partial<Record<Partner, number>>> = {
   // Her twist and his cross: thighs 11.8 cm, shins 7.0 cm.
   "Natural Twist Turn": { lead: -0.071, follow: -0.119 },
-  // The crosses on counts 3 and 4: shins 3.0 and 4.2 cm.
-  "Weave from Promenade Position (book)": { lead: -0.031, follow: -0.043 },
 };
 
 /** The closest each dancer's own legs come, through linear and eased
