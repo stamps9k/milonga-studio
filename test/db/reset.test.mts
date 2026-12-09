@@ -58,15 +58,15 @@ test("db:reset creates and seeds a database that doesn't exist yet", () => {
   const result = runScript("db/reset.mts");
   assert.equal(result.status, 0, result.stderr);
   assert.equal(countRows("figures"), FIGURE_COUNT);
-  assert.equal(countRows("sequences"), 13);
-  assert.equal(countRows("dances"), 13);
+  assert.equal(countRows("sequences"), 4);
+  assert.equal(countRows("dances"), 4);
 });
 
 test("db:reset can run again without duplicating data", () => {
   assert.equal(runScript("db/reset.mts").status, 0);
   assert.equal(runScript("db/reset.mts").status, 0);
   assert.equal(countRows("figures"), FIGURE_COUNT);
-  assert.equal(countRows("dances"), 13);
+  assert.equal(countRows("dances"), 4);
 });
 
 test("db:reset throws away data and tables that aren't in the schema", () => {
@@ -85,7 +85,7 @@ test("db:reset throws away data and tables that aren't in the schema", () => {
     .get() as { n: number };
   rebuilt.close();
   assert.equal(leftover.n, 0);
-  assert.equal(countRows("dances"), 13);
+  assert.equal(countRows("dances"), 4);
 });
 
 test("db:reset removes a stale rollback journal left next to the database", () => {
@@ -122,19 +122,19 @@ test("the seed script points to db:reset when there's no database", () => {
 test("db:reset seeds whatever figure files are in the folder, skipping sample sequences that need a missing figure", () => {
   const figuresDir = mkdtempSync(join(directory, "figures-"));
   writeFileSync(
-    join(figuresDir, "walking-step.json"),
+    join(figuresDir, "cha-cha-basic.json"),
     JSON.stringify({
-      name: "Walking Step",
-      style: "tango",
+      name: "Cha-Cha Basic",
+      style: "cha-cha",
       time: "4/4",
-      steps: [{ both: "forward", by: 0.6, length: "Q" }],
+      steps: [{ both: "forward", by: 0.3, length: "Q" }],
     }),
   );
   writeFileSync(
-    join(figuresDir, "my-figure.json"),
+    join(figuresDir, "side-basic.json"),
     JSON.stringify({
-      name: "My Figure",
-      style: "tango",
+      name: "Side Basic",
+      style: "cha-cha",
       time: "4/4",
       steps: [{ both: "side left", by: 0.3, length: "Q" }],
     }),
@@ -151,11 +151,11 @@ test("db:reset seeds whatever figure files are in the folder, skipping sample se
   );
   assert.equal(result.status, 0, result.stderr);
   assert.equal(countRows("figures"), 2);
-  // Only "Practice: single walk" uses nothing but Walking Step; the
-  // other four sample sequences need figures that aren't there.
+  // Only "Cha-Cha Routine 1" uses nothing but these two figures; the
+  // other sample sequences need figures that aren't there.
   assert.equal(countRows("sequences"), 1);
   assert.equal(countRows("dances"), 1);
-  assert.match(result.stderr, /Skipping sample sequence "Basic Combination"/);
+  assert.match(result.stderr, /Skipping sample sequence "Waltz Routine 1"/);
   assert.match(
     result.stdout,
     /Seed complete: 2 figures, 1 sequences, 1 dances\./,
@@ -191,5 +191,5 @@ test("db:reset leaves the existing database alone when a figure file has a probl
   assert.doesNotMatch(result.stdout, /Recreated/);
   // The database was never deleted, so the old data is still there.
   assert.equal(countRows("figures"), FIGURE_COUNT);
-  assert.equal(countRows("dances"), 13);
+  assert.equal(countRows("dances"), 4);
 });
