@@ -17,6 +17,7 @@ import Sequence from "../components/Sequence";
 import Timeline from "../components/Timeline";
 import ActiveStep from "../components/ActiveStep";
 import TempoControls from "../components/TempoControls";
+import StaccatoTuner from "../components/StaccatoTuner";
 import { useSequenceBuilder } from "../hooks/useSequenceBuilder.mts";
 import { usePlayback } from "../hooks/usePlayback.mts";
 import { useTempo } from "../hooks/useTempo.mts";
@@ -27,6 +28,7 @@ import {
   sequenceDurationBeats,
   sequenceEntryIndexAtBeat,
   sequenceEntrySpans,
+  setTangoTuning,
 } from "../libs/dance/fold.mts";
 import { type ClickDivision, metronomeClicks } from "../libs/dance/tempo.mts";
 
@@ -50,6 +52,12 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
     tempo.bpm,
   );
   const [metronomeOn, setMetronomeOn] = useState(false);
+  // TUNING BRANCH ONLY: tango timing sliders.
+  const [tuning, setTuning] = useState({ slowShare: 0.5, softness: 0 });
+  const changeTuning = (slowShare: number, softness: number) => {
+    setTangoTuning(slowShare, softness);
+    setTuning({ slowShare, softness });
+  };
   const clicks = useMemo(
     () => metronomeClicks(entries, clickDivision),
     [entries, clickDivision],
@@ -201,6 +209,11 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                       onMetronomeToggle={toggleMetronome}
                       clickDivision={clickDivision}
                       onClickDivisionChange={setClickDivision}
+                    />
+                    <StaccatoTuner
+                      slowShare={tuning.slowShare}
+                      softness={tuning.softness}
+                      onChange={changeTuning}
                     />
                   </div>
                 </div>

@@ -246,7 +246,13 @@ function nearest(point: Point2D, others: readonly Point2D[]): number {
   );
 }
 
-const passingCache = new WeakMap<Figure, Map<DanceStep, Passing | undefined>>();
+let passingCache = new WeakMap<Figure, Map<DanceStep, Passing | undefined>>();
+
+/** TUNING BRANCH ONLY: forget cached passings after the tango tuning
+ *  changes (see tangoTuning). */
+export function clearPassingCache(): void {
+  passingCache = new WeakMap();
+}
 
 /**
  * For each of a figure's floor steps, where its foot passes the

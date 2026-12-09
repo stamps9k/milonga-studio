@@ -50,6 +50,7 @@ import {
   standingShare,
   standingSwivelShift,
   stepActionShare,
+  tangoBodyProgress,
   swivelShift,
   swivelStandingFoot,
   travellingFootTurn,
@@ -74,7 +75,7 @@ interface FollowContext {
    *  (footTravel). */
   travel: Map<DanceStep, FootTravel>;
 }
-const followContexts = new WeakMap<Figure, FollowContext>();
+let followContexts = new WeakMap<Figure, FollowContext>();
 
 /**
  * Interpolated Pose at a continuous local-beat position within one
@@ -155,7 +156,14 @@ function supportedPoseAtBeat(
 
 /** Poses at step boundaries, per figure, for swivelSupport: only
  *  completed steps matter there, so the options don't. */
-const boundaryPoses = new WeakMap<Figure, Map<number, Pose>>();
+let boundaryPoses = new WeakMap<Figure, Map<number, Pose>>();
+
+/** TUNING BRANCH ONLY: forget cached timing after the tango tuning
+ *  changes (see tangoTuning). */
+export function clearPlaybackCaches(): void {
+  followContexts = new WeakMap();
+  boundaryPoses = new WeakMap();
+}
 
 function boundaryPose(figure: Figure, localBeat: number): Pose {
   let poses = boundaryPoses.get(figure);
@@ -527,10 +535,11 @@ function foldPoseAtBeat(
     // can still need processing at this same localBeat.
     // The step's action (stepActionShare) may take only the first part
     // of its count; it then holds.
-    const progress = Math.min(
-      1,
-      (localBeat - stepStart) /
-        (step.duration * stepActionShare(figure.style, step.duration)),
+    const progress = tangoBodyProgress(
+      figure.style,
+      localBeat - stepStart,
+      step.duration,
+      stepActionShare(figure.style, step.duration),
     );
     // The foot's travel runs from when it sets off to when it arrives
     // (footStart, footEnd); the weight keeps the step's own count.

@@ -46,6 +46,7 @@ export {
   footPitchAt,
   stepPhases,
   stepActionShare,
+  tangoTuning,
   footEase,
   swivelStandingFoot,
   SWIVEL_POINT_AHEAD,
@@ -70,3 +71,16 @@ export {
   currentStepsAtBeat,
   sequenceCurrentStepsAtBeat,
 } from "./fold/playback.mts";
+
+import { clearPassingCache } from "./fold/passing.mts";
+import { clearPlaybackCaches } from "./fold/playback.mts";
+import { tangoTuning } from "./fold/timing.mts";
+
+/** TUNING BRANCH ONLY: set the tango timing sliders' values and forget
+ *  timing cached under the old ones. */
+export function setTangoTuning(slowShare: number, softness: number): void {
+  tangoTuning.slowShare = slowShare;
+  tangoTuning.softness = softness;
+  clearPassingCache();
+  clearPlaybackCaches();
+}

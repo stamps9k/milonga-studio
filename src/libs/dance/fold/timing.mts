@@ -61,10 +61,35 @@ export const LATE_WEIGHT_FOOT_SHARE = 2 / 3;
  */
 export function stepActionShare(style: string, duration: number): number {
   if (style !== "tango" || !(duration > 0)) return 1;
-  return Math.min(
-    1,
-    (TANGO_ACTION_BASE + TANGO_ACTION_PER_BEAT * duration) / duration,
-  );
+  // TUNING BRANCH ONLY: blend from the staccato action (slowShare 0.5)
+  // to the whole count (slowShare 1).
+  const t = (tangoTuning.slowShare - 0.5) / 0.5;
+  const staccato = TANGO_ACTION_BASE + TANGO_ACTION_PER_BEAT * duration;
+  return Math.min(1, (t * duration + (1 - t) * staccato) / duration);
+}
+
+/**
+ * TUNING BRANCH ONLY (not for merging): live settings for the owner to
+ * choose tango's timing by eye. `slowShare` is how much of a slow the
+ * step takes (0.5 to 1; quicks scale with it). `softness` (0 to 1) lets
+ * the body keep settling after the foot lands: its weight, turn and
+ * body movement stretch over that much more of the rest of the count
+ * and slow down as they arrive (ease-out) instead of stopping dead.
+ */
+export const tangoTuning = { slowShare: 0.5, softness: 0 };
+
+/** The body's progress through a tango step (TUNING BRANCH ONLY), from
+ *  the time since the step started, its duration and its action share. */
+export function tangoBodyProgress(
+  style: string,
+  elapsed: number,
+  duration: number,
+  share: number,
+): number {
+  const soft = style === "tango" ? tangoTuning.softness : 0;
+  const window = duration * (share + soft * (1 - share));
+  const q = Math.min(1, window > 0 ? elapsed / window : 1);
+  return q + soft * (1 - (1 - q) * (1 - q) - q);
 }
 
 /** The fixed part and the per-beat part of a tango step's action time,
