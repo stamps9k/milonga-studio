@@ -34,7 +34,9 @@ export function figureDurationBeats(figure: Figure): number {
  * across the same step interval -- a simplification, since the schema
  * only states their value at a step's end, not how they move through
  * it, but it reads as a smooth, believable weight transfer rather than
- * a snap. A renderer can ease the foot's travel instead (PoseOptions).
+ * a snap. In ballroom tango all of this happens over the first part of
+ * the step's count, then holds (stepActionShare). A renderer can ease the
+ * foot's travel instead (PoseOptions).
  */
 /**
  * For a "late" step (see WeightTiming in step.mts), the share of the step
@@ -44,6 +46,31 @@ export function figureDurationBeats(figure: Figure): number {
  * Provisional: a judgement call, not a technique rule.
  */
 export const LATE_WEIGHT_FOOT_SHARE = 2 / 3;
+
+/**
+ * How much of a step's count its action takes, as a share of the count;
+ * the step then holds until the next count. 1 (the whole count) except
+ * in ballroom tango (style `"tango"`), whose action is staccato: the foot
+ * is placed and the weight, turn and body arrive quickly, then hold. A
+ * slow (1 beat) acts over its first half and a quick (half a beat) over
+ * its first three quarters: the action takes a quarter of a beat plus a
+ * quarter of the count, never more than the count. Provisional (a
+ * starting guess the owner accepted): the books call the action staccato
+ * but give no share. Argentine tango is a separate style and keeps its
+ * even timing.
+ */
+export function stepActionShare(style: string, duration: number): number {
+  if (style !== "tango" || !(duration > 0)) return 1;
+  return Math.min(
+    1,
+    (TANGO_ACTION_BASE + TANGO_ACTION_PER_BEAT * duration) / duration,
+  );
+}
+
+/** The fixed part and the per-beat part of a tango step's action time,
+ *  in beats (stepActionShare). */
+const TANGO_ACTION_BASE = 1 / 4;
+const TANGO_ACTION_PER_BEAT = 1 / 4;
 
 /** For a step with `riseTiming: "late"`, how far through the step the
  *  rise starts to change: it holds until two thirds and changes over the
@@ -137,8 +164,8 @@ export interface PoseOptions {
 /**
  * Smoothstep: starts and ends at rest, fastest in the middle, and
  * symmetric, so halfway through the time the foot is halfway along.
- * Provisional (2026-11-17): a stand-in for real foot timing, which
- * differs by dance (a tango step is quick and then held).
+ * Provisional (2026-11-17): a stand-in for real foot timing. Tango's
+ * quick-then-held action is timing, not easing (stepActionShare).
  */
 export function footEase(progress: number): number {
   const t = Math.min(1, Math.max(0, progress));

@@ -52,7 +52,7 @@ test("bodyPosition: slides steadily from the old standing foot to the new one du
   const forward: Figure = {
     id: "forward",
     name: "Forward",
-    style: "tango",
+    style: "waltz",
     timeSignature: { beatsPerMeasure: 4, beatUnit: 4 },
     steps: [
       {

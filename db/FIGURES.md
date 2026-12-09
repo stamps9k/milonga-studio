@@ -491,6 +491,11 @@ Use one style per figure:
 - **`length`**: `"S"` or `"Q"`. Steps follow one another, so S, Q, Q in 4/4
   runs 1–2, 3, 4.
 
+In ballroom tango (`"style": "tango"`) a step's action is staccato on
+playback: the foot, weight, turn and body arrive by half way through a slow
+and three quarters of the way through a quick, then hold until the next
+count. Nothing in the figure changes; write the counts as usual.
+
 For beat-timed rows, optional `duration` gives the action's length in beats;
 it can be shared on the row or set per partner. Otherwise it lasts until
 that partner's next row, as usual. `weight` may also be an end share between
