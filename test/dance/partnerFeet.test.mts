@@ -40,7 +40,6 @@ const NOT_YET: Record<string, number> = {
   "Natural Promenade Turn and Rock Turn": -0.09,
   "Underturned Natural Spin Turn (4–6)": -0.083,
   "Natural Twist Turn": -0.09,
-  "Open Natural Turn": -0.076,
 };
 
 /** The closest a lead footprint and a follow footprint come, through
