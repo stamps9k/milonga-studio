@@ -49,6 +49,7 @@ import {
   otherFootTravelling,
   standingShare,
   standingSwivelShift,
+  stepActionShare,
   swivelShift,
   swivelStandingFoot,
   travellingFootTurn,
@@ -222,7 +223,10 @@ function swivelSupport(
     (step) => step.foot === foot && !turnsOnTheSpot(step),
   );
   const startOf = (step: DanceStep) => step.beat - 1;
-  const endOf = (step: DanceStep) => step.beat - 1 + step.duration;
+  // A step's action can end before its count does (stepActionShare).
+  const actionOf = (step: DanceStep) =>
+    step.duration * stepActionShare(figure.style, step.duration);
+  const endOf = (step: DanceStep) => step.beat - 1 + actionOf(step);
   // The time from the start of the step that puts the foot down to when
   // it next sets off: the foot's weight leaves the middle and comes back
   // within it.
@@ -248,7 +252,7 @@ function swivelSupport(
     const start = startOf(step);
     const end = ownFoot
       ? endOf(step)
-      : start + step.duration * standingShare(step, figure.steps);
+      : start + actionOf(step) * standingShare(step, figure.steps);
     if (end <= Math.max(from, landed) + 1e-12 || start >= until - 1e-12)
       return [];
     // Only a swivel that turns the foot.
@@ -521,7 +525,13 @@ function foldPoseAtBeat(
     // In progress: interpolate this one step, then keep going -- a
     // simultaneous step for the other partner (or a foot's later step)
     // can still need processing at this same localBeat.
-    const progress = (localBeat - stepStart) / step.duration;
+    // The step's action (stepActionShare) may take only the first part
+    // of its count; it then holds.
+    const progress = Math.min(
+      1,
+      (localBeat - stepStart) /
+        (step.duration * stepActionShare(figure.style, step.duration)),
+    );
     // The foot's travel runs from when it sets off to when it arrives
     // (footStart, footEnd); the weight keeps the step's own count.
     const { weight: weightProgress } = stepPhases(step, progress);
@@ -920,7 +930,17 @@ function footTravel(
         else if (along >= cone) from += lead;
       }
     }
-    travel.set(step, { from, to, count });
+    // Where the step's action takes only part of its count
+    // (stepActionShare), its foot's timing shrinks towards the step's
+    // start by the same share, early set-off and lead included.
+    const share = stepActionShare(figure.style, step.duration);
+    const start = step.beat - 1;
+    const act = (beat: number) => start + (beat - start) * share;
+    travel.set(step, {
+      from: act(from),
+      to: act(to),
+      count: { from: act(count.from), to: act(count.to) },
+    });
   }
   return travel;
 }

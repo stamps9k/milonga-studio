@@ -16,16 +16,34 @@ import {
   figureDurationBeats,
   footEase,
   poseAtBeat,
+  stepActionShare,
 } from "../../src/libs/dance/fold.mts";
 import type { Figure } from "../../src/libs/dance/step.mts";
 
 // Every figure file, danced by the mannequins in the hold of its style
 // and sampled every 1/128 beat (under 10 ms at tango's default tempo),
-// with linear and eased foot travel. A failure here is something a
+// with linear and eased foot travel. Where a figure's steps act over
+// only part of their count (stepActionShare: tango's staccato), the
+// samples are closer together by the smallest share, so a sample still
+// covers the same share of a step's action and the per-sample limits
+// below mean the same thing. A failure here is something a
 // viewer sees in the 3D view: an arm or the hips jumping between frames,
 // or an arm passing through the partner. No figure is exempt.
 
 const SAMPLE = 1 / 128;
+
+/** The sampling interval for `figure`, in beats (see above). */
+function sampleFor(figure: Figure): number {
+  return (
+    SAMPLE *
+    Math.min(
+      1,
+      ...figure.steps.map((step) =>
+        stepActionShare(figure.style, step.duration),
+      ),
+    )
+  );
+}
 
 /** The 3D mannequin's capsule radii (scene3d.mts), in metres. */
 const RADIUS = {
@@ -51,10 +69,11 @@ function dance(figure: Figure): CoupleSkeleton[][] {
   const runs = [{}, { footEasing: footEase }].map((options) => {
     const couples: CoupleSkeleton[] = [];
     const duration = figureDurationBeats(figure);
-    for (let i = 0; i * SAMPLE <= duration + 1e-9; i++)
+    const sample = sampleFor(figure);
+    for (let i = 0; i * sample <= duration + 1e-9; i++)
       couples.push(
         solveSkeleton(
-          poseAtBeat(figure, i * SAMPLE, options),
+          poseAtBeat(figure, i * sample, options),
           DEFAULT_PROPORTIONS,
           holdForStyle(figure.style),
         ),
@@ -69,14 +88,18 @@ function dance(figure: Figure): CoupleSkeleton[][] {
 function* steps(figure: Figure) {
   for (const run of dance(figure))
     for (let i = 1; i < run.length; i++)
-      yield { before: run[i - 1], now: run[i], beat: i * SAMPLE + 1 };
+      yield {
+        before: run[i - 1],
+        now: run[i],
+        beat: i * sampleFor(figure) + 1,
+      };
 }
 
 /** Each sample of the linear run, and its beat. */
 function* samples(figure: Figure) {
   const [run] = dance(figure);
   for (let i = 0; i < run.length; i++)
-    yield { couple: run[i], beat: i * SAMPLE + 1 };
+    yield { couple: run[i], beat: i * sampleFor(figure) + 1 };
 }
 
 const partners = ["lead", "follow"] as const;

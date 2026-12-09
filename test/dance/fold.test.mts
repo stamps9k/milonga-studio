@@ -54,7 +54,7 @@ function pointClose(
 const sideStep: Figure = {
   id: "side-step",
   name: "Side Step",
-  style: "tango",
+  style: "waltz",
   timeSignature: { beatsPerMeasure: 4, beatUnit: 4 },
   startPose: {
     lead: {

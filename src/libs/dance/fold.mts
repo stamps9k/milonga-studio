@@ -45,6 +45,7 @@ export {
   LEAD_PITCH,
   footPitchAt,
   stepPhases,
+  stepActionShare,
   footEase,
   swivelStandingFoot,
   SWIVEL_POINT_AHEAD,

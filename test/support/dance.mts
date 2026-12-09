@@ -37,7 +37,7 @@ export function sampleDance(): Dance {
   const figure: Figure = {
     id: "walk",
     name: "Walk",
-    style: "tango",
+    style: "waltz",
     timeSignature: { beatsPerMeasure: 2, beatUnit: 4 },
     startPose: pose,
     endPose: pose,
