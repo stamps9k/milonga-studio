@@ -292,6 +292,14 @@ the owner before building more on top of them.
   allows almost any closeness at the `"pivot"` distance. The limit sits
   just under the closest accepted figure, the owner's Weave (14.7 cm
   where she crosses in front of him in `"closed, near"`).
+- The partners' footprints never overlap by more than 5 mm (provisional):
+  `test/dance/partnerFeet.test.mts` samples every figure, linear and
+  eased, and compares each lead footprint with each follow footprint
+  (`footprintGap`), so feet may touch side by side or interlocked but
+  not stand on each other. It catches what the authoring check's 10 cm
+  between the feet's middles misses, feet end to end. Figures still
+  overlapping are listed there (`NOT_YET`) until they are refitted;
+  once the list is empty, this rule replaces the authoring check.
 - A foot belongs to its step while it travels, not only over the count:
   `footTravelSpans` (`fold/playback.mts`) gives each step's foot travel,
   early set-off, early arrival and a step back leading or forward
