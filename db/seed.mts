@@ -19,11 +19,8 @@
  * the tests count the files rather than keeping their own list.
  *
  * Sample sequences (SAMPLE_DANCES below; skipped if a figure is missing):
- *   - Practice: single walk   -- Walking Step
- *   - Basic Combination       -- Walking Step and Collect, Side Step and Collect, Cruzada
- *   - Ocho Combination        -- Walking Step and Collect, Weight Change, Ocho
- *   - Waltz Basics            -- LF Closed Change, Balance Step
- *   - Cha-Cha Basics          -- Cha-Cha Basic, Side Basic
+ * one routine per dance style, each named "<style> Routine 1" -- Waltz,
+ * Tango, Argentine Tango and Cha-Cha.
  *
  * Each sequence chains its figures the same way the sequence builder in
  * the app does (useSequenceBuilder): the first entry sits at the floor
@@ -334,7 +331,8 @@ function seedDance(
 // out a set of figures without touching db/figures/ (and for tests).
 const figures = loadFigures(process.env.FIGURES_DIR || undefined);
 
-/** Sample sequences and the dances built on them, by figure name. A
+/** Sample sequences and the dances built on them, by figure name: one
+ *  routine per dance style, named "<style> Routine 1". A
  *  sequence whose figures aren't all present (a figure file was renamed
  *  or removed) is skipped with a warning rather than failing the seed,
  *  so editing figure files never requires a code change here. */
@@ -345,91 +343,6 @@ const SAMPLE_DANCES: {
   tempo: number;
   notes: string;
 }[] = [
-  {
-    sequence: "Practice: single walk",
-    figures: ["Walking Step"],
-    dance: "My first walk",
-    tempo: 72,
-    notes: "Seeded test data",
-  },
-  {
-    sequence: "Basic Combination",
-    figures: ["Walking Step and Collect", "Side Step and Collect", "Cruzada"],
-    dance: "Basic tango combo",
-    tempo: 68,
-    notes:
-      "Walk and collect, side and collect, then left-in-front cross; six explicit Q counts",
-  },
-  {
-    sequence: "Ocho Combination",
-    figures: ["Walking Step and Collect", "Weight Change", "Ocho"],
-    dance: "Ocho practice",
-    tempo: 66,
-    notes:
-      "Walk and collect, change weight, then back ochos; seven explicit Q counts",
-  },
-  {
-    sequence: "Waltz Basics",
-    figures: ["LF Closed Change", "Balance Step"],
-    dance: "Waltz box practice",
-    tempo: 90,
-    notes: "Forward waltz into a balance step",
-  },
-  {
-    sequence: "Cha-Cha Basics",
-    figures: ["Cha-Cha Basic", "Side Basic"],
-    dance: "Cha-cha basics practice",
-    tempo: 120,
-    notes: "Forward basic into side basic",
-  },
-  {
-    sequence: "Contra Check and Closed Recovery",
-    figures: ["Contra Check", "Contra Check Recovery (Closed)"],
-    dance: "Waltz contra check practice",
-    tempo: 84,
-    notes:
-      "Three-count contra check, then back-side-close in closed hold over three counts.",
-  },
-  {
-    sequence: "Contra Check and Promenade Recovery",
-    figures: ["Contra Check", "Contra Check Recovery (Promenade)"],
-    dance: "Waltz contra check promenade practice",
-    tempo: 84,
-    notes:
-      "Three-count held contra check, then recover into promenade over three counts, ready for Open Natural Turn.",
-  },
-  {
-    sequence: "Weave from Promenade Practice",
-    figures: ["Weave from Promenade Position", "Promenade Walk and Close"],
-    dance: "Waltz weave practice",
-    tempo: 84,
-    notes:
-      "Six-count weave into promenade, then a three-count promenade walk and close into closed hold: nine counts altogether.",
-  },
-  {
-    sequence: "Open Natural Turn to Weave",
-    figures: [
-      "Open Natural Turn",
-      "Outside Change ending in Promenade Position",
-      "Weave from Promenade Position",
-    ],
-    dance: "Waltz open natural turn to weave practice",
-    tempo: 87,
-    notes:
-      "Twelve counts: an Open Natural Turn into closed hold, an Outside Change backing down the line, then opening into a promenade that travels a little left of his starting facing, then the Weave from promenade.",
-  },
-  {
-    sequence: "Open Natural Turn to book Weave",
-    figures: [
-      "Open Natural Turn",
-      "Outside Change ending in Promenade Position",
-      "Weave from Promenade Position (book)",
-    ],
-    dance: "Waltz open natural turn to book weave practice",
-    tempo: 87,
-    notes:
-      "The same twelve counts with the Weave as the book charts it, for comparison: he faces diagonal centre on 2, the turn comes on 3-6, and it ends in closed hold.",
-  },
   {
     sequence: "Waltz Routine 1",
     figures: [
@@ -477,16 +390,26 @@ const SAMPLE_DANCES: {
       "The owner's class tango: 11 figures, 40 beats (20 bars of 2/4). Two Walks and Progressive Link, Closed Promenade, Back Corté, Open Reverse Turn (lady outside), Five Step, Natural Twist Turn, Closed Promenade, Promenade Sway and Oversway with the whisk ending, Natural Promenade Turn and Rock Turn, Five Step, then Closed Promenade.",
   },
   {
-    sequence: "Natural Spin Turn",
+    sequence: "Argentine Tango Routine 1",
     figures: [
-      "Natural Spin Turn (1–3)",
-      "Underturned Natural Spin Turn (4–6)",
-      "Reverse Turn (4–6)",
+      "Walking Step and Collect",
+      "Side Step and Collect",
+      "Walking Step and Collect",
+      "Weight Change",
+      "Ocho",
     ],
-    dance: "Waltz natural spin turn practice",
-    tempo: 84,
+    dance: "Argentine Tango Routine 1",
+    tempo: 66,
     notes:
-      "Nine counts: a Natural Turn, the underturned spin in a bird shape (back curving into a 90-degree pivot, then forward curving back onto the line for 90 degrees more), then Reverse Turn (4–6) back into closed hold.",
+      "A placeholder built from the Argentine tango figures in the catalogue, to be replaced: walk and collect, side and collect, walk and collect, change weight, then back ochos.",
+  },
+  {
+    sequence: "Cha-Cha Routine 1",
+    figures: ["Cha-Cha Basic", "Side Basic"],
+    dance: "Cha-Cha Routine 1",
+    tempo: 124,
+    notes:
+      "A placeholder built from the cha-cha figures in the catalogue, to be replaced: forward basic into side basic.",
   },
 ];
 

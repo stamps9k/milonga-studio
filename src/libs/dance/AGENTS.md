@@ -467,9 +467,8 @@ the owner before building more on top of them.
   (2026-11-19); their notes say where each departs from the book. Seeded
   sequences are chained with `fitTransform`, like the app's sequence
   builder, and all join cleanly (see `test/db/seed.test.mts`). The
-  Argentine tango practice sequences join through collected variants and a
-  Weight Change, each taking its own count, rather than an automatic
-  transition.
+  Argentine tango routine joins through collected variants and a Weight
+  Change, each taking its own count, rather than an automatic transition.
 - `overlap.mts` checks timing shared by authoring and snapshot import. Each
   dancer has one body/weight action at a time. A simultaneous zero-weight
   path on the other foot follows that action without changing the frame,
