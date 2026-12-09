@@ -3,14 +3,14 @@
   "name": "Open Natural Turn",
   "style": "waltz",
   "time": "3/4",
-  "notes": "Owner's figure: three flat counts from promenade after Promenade Chassé, lead right, left, right, closing into closed hold. The lead's first step is a long stride across the body along the line, crossed on purpose; both inner feet step through deeply with the hips kept close, and the follow collects on a curve into the close. Reviewed by the owner (2026-11-19).",
+  "notes": "Owner's figure: three flat counts from promenade after Promenade Chassé, lead right, left, right, closing into closed hold. The lead's first step is a long stride across the body along the line, crossed on purpose; both inner feet step through deeply with the hips kept close, and the follow collects on a curve into the close. Reviewed by the owner (2026-11-19). His first step lands further across than hers so his heel clears her right as he turns on his ball on count 2 (owner's choice, 2026-12-09), which opens the hips a little.",
   "start": "promenade apart",
   "steps": [
     {
       "lead": {
         "go": {
-          "right": -0.4294,
-          "forward": 0.7299109554103981
+          "right": -0.5142528137307387,
+          "forward": 0.7299109554130626
         },
         "turn": {
           "right": "1/72"

@@ -284,10 +284,13 @@ test("Open Natural Turn: inner leg passes beneath close hips before the main bod
       assert.ok(gap >= 0, `Pelvis overlap at ${beat}`);
       nearest = Math.min(nearest, gap);
     }
-  assert.ok(nearest < 0.04, `Closest hip gap ${nearest} m`);
+  // His inner foot lands further across his body than hers (see the depth
+  // test below), so his clear of her right as he turns on count 2; the
+  // hips come no closer than about 7.4 cm. Pinned just above that.
+  assert.ok(nearest < 0.08, `Closest hip gap ${nearest} m`);
 });
 
-test("Open Natural Turn: both inner feet step about 15 cm deeper than the accepted clearance repair", () => {
+test("Open Natural Turn: the inner feet step deeper than the accepted clearance repair, his further across", () => {
   // Where the inner feet come to rest, before they set off for count 3
   // (they land short of it on 1 and their swivel on 2 carries them
   // there); the outer feet before they set off for 2 (onTheCount).
@@ -300,8 +303,15 @@ test("Open Natural Turn: both inner feet step about 15 cm deeper than the accept
     -0.1792893218813452 - rest.lead.right.position.x,
     0.1732988685696799 - rest.follow.left.position.x,
   ];
-  for (const depth of deeper)
-    assert.ok(Math.abs(depth - 0.15) < 0.02, `${depth} m deeper`);
+  // Hers about 15 cm. His about 23 cm: his count-1 foot lands 8.5 cm
+  // further across his body, so his heel doesn't sweep over her right as
+  // he turns on the ball of that foot on count 2 (owner's choice; partner
+  // footprints, test/dance/partnerFeet.test.mts).
+  for (const [depth, expected] of [
+    [deeper[0], 0.23],
+    [deeper[1], 0.15],
+  ])
+    assert.ok(Math.abs(depth - expected) < 0.02, `${depth} m deeper`);
   // The lead passes 33 cm beyond his outer foot; the follow passes hers too.
   assert.ok(outer.lead.left.position.x - rest.lead.right.position.x > 0.32);
   assert.ok(outer.follow.right.position.x - rest.follow.left.position.x > 0.07);
