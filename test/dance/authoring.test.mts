@@ -418,6 +418,45 @@ test("both: a turn on the spot (in place or a pivot) turns the pair of feet on i
   }
 });
 
+test("both: a couple pivot stays a turn of the pair when the pivot feet swivel again afterwards", () => {
+  // Forward, a pivot of an eighth, then a turning step on the other feet:
+  // the pivot feet stay down and swivel on their balls through it. They
+  // are put down short for that swivel before the pivot, so the pivot
+  // itself still turns both feet the whole eighth round the point
+  // between them, as they really stand, and they keep their distance.
+  const turned = figure([
+    { both: "forward", by: 0.4, length: "Q" },
+    { both: "pivot", turn: { right: 1 / 8 }, length: "Q" },
+    { both: { forward: 0.3, right: 0.1 }, turn: { right: 1 / 8 }, length: "Q" },
+  ]);
+  const playable = {
+    ...turned,
+    id: "t",
+    steps: turned.steps.map((step, index) => ({
+      ...step,
+      id: String(index),
+    })),
+  };
+  const leadFoot = turned.steps[2].foot;
+  const followFoot = turned.steps[3].foot;
+  for (const index of [2, 3]) {
+    const movement = turned.steps[index].movement;
+    assert.equal(movement.type, "arc");
+    if (movement.type === "arc")
+      assert.ok(
+        Math.abs(movement.curvature * movement.arcLength - Math.PI / 4) < 1e-9,
+        `step ${index} turns ${(movement.curvature * movement.arcLength * 180) / Math.PI} degrees`,
+      );
+  }
+  const apart = (beat: number) => {
+    const pose = poseAtBeat(playable, beat);
+    const a = pose.lead[leadFoot].position;
+    const b = pose.follow[followFoot].position;
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  };
+  for (let beat = 1; beat <= 2 + 1e-9; beat += 1 / 16)
+    assert.ok(Math.abs(apart(beat) - apart(1)) < 1e-9, `at ${beat}`);
+});
 test("both: a turning close carries its turn back into the feet of the step before, while each body turns on its own count", () => {
   // A quarter turn split 1/8 on the side step and 1/8 on the close (a
   // book box turn) puts every foot where the whole quarter on the side

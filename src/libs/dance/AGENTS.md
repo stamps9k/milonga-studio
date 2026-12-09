@@ -536,7 +536,14 @@ the owner before building more on top of them.
   facing. Her foot keeps its place from his through the turn, as
   interlocked feet either side of a real couple's axis do; feet kept on
   their spots would swing her round beside him (half a turn puts her on
-  his other side). A pivot foot so moves under the weight, which the
+  his other side). The pair stays rigid when the pivot feet swivel again
+  afterwards (each turning on its ball on the next step, as in the
+  spin turn): those feet stay down through the couple turn, so
+  `placeForSwivels` puts them down short before it instead, solving the
+  landings together by Newton's method since a landing moves the turning
+  centre and so both feet's resting places, and works the couple turn's
+  arcs out afresh from where the two feet really stand (`CoupleTurn` in
+  `authoring/swivelLandings.mts`). A pivot foot so moves under the weight, which the
   one-foot-slides test counts as turning, not sliding
   (`turnsWithCouple`, owner's decision, 2026-12-08). Provisional: real
   dancers keep the two feet nearly together, so they move only a

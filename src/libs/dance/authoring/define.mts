@@ -23,13 +23,13 @@ import type {
   DanceStep,
   Figure,
   Foot,
-  Movement,
   Partner,
   TimeSignature,
 } from "../step.mts";
 import { checkExpectedEnd, checkFeet, checkHold } from "./checks.mts";
 import { routeAutoPaths } from "./autoPath.mts";
-import { placeForSwivels } from "./swivelLandings.mts";
+import { orbitMovement } from "./orbit.mts";
+import { placeForSwivels, type CoupleTurn } from "./swivelLandings.mts";
 import { DIRECTION_DEGREES, FigureError } from "./definition.mts";
 import type {
   AuthoredFigure,
@@ -110,33 +110,6 @@ function inferStanding(
   return {
     lead: standing.lead ?? defaults.lead,
     follow: standing.follow ?? defaults.follow,
-  };
-}
-
-/**
- * The arc a foot takes going round the couple's turning centre on a
- * couple turn on the spot (see defineFigure): from `from` round `centre`
- * by `degrees` (clockwise positive), setting off along the circle's
- * tangent, stored relative to the dancer's facing before the step like
- * every arc. Undefined for a foot standing on the centre, which only
- * turns.
- */
-function orbitMovement(
-  from: Point2D,
-  centre: Point2D,
-  degrees: number,
-  facing: number,
-): Movement | undefined {
-  const out = subPoints(from, centre);
-  const radius = Math.hypot(out.x, out.y);
-  if (radius < 1e-6) return undefined;
-  const sign = degrees > 0 ? 1 : -1;
-  const outward = (Math.atan2(out.x, out.y) * 180) / Math.PI;
-  return {
-    type: "arc",
-    curvature: sign / radius,
-    arcLength: (radius * Math.abs(degrees) * Math.PI) / 180,
-    setOff: normalizeDegrees(outward + sign * 90 - facing + 180) - 180,
   };
 }
 
@@ -280,6 +253,11 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
     /** Written with `settle: true`: placed for its swivels like a
      *  landing (placeForSwivels). */
     settle: boolean;
+    /** The foot goes round the couple's turning centre on a turning
+     *  `both` row on the spot (orbitMovement): by how much, the centre's
+     *  share of the way from his foot to hers, and the facing the arc is
+     *  measured from. */
+    orbit?: { degrees: number; t: number; facing: number };
   }[] = [];
 
   rows.forEach((row, index) => {
@@ -346,7 +324,7 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
     let targets: Record<Partner, Point2D> | undefined;
     // The couple's turning centre and turn on a turning `both` weight
     // change in place or pivot (see below).
-    let orbit: { centre: Point2D; degrees: number } | undefined;
+    let orbit: { centre: Point2D; degrees: number; t: number } | undefined;
     for (const { partner, move, label } of movesOfRow(row, where)) {
       let explicit: Foot | undefined = move.foot ? FOOT[move.foot] : undefined;
       if (row.both !== undefined && partner === "follow") {
@@ -481,6 +459,7 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
         const t = TURN_CENTRE_FRACTION[row.turnCentre ?? "between"];
         orbit = {
           centre: addPoints(leadAt, scalePoint(subPoints(followAt, leadAt), t)),
+          t,
           degrees: angleBetweenDegrees(
             pairFacing[foot],
             state.lead.orientation + turnDegrees(move.turn),
@@ -512,6 +491,7 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
         `${where} (${partner})`,
         holdShape,
       );
+      let orbited: { degrees: number; t: number; facing: number } | undefined;
       if (orbit !== undefined && orbit.degrees !== 0) {
         const from = state[partner].position[foot];
         const movement = orbitMovement(
@@ -522,6 +502,7 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
         );
         if (movement !== undefined) {
           step.movement = movement;
+          orbited = { degrees: orbit.degrees, t: orbit.t, facing: savedFacing };
           // The couple turns on the step's own count: the foot doesn't
           // set off round the centre while the step before is under way.
           step.earlySetOff = false;
@@ -558,6 +539,7 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
         row: index,
         auto: partnerMove.path === "auto",
         settle: partnerMove.settle === true,
+        ...(orbited ? { orbit: orbited } : {}),
       });
       // Any other step that places a foot (a close, separately written
       // steps) leaves its pair in whatever relation the steps give; it
@@ -646,6 +628,18 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
   const settles = new Set(
     resolved.flatMap((entry, index) => (entry.settle ? [index] : [])),
   );
+  // The couple turns on the spot, each with the lead's and the follow's
+  // orbiting step (one of them may stand on the centre and only turn).
+  const coupleTurns: CoupleTurn[] = [];
+  resolved.forEach((entry, index) => {
+    if (!entry.orbit) return;
+    let turn = coupleTurns.find((t) => t.row === entry.row);
+    if (!turn) {
+      turn = { row: entry.row, degrees: entry.orbit.degrees, t: entry.orbit.t };
+      coupleTurns.push(turn);
+    }
+    turn[entry.step.partner] = { index, facing: entry.orbit.facing };
+  });
   // Automatic routes are chosen on the figure as it will play, with the
   // feet placed for their swivels, so they steer round the standing feet
   // where those really are.
@@ -653,13 +647,15 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
     steps = routeAutoPaths(
       name,
       (candidate) =>
-        figureOf(placeForSwivels(name, figureOf, candidate, settles)),
+        figureOf(
+          placeForSwivels(name, figureOf, candidate, settles, coupleTurns),
+        ),
       steps,
       autos,
     );
   // Put each foot down short of where the file puts it by the swivels
   // it then stands through, so it comes to rest there.
-  steps = placeForSwivels(name, figureOf, steps, settles);
+  steps = placeForSwivels(name, figureOf, steps, settles, coupleTurns);
 
   const figure: Figure = {
     id: "authored",

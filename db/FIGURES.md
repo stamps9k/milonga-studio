@@ -318,7 +318,10 @@ that keeps the foot where it is.
 
 Feet are still written where they come to rest: where the foot is when it next
 moves off, or at the end of the figure. A foot is put down short of that place
-by the swivels still to come, which carry it there. A foot standing from the
+by the swivels still to come, which carry it there. A `both` turn on the spot
+counts as staying down, so feet that turn with the couple and then swivel on
+their own are put down short before the couple's turn, and the pair still turns
+together round the point between them. A foot standing from the
 start of the figure can't be put down short, so its swivels move it off the
 stance's spot. If an `"in place"` weight change onto it comes before the
 swivel, `"settle": true` on that step lets the foot ease a few centimetres as
