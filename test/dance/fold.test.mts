@@ -1196,6 +1196,53 @@ test("poseAtBeat: a passing foot comes in only as far as the partner's standing 
   assert.ok(midway.x > 0 && midway.x < 0.1, `midway x ${midway.x}`);
 });
 
+test("poseAtBeat: a passing foot keeps clear of the partner's foot moving out of its way", () => {
+  // His right walks from (0.1, 0) to (0.1, 1) past his left at
+  // (-0.1, 0.5). Her right steps back (north, she faces south) from
+  // (-0.02, 0.35) to (-0.02, 0.85) over the same count, along the line
+  // his foot would curve in to: drawn all the way in, his foot would run
+  // into hers (by 8.9 cm) as it catches her up. It comes in only as far
+  // as keeps their outlines a centimetre apart, linear or eased.
+  const base = walkPastFigure([
+    [0.2, 0.6],
+    [-0.02, 0.35],
+  ]);
+  const figure: Figure = {
+    ...base,
+    steps: [
+      ...base.steps,
+      {
+        id: "2",
+        partner: "follow",
+        foot: "right",
+        movement: { type: "straight", direction: 0, distance: 0.5 },
+        contact: "floor",
+        weight: 1,
+        orientation: 180,
+        rise: 0,
+        beat: 1,
+        duration: 1,
+      },
+    ],
+  };
+  for (const options of [{}, { footEasing: footEase }]) {
+    let closest = Infinity;
+    for (let beat = 0; beat <= 1; beat += 1 / 256) {
+      const pose = poseAtBeat(figure, beat, options);
+      closest = Math.min(
+        closest,
+        footprintGap(
+          pose.lead.right.position,
+          footHeading(pose.lead, "right"),
+          pose.follow.right.position,
+          footHeading(pose.follow, "right"),
+        ),
+      );
+    }
+    assert.ok(closest >= 0.01 - 1e-6, `closest ${closest}`);
+  }
+});
+
 test("risePhase and poseAtBeat: a late rise holds, then changes over the end of the step", () => {
   assert.equal(risePhase({}, 0.5), 0.5);
   assert.equal(risePhase({ riseTiming: "late" }, 0.5), 0);

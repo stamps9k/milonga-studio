@@ -229,10 +229,12 @@ the owner before building more on top of them.
   `fold.mts`, 2026-11-17, provisional). The stored movement is unchanged
   and still says where the foot lands; only the route is worked out
   while folding. The foot comes in to `PASSING_GAP` (10 cm, centre to
-  centre) from the standing foot, but only as far as the partner's
-  standing feet allow (10 cm from them too): in the offset hold the
-  lead's right foot walks between the follow's feet, so it mostly stays
-  straight. Side steps, closes, airborne steps and arcs keep their own
+  centre) from the standing foot, but only as far as the partner's feet
+  allow: 10 cm from those standing still, and a centimetre between
+  outlines from those moving meanwhile, where they are at the same
+  moment. In the offset hold the lead's right foot walks between the
+  follow's feet, so it mostly stays straight, and in the Back Corté his
+  left stays out of the way of her right coming forward. Side steps, closes, airborne steps and arcs keep their own
   routes. Decided once per step from where the feet are when it starts,
   so playback, trails and the figure checks agree. With simultaneous own-foot
   motion there is no fixed standing foot to pass, so each authored path is

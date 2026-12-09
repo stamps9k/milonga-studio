@@ -5,6 +5,7 @@
  */
 
 import { isFreeFootFollow, bodyHeadingBefore } from "../overlap.mts";
+import { footTravelSpans } from "./playback.mts";
 import {
   addPoints,
   angleBetweenDegrees,
@@ -257,7 +258,14 @@ const passingCache = new WeakMap<Figure, Map<DanceStep, Passing | undefined>>();
  * foot in towards his left would take it onto hers. The pull towards
  * the standing foot is reduced, in tenths, until the curve keeps
  * PASSING_PARTNER_CLEARANCE from every partner foot that stands still
- * for the whole step; if none does, the step stays straight. Decided
+ * for the whole step, and keeps its outline PASSING_FOOT_CLEARANCE from
+ * every partner foot that moves meanwhile, where that foot is at the
+ * same moment (both feet on their footTravelSpans; the partner's foot
+ * on its plain route, without a passing curve of its own). So a foot
+ * walking in past its standing foot doesn't run into the partner's
+ * foot as it moves out of the way (the Back Corté: her right comes
+ * forward between his feet as his left goes back past his right). If no
+ * pull keeps clear of them all, the step stays straight. Decided
  * once per step, from where the feet are when it starts (an endpoint
  * fold, which doesn't depend on the paths), so playback, trails and the
  * figure checks all see the same route. The pull is also reduced until
@@ -393,6 +401,10 @@ export function stepPassings(
     return position;
   };
 
+  // When each step's foot travels, to match the partner's moving feet in
+  // time with this one.
+  const spans = footTravelSpans(figure);
+  const travel = new Map(figure.steps.map((step, i) => [step, spans[i]]));
   const result = new Map<DanceStep, Passing | undefined>();
   for (const step of ordered) {
     // Passing routes need a stationary supporting foot. With simultaneous
@@ -434,6 +446,43 @@ export function stepPassings(
             endOf(moving) > startOf(step) + 1e-9,
         ),
     ).map((foot) => restAt(partner, foot, startOf(step)));
+    // The partner's feet that do move while this step's foot travels,
+    // each where its own step has it at the same moment (both on their
+    // footTravelSpans, so a step back leading or forward following is
+    // counted; the partner's foot is taken on its plain route, without a
+    // passing curve of its own).
+    const ours = travel.get(step)!;
+    const movingPartner = ordered
+      .filter(
+        (moving) =>
+          moving.partner === partner &&
+          moving.contact !== "air" &&
+          travel.get(moving)!.from < ours.to - 1e-9 &&
+          travel.get(moving)!.to > ours.from + 1e-9,
+      )
+      .map((moving) => {
+        const span = travel.get(moving)!;
+        const from = restAt(partner, moving.foot, startOf(moving));
+        const frame = orientationBefore.get(moving)!;
+        const before = directionsBefore.get(moving)![moving.foot];
+        const turn = travellingFootTurn(
+          frame,
+          before,
+          angleBetweenDegrees(frame, moving.orientation),
+          moving.orientation,
+          moving.footDirection ?? moving.orientation,
+        );
+        return (beat: number) => {
+          const u = Math.min(
+            1,
+            Math.max(0, (beat - span.from) / (span.to - span.from)),
+          );
+          return {
+            point: movementPointAt(from, frame, moving.movement, u),
+            heading: normalizeDegrees(before + turn * u),
+          };
+        };
+      });
     const onLine = addPoints(start, scalePoint(subPoints(end, start), full.at));
     const bodyBefore = orientationBefore.get(step)!;
     const footsBefore = directionsBefore.get(step)!;
@@ -477,6 +526,22 @@ export function stepPassings(
           nearest(point, still) < PASSING_PARTNER_CLEARANCE - 1e-9
         ) {
           clear = false;
+        }
+        // Nor onto the partner's moving feet, where they are then.
+        const beat =
+          ours.from + (i / (ARC_TRAIL_SAMPLES * 2)) * (ours.to - ours.from);
+        for (const at of movingPartner) {
+          const there = at(beat);
+          if (
+            footprintGap(
+              point,
+              movingHeading(i / (ARC_TRAIL_SAMPLES * 2)),
+              there.point,
+              there.heading,
+            ) <
+            PASSING_FOOT_CLEARANCE - 1e-9
+          )
+            clear = false;
         }
         // Nor so close that the feet's outlines come within
         // PASSING_FOOT_CLEARANCE of each other: feet pointing different
