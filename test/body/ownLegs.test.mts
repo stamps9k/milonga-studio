@@ -33,14 +33,11 @@ const PARTNERS = ["lead", "follow"] as const;
 
 /**
  * Figures whose legs still pass through each other, with how far (in
- * metres, surface to surface) at worst, for the owner's review. They may
- * not get worse, and the test says when one passes so it can come off
- * the list.
+ * metres, surface to surface) at worst, for the owner's review: none at
+ * present. A listed figure may not get worse, and the test says when one
+ * passes so it can come off the list.
  */
-const NOT_YET: Record<string, Partial<Record<Partner, number>>> = {
-  // Her twist and his cross: thighs 11.8 cm, shins 7.0 cm.
-  "Natural Twist Turn": { lead: -0.071, follow: -0.119 },
-};
+const NOT_YET: Record<string, Partial<Record<Partner, number>>> = {};
 
 /** The closest each dancer's own legs come, through linear and eased
  *  playback every 1/128 beat, and where. */
