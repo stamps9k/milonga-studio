@@ -37,13 +37,16 @@ import {
   turnsOnTheSpot,
 } from "../fold.mts";
 import {
+  addPoints,
   angleBetweenDegrees,
   normalizeDegrees,
+  scalePoint,
   subPoints,
 } from "../heading.mts";
 import type { Point2D } from "../pose.mts";
 import type { DanceStep, Figure, Movement } from "../step.mts";
 import { FigureError } from "./definition.mts";
+import { orbitMovement } from "./orbit.mts";
 
 const RAD_TO_DEG = 180 / Math.PI;
 
@@ -131,25 +134,108 @@ function retarget(movement: Movement, facing: number, chord: Point2D) {
 }
 
 /**
+ * A couple turn on the spot (a turning `both` pivot or weight change in
+ * place, orbitMovement in define.mts): the lead's and the follow's steps
+ * that go round the turning centre (`index` into the steps; one of them
+ * is missing when that foot stands on the centre), by how much, where the
+ * centre is (`t`: its share of the way from his foot to hers) and the
+ * facing each arc is measured from.
+ */
+export interface CoupleTurn {
+  row: number;
+  degrees: number;
+  t: number;
+  lead?: { index: number; facing: number };
+  follow?: { index: number; facing: number };
+}
+
+/**
  * The steps, with every landing moved so the foot comes to rest where
  * `steps` put it once it has swivelled. `figureOf` builds a figure to
  * play from steps.
+ *
+ * A couple turn on the spot stays a turn of the pair: both feet go round
+ * the point between them as they really stand when it starts, so the
+ * partners' feet keep their relation, as interlocked feet do. Its feet
+ * stay down, so where they swivel afterwards, the steps that put them
+ * down before the turn are placed short instead, by the difference
+ * turned back through the couple's turn; the turn's arcs are then worked
+ * out afresh from where those feet are. Bending the arcs themselves
+ * would turn each foot by a different amount and slide the feet into
+ * each other.
  */
 export function placeForSwivels(
   name: string,
   figureOf: (steps: Omit<DanceStep, "id">[]) => Figure,
   steps: Omit<DanceStep, "id">[],
   settles: ReadonlySet<number> = new Set(),
+  coupleTurns: readonly CoupleTurn[] = [],
 ): Omit<DanceStep, "id">[] {
-  // A foot staying down ("in place", a pivot) isn't put down, unless the
-  // step lets it settle: then it is placed like a landing.
-  const staysDown = (step: Omit<DanceStep, "id">) =>
-    turnsOnTheSpot(step as DanceStep) && !settles.has(steps.indexOf(step));
+  const orbiting = new Set(
+    coupleTurns.flatMap((turn) =>
+      [turn.lead, turn.follow].flatMap((side) => (side ? [side.index] : [])),
+    ),
+  );
+  // A foot staying down ("in place", a pivot, or going round the couple's
+  // turning centre) isn't put down, unless the step lets it settle: then
+  // it is placed like a landing.
+  const staysDown = (step: Omit<DanceStep, "id">) => {
+    const index = steps.indexOf(step);
+    return (
+      (turnsOnTheSpot(step as DanceStep) || orbiting.has(index)) &&
+      !settles.has(index)
+    );
+  };
+  // Each couple turn's arcs, worked out from where its two feet stand as
+  // it starts, in time order, since an earlier turn moves the feet a
+  // later one starts from.
+  const withTurns = (from: Omit<DanceStep, "id">[]) => {
+    let current = from;
+    for (const turn of [...coupleTurns].sort(
+      (a, b) =>
+        from[(a.lead ?? a.follow)!.index].beat -
+        from[(b.lead ?? b.follow)!.index].beat,
+    )) {
+      const first = current[(turn.lead ?? turn.follow)!.index];
+      const pose = poseAtBeat(waiting(current), first.beat - 1);
+      const foot = (partner: "lead" | "follow") => {
+        const side = turn[partner];
+        if (side) return current[side.index].foot;
+        // Standing on the centre: the foot the other partner's mirrors.
+        const other = current[(turn.lead ?? turn.follow)!.index].foot;
+        return other === "left" ? "right" : "left";
+      };
+      const leadAt = pose.lead[foot("lead")].position;
+      const followAt = pose.follow[foot("follow")].position;
+      const centre = addPoints(
+        leadAt,
+        scalePoint(subPoints(followAt, leadAt), turn.t),
+      );
+      const next = [...current];
+      for (const partner of ["lead", "follow"] as const) {
+        const side = turn[partner];
+        if (!side) continue;
+        const movement = orbitMovement(
+          partner === "lead" ? leadAt : followAt,
+          centre,
+          turn.degrees,
+          side.facing,
+        );
+        if (movement) next[side.index] = { ...next[side.index], movement };
+      }
+      current = next;
+    }
+    return current;
+  };
+
   // Where a foot rests is measured with every foot waiting for its
   // step's count (DanceStep.earlySetOff false): a foot setting off early
   // is already on its way by then.
-  const waiting = (from: Omit<DanceStep, "id">[]) =>
-    figureOf(from.map((step) => ({ ...step, earlySetOff: false as const })));
+  function waiting(from: Omit<DanceStep, "id">[]) {
+    return figureOf(
+      from.map((step) => ({ ...step, earlySetOff: false as const })),
+    );
+  }
   const atRest = waiting(
     steps.map((step) => ({ ...step, swivel: "middle" as const })),
   );
@@ -180,31 +266,119 @@ export function placeForSwivels(
     return poseAtBeat(atRest, restsUntil)[partner][foot].position;
   });
 
-  let placed = steps;
-  for (let round = 0; round < MAX_ROUNDS; round++) {
-    const figure = waiting(placed);
-    let worst = 0;
-    const moved = [...placed];
-    landings.forEach(({ index, restsUntil, facing }, landing) => {
-      const { partner, foot, movement } = placed[index];
-      const off = subPoints(
-        poseAtBeat(figure, restsUntil)[partner][foot].position,
-        target[landing],
-      );
-      worst = Math.max(worst, Math.hypot(off.x, off.y));
-      moved[index] = {
-        ...placed[index],
+  // Each landing's chord moved by `by` (the landing's spot moves with it).
+  const shifted = (
+    from: Omit<DanceStep, "id">[],
+    shifts: Map<number, Point2D>,
+  ) =>
+    from.map((step, index) => {
+      const by = shifts.get(index);
+      if (!by) return step;
+      const { facing } = landings.find((l) => l.index === index)!;
+      return {
+        ...step,
         movement: retarget(
-          movement,
+          step.movement,
           facing,
-          subPoints(chordOf(movement, facing), off),
+          addPoints(chordOf(step.movement, facing), by),
         ),
       };
     });
-    if (worst < TOLERANCE) return placed;
-    placed = moved;
+  // How far each foot rests from where the file puts it.
+  const offs = (from: Omit<DanceStep, "id">[]) => {
+    const figure = waiting(from);
+    return landings.map(({ index, restsUntil }, landing) => {
+      const { partner, foot } = from[index];
+      return subPoints(
+        poseAtBeat(figure, restsUntil)[partner][foot].position,
+        target[landing],
+      );
+    });
+  };
+
+  let placed = withTurns(steps);
+  if (coupleTurns.length === 0) {
+    // Every swivel moves its foot the same whatever its landing, so moving
+    // each landing back by its error places it.
+    for (let round = 0; round < MAX_ROUNDS; round++) {
+      const off = offs(placed);
+      if (Math.max(...off.map((o) => Math.hypot(o.x, o.y)), 0) < TOLERANCE)
+        return placed;
+      placed = shifted(
+        placed,
+        new Map(
+          landings.map(({ index }, landing) => [
+            index,
+            scalePoint(off[landing], -1),
+          ]),
+        ),
+      );
+    }
+  } else {
+    // Through a couple turn a landing moves both feet's resting places
+    // (the turning centre is between them), so the landings are solved
+    // together: Newton's method on every landing's spot at once, with the
+    // couple turns worked out afresh each time.
+    const H = 1e-6;
+    for (let round = 0; round < MAX_ROUNDS; round++) {
+      const off = offs(placed);
+      if (Math.max(...off.map((o) => Math.hypot(o.x, o.y)), 0) < TOLERANCE)
+        return placed;
+      const n = landings.length * 2;
+      const residual = off.flatMap((o) => [o.x, o.y]);
+      const jacobian: number[][] = residual.map(() => new Array(n).fill(0));
+      landings.forEach(({ index }, landing) => {
+        for (const [axis, by] of [
+          [0, { x: H, y: 0 }],
+          [1, { x: 0, y: H }],
+        ] as const) {
+          const nudged = offs(
+            withTurns(shifted(placed, new Map([[index, by]]))),
+          ).flatMap((o) => [o.x, o.y]);
+          nudged.forEach((value, row) => {
+            jacobian[row][2 * landing + axis] = (value - residual[row]) / H;
+          });
+        }
+      });
+      const step = solve(
+        jacobian,
+        residual.map((value) => -value),
+      );
+      if (!step) break;
+      placed = withTurns(
+        shifted(
+          placed,
+          new Map(
+            landings.map(({ index }, landing) => [
+              index,
+              { x: step[2 * landing], y: step[2 * landing + 1] },
+            ]),
+          ),
+        ),
+      );
+    }
   }
   throw new FigureError(
     `${name}: couldn't place the feet for their swivels (a foot still rests off where the file puts it)`,
   );
+}
+
+/** Solves `a x = b` by Gaussian elimination with partial pivoting, or
+ *  null when `a` is singular. */
+function solve(a: number[][], b: number[]): number[] | null {
+  const n = b.length;
+  const m = a.map((row, i) => [...row, b[i]]);
+  for (let c = 0; c < n; c++) {
+    let p = c;
+    for (let r = c + 1; r < n; r++)
+      if (Math.abs(m[r][c]) > Math.abs(m[p][c])) p = r;
+    if (Math.abs(m[p][c]) < 1e-12) return null;
+    [m[c], m[p]] = [m[p], m[c]];
+    for (let r = 0; r < n; r++) {
+      if (r === c) continue;
+      const f = m[r][c] / m[c][c];
+      for (let k = c; k <= n; k++) m[r][k] -= f * m[c][k];
+    }
+  }
+  return m.map((row, i) => row[n] / row[i]);
 }
