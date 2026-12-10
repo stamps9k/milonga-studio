@@ -342,6 +342,7 @@ const DanceControls = ({
             </li>
           </ul>
         </div>
+        {musicMenu}
         <div className="dropdown">
           <button
             type="button"
@@ -376,7 +377,6 @@ const DanceControls = ({
             </li>
           </ul>
         </div>
-        {musicMenu}
       </nav>
       <div
         className="dance-document d-flex align-items-center gap-2 border-start ps-3 ms-2 me-auto overflow-hidden"
