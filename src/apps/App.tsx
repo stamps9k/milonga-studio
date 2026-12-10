@@ -176,11 +176,14 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                           onToggleShown={toggleShownPartner}
                         />
                       )}
-                      <SettingsOverlay
-                        tangoTiming={tangoTiming.timing}
-                        onTangoTimingChange={tangoTiming.setTiming}
-                        onReset={tangoTiming.reset}
-                      />
+                      {entries.length > 0 && (
+                        <SettingsOverlay
+                          style={entries[0].figure.style}
+                          tangoTiming={tangoTiming.timing}
+                          onTangoTimingChange={tangoTiming.setTiming}
+                          onReset={tangoTiming.reset}
+                        />
+                      )}
                       <ActiveStep entries={entries} currentBeat={beat} />
                     </div>
                     <Sequence

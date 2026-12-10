@@ -106,8 +106,9 @@ frontend and a small Express + SQLite API.
   `src/libs/browser/` also holds the other browser-only helpers, among
   them `timingSettings.mts`: the viewer's own ballroom tango timing
   (`TangoTiming`), kept in localStorage, set in `SettingsOverlay` (a
-  collapsible panel on the dance view) and passed to the renderers in
-  the `RenderScene`. Only `DEFAULT_TANGO_TIMING` is checked by tests.
+  collapsible panel on the dance view while a dance is loaded, with a
+  menu per dance style chosen by the first figure; only ballroom tango's
+  has settings so far) and passed to the renderers in the `RenderScene`. Only `DEFAULT_TANGO_TIMING` is checked by tests.
 - `api/` is the Express server. `api/assemble.mts` is the single place that
   turns normalized database rows back into the nested domain types; the
   frontend never sees table structure.
