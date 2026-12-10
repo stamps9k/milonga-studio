@@ -49,6 +49,7 @@ export {
   stepBodyProgress,
   stepTurnProgress,
   DEFAULT_TANGO_TIMING,
+  tangoTimingKey,
   footEase,
   swivelStandingFoot,
   SWIVEL_POINT_AHEAD,

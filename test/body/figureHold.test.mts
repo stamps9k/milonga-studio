@@ -2,20 +2,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { loadFigures } from "../../db/figures/index.mts";
+import { figureSkeletonAt } from "../../src/libs/body/hipLowering.mts";
 import { segmentDistance } from "../../src/libs/body/legContact.mts";
-import { DEFAULT_PROPORTIONS } from "../../src/libs/body/proportions.mts";
-import {
-  solveSkeleton,
-  type CoupleSkeleton,
-} from "../../src/libs/body/skeleton.mts";
+import { type CoupleSkeleton } from "../../src/libs/body/skeleton.mts";
 import type { JointName } from "../../src/libs/body/skeleton.mts";
 import { distance, sub } from "../../src/libs/body/vector3.mts";
-import { holdForStyle } from "../../src/libs/dance/authoring.mts";
 import { normalizeDegrees } from "../../src/libs/dance/heading.mts";
 import {
   figureDurationBeats,
   footEase,
-  poseAtBeat,
   stepActionShare,
 } from "../../src/libs/dance/fold.mts";
 import type { Figure } from "../../src/libs/dance/step.mts";
@@ -71,13 +66,7 @@ function dance(figure: Figure): CoupleSkeleton[][] {
     const duration = figureDurationBeats(figure);
     const sample = sampleFor(figure);
     for (let i = 0; i * sample <= duration + 1e-9; i++)
-      couples.push(
-        solveSkeleton(
-          poseAtBeat(figure, i * sample, options),
-          DEFAULT_PROPORTIONS,
-          holdForStyle(figure.style),
-        ),
-      );
+      couples.push(figureSkeletonAt(figure, i * sample, options));
     return couples;
   });
   danced.set(figure, runs);
