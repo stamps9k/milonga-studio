@@ -12,6 +12,8 @@ import { entriesToSequence } from "../libs/dance/serialize.mts";
 import Toolbar, { type ViewMode } from "../components/Toolbar";
 import StepLibrary from "../components/StepLibrary";
 import MusicPanel from "../components/MusicPanel";
+import MusicControls from "../components/MusicControls";
+import type { YouTubeSong } from "../libs/browser/youtube.mts";
 import Canvas2D from "../components/Canvas2D";
 import Canvas3D from "../components/Canvas3D";
 import Sequence from "../components/Sequence";
@@ -53,6 +55,8 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
     tempo.bpm,
   );
   const [metronomeOn, setMetronomeOn] = useState(false);
+  const [song, setSong] = useState<YouTubeSong | null>(null);
+  const [musicExpanded, setMusicExpanded] = useState(false);
   const tangoTiming = useTangoTiming();
   const clicks = useMemo(
     () => metronomeClicks(entries, clickDivision),
@@ -156,6 +160,19 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                   exportError={exportError}
                   onDismissExportFeedback={clearExportFeedback}
                   canExport={entries.length > 0 && !loading}
+                  musicMenu={
+                    <MusicControls
+                      song={song}
+                      onOpen={(next) => {
+                        setSong(next);
+                        setMusicExpanded(true);
+                      }}
+                      onClose={() => {
+                        setSong(null);
+                        setMusicExpanded(false);
+                      }}
+                    />
+                  }
                 />
               </Toolbar>
               <div className="studio-content">
@@ -169,7 +186,11 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                           : null
                       }
                     />
-                    <MusicPanel />
+                    <MusicPanel
+                      song={song}
+                      expanded={musicExpanded}
+                      onExpandedChange={setMusicExpanded}
+                    />
                   </div>
                   <div className="studio-workspace" style={{ minWidth: 0 }}>
                     <div className="card overflow-hidden dance-view-card">
