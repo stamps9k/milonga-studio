@@ -407,3 +407,25 @@ test("server presets open as working copies and do not change after editing", as
   );
   expect(writes).toEqual([]);
 });
+
+test("timing settings open from the view, persist in this browser and reset", async ({
+  page,
+}) => {
+  const toggle = page.getByRole("button", { name: "Settings" });
+  await toggle.click();
+  const panel = page.getByRole("group", { name: "Settings" });
+  await expect(panel).toContainText("50% of a slow");
+  const reset = panel.getByRole("button", { name: "Reset to defaults" });
+  await expect(reset).toBeDisabled();
+  await panel.getByLabel("Soft turns").fill("40");
+  await expect(panel).toContainText("40%");
+  await expect(reset).toBeEnabled();
+
+  await page.reload();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(page.getByLabel("Soft turns")).toHaveValue("40");
+  await page.getByRole("button", { name: "Reset to defaults" }).click();
+  await expect(page.getByLabel("Soft turns")).toHaveValue("0");
+  await page.getByRole("button", { name: "Close settings" }).click();
+  await expect(page.getByRole("group", { name: "Settings" })).toHaveCount(0);
+});

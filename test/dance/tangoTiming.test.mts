@@ -6,7 +6,7 @@ import {
   poseAtBeat,
   stepActionShare,
   stepBodyProgress,
-  TANGO_SOFT_ARRIVAL,
+  DEFAULT_TANGO_TIMING,
 } from "../../src/libs/dance/fold.mts";
 import type { DanceStep, Figure } from "../../src/libs/dance/step.mts";
 
@@ -99,8 +99,8 @@ test("poseAtBeat: a tango step's foot and turn arrive by half way through a slow
   close(half.left.position.x, 0.2);
   close(half.orientation, 90);
   assert.ok(half.left.weight > 0.75 && half.left.weight < 1);
-  // Settled by half the count plus TANGO_SOFT_ARRIVAL of the rest.
-  const settled = 0.5 + TANGO_SOFT_ARRIVAL * 0.5;
+  // Settled by half the count plus the default soft arrival of the rest.
+  const settled = 0.5 + DEFAULT_TANGO_TIMING.softArrival * 0.5;
   for (const beat of [settled, 0.75, 0.99]) {
     const held = poseAtBeat(figure, beat).lead;
     close(held.left.position.x, 0.2);
@@ -134,4 +134,23 @@ test("footTravelSpans: a tango step's foot travels over its action, not its whol
   close(slow.to, 0.5);
   close(quick.from, 1);
   close(quick.to, 1.375);
+});
+
+test("poseAtBeat: other tango timings are the viewer's choice, and don't disturb the default", () => {
+  const figure = sideAndClose("tango");
+  // A slow taking its whole count, with no soft arrival: an even glide.
+  const even = { slowShare: 1, softArrival: 0, softTurn: 0 };
+  const half = poseAtBeat(figure, 0.5, { tangoTiming: even }).lead;
+  close(half.left.position.x, 0.05);
+  close(half.left.weight, 0.5);
+  close(half.orientation, 45);
+  close(footTravelSpans(figure, even)[0].to, 1);
+  // A softened turn is still turning when the foot lands.
+  const soft = { ...DEFAULT_TANGO_TIMING, softTurn: 0.5 };
+  const landed = poseAtBeat(figure, 0.5, { tangoTiming: soft }).lead;
+  close(landed.left.position.x, 0.2);
+  assert.ok(landed.orientation > 45 && landed.orientation < 90);
+  // The default is unchanged by the others (timing is cached per setting).
+  close(poseAtBeat(figure, 0.5).lead.orientation, 90);
+  close(footTravelSpans(figure)[0].to, 0.5);
 });

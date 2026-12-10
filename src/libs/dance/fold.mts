@@ -36,7 +36,7 @@ export {
   sequenceTrailSegments,
   sequenceFootTrails,
 } from "./fold/trails.mts";
-export type { PoseOptions } from "./fold/timing.mts";
+export type { PoseOptions, TangoTiming } from "./fold/timing.mts";
 export {
   figureDurationBeats,
   LATE_WEIGHT_FOOT_SHARE,
@@ -47,7 +47,8 @@ export {
   stepPhases,
   stepActionShare,
   stepBodyProgress,
-  TANGO_SOFT_ARRIVAL,
+  stepTurnProgress,
+  DEFAULT_TANGO_TIMING,
   footEase,
   swivelStandingFoot,
   SWIVEL_POINT_AHEAD,

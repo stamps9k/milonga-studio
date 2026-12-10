@@ -1,5 +1,6 @@
 import type { Partner } from "../dance/step.mts";
 import type { SequenceEntry } from "../dance/sequence.mts";
+import type { TangoTiming } from "../dance/fold.mts";
 
 /**
  * The contract between the app and a view renderer (the 2D floor plan
@@ -23,6 +24,9 @@ export interface RenderScene {
   /** A hidden dancer is left out entirely; the framing stays the same,
    *  so the view doesn't jump when a dancer is shown or hidden. */
   shown: Record<Partner, boolean>;
+  /** How ballroom tango's steps are timed (the viewer's setting);
+   *  DEFAULT_TANGO_TIMING if left out. */
+  tangoTiming?: TangoTiming;
 }
 
 /** Where playback is, in beats along the whole sequence. A function

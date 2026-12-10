@@ -17,10 +17,12 @@ import Sequence from "../components/Sequence";
 import Timeline from "../components/Timeline";
 import ActiveStep from "../components/ActiveStep";
 import TempoControls from "../components/TempoControls";
+import SettingsOverlay from "../components/SettingsOverlay";
 import { useSequenceBuilder } from "../hooks/useSequenceBuilder.mts";
 import { usePlayback } from "../hooks/usePlayback.mts";
 import { useTempo } from "../hooks/useTempo.mts";
 import { useMetronome } from "../hooks/useMetronome.mts";
+import { useTangoTiming } from "../hooks/useTangoTiming.mts";
 import { useSequenceExport } from "../hooks/useSequenceExport.mts";
 import type { Partner } from "../libs/dance/step.mts";
 import {
@@ -50,6 +52,7 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
     tempo.bpm,
   );
   const [metronomeOn, setMetronomeOn] = useState(false);
+  const tangoTiming = useTangoTiming();
   const clicks = useMemo(
     () => metronomeClicks(entries, clickDivision),
     [entries, clickDivision],
@@ -161,6 +164,7 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                           entries={entries}
                           currentBeat={beat}
                           shown={shownPartners}
+                          tangoTiming={tangoTiming.timing}
                           onToggleShown={toggleShownPartner}
                         />
                       ) : (
@@ -168,9 +172,15 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                           entries={entries}
                           currentBeat={beat}
                           shown={shownPartners}
+                          tangoTiming={tangoTiming.timing}
                           onToggleShown={toggleShownPartner}
                         />
                       )}
+                      <SettingsOverlay
+                        tangoTiming={tangoTiming.timing}
+                        onTangoTimingChange={tangoTiming.setTiming}
+                        onReset={tangoTiming.reset}
+                      />
                       <ActiveStep entries={entries} currentBeat={beat} />
                     </div>
                     <Sequence

@@ -1,3 +1,4 @@
+import type { TangoTiming } from "../libs/dance/fold.mts";
 import { useEffect, useRef } from "react";
 
 import type { Partner } from "../libs/dance/step.mts";
@@ -17,6 +18,8 @@ interface Canvas2DProps {
    *  and counts are all left out; the framing stays the same, so the
    *  view doesn't jump when a dancer is shown or hidden. */
   shown: Record<Partner, boolean>;
+  /** How ballroom tango's steps are timed (the viewer's setting). */
+  tangoTiming?: TangoTiming;
   onToggleShown: (partner: Partner) => void;
 }
 
@@ -32,6 +35,7 @@ const Canvas2D = ({
   entries,
   currentBeat,
   shown,
+  tangoTiming,
   onToggleShown,
 }: Canvas2DProps) => {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -61,8 +65,8 @@ const Canvas2D = ({
   // Declared after the effect above, so on mount the renderer exists by
   // the time this runs.
   useEffect(() => {
-    rendererRef.current?.setScene({ entries, shown });
-  }, [entries, shown]);
+    rendererRef.current?.setScene({ entries, shown, tangoTiming });
+  }, [entries, shown, tangoTiming]);
 
   const empty = entries.length === 0;
 

@@ -51,6 +51,10 @@ import {
   standingSwivelShift,
   stepActionShare,
   stepBodyProgress,
+  stepTurnProgress,
+  DEFAULT_TANGO_TIMING,
+  tangoTimingKey,
+  type TangoTiming,
   swivelShift,
   swivelStandingFoot,
   travellingFootTurn,
@@ -73,7 +77,7 @@ interface FollowContext {
   /** When each step's foot travels (local beats): early set-off and
    *  arrival, then a backward foot leading and a forward one following
    *  (footTravel). */
-  travel: Map<DanceStep, FootTravel>;
+  travel: Map<string, Map<DanceStep, FootTravel>>;
 }
 const followContexts = new WeakMap<Figure, FollowContext>();
 
@@ -93,11 +97,11 @@ export function poseAtBeat(
   // from where the weight is between the feet, so while a foot is ahead
   // of or behind its count, the pose with the feet on their count says
   // where the body is, and the difference goes into the body offset.
-  const context = followContext(figure);
+  const travel = travelFor(figure, timingOf(options));
   const shifted = (["lead", "follow"] as const).filter((partner) =>
     figure.steps.some((step) => {
       if (step.partner !== partner) return false;
-      const { from, to, count } = context.travel.get(step)!;
+      const { from, to, count } = travel.get(step)!;
       return (
         (from !== count.from || to !== count.to) &&
         localBeat > Math.min(from, count.from) &&
@@ -137,7 +141,13 @@ function supportedPoseAtBeat(
     const before = pose[partner];
     let shift: Point2D = { x: 0, y: 0 };
     for (const foot of ["left", "right"] as const) {
-      const ahead = swivelSupport(figure, partner, foot, localBeat);
+      const ahead = swivelSupport(
+        figure,
+        partner,
+        foot,
+        localBeat,
+        timingOf(options),
+      );
       if (ahead === 0) continue;
       shift = addPoints(
         shift,
@@ -156,18 +166,28 @@ function supportedPoseAtBeat(
 
 /** Poses at step boundaries, per figure, for swivelSupport: only
  *  completed steps matter there, so the options don't. */
-const boundaryPoses = new WeakMap<Figure, Map<number, Pose>>();
+const boundaryPoses = new WeakMap<Figure, Map<string, Pose>>();
 
-function boundaryPose(figure: Figure, localBeat: number): Pose {
+function boundaryPose(
+  figure: Figure,
+  localBeat: number,
+  timing: TangoTiming,
+): Pose {
   let poses = boundaryPoses.get(figure);
   if (!poses) boundaryPoses.set(figure, (poses = new Map()));
-  let pose = poses.get(localBeat);
+  const key = `${localBeat};${tangoTimingKey(timing)}`;
+  let pose = poses.get(key);
   // Without the early-turning feet: a foot already on its way isn't
   // swivelling where it stood.
   if (!pose)
     poses.set(
-      localBeat,
-      (pose = footPoseAtBeat(figure, localBeat, {}, { earlyTurns: false })),
+      key,
+      (pose = footPoseAtBeat(
+        figure,
+        localBeat,
+        { tangoTiming: timing },
+        { earlyTurns: false },
+      )),
     );
   return pose;
 }
@@ -216,6 +236,7 @@ function swivelSupport(
   partner: Partner,
   foot: Foot,
   localBeat: number,
+  timing: TangoTiming,
 ): number {
   const own = figure.steps
     .filter((step) => step.partner === partner)
@@ -226,7 +247,7 @@ function swivelSupport(
   const startOf = (step: DanceStep) => step.beat - 1;
   // A step's action can end before its count does (stepActionShare).
   const actionOf = (step: DanceStep) =>
-    step.duration * stepActionShare(figure.style, step.duration);
+    step.duration * stepActionShare(figure.style, step.duration, timing);
   const endOf = (step: DanceStep) => step.beat - 1 + actionOf(step);
   // The time from the start of the step that puts the foot down to when
   // it next sets off: the foot's weight leaves the middle and comes back
@@ -259,8 +280,8 @@ function swivelSupport(
     // Only a swivel that turns the foot.
     const turned = Math.abs(
       angleBetweenDegrees(
-        footHeading(boundaryPose(figure, start)[partner], foot),
-        footHeading(boundaryPose(figure, end)[partner], foot),
+        footHeading(boundaryPose(figure, start, timing)[partner], foot),
+        footHeading(boundaryPose(figure, end, timing)[partner], foot),
       ),
     );
     return turned > 1e-9 ? [{ start, end, ahead }] : [];
@@ -380,7 +401,8 @@ function foldPoseAtBeat(
   const orderedSteps: DanceStep[] = [...figure.steps].sort(
     (a, b) => a.beat - b.beat,
   );
-  const passings = stepPassings(figure);
+  const timing = timingOf(options);
+  const passings = stepPassings(figure, timing);
   // How far each body is off the straight line between steps because a
   // step takes it round an arc (DanceStep.bodyArc, bodyArcOffset); added
   // to bodyOffset.
@@ -495,7 +517,7 @@ function foldPoseAtBeat(
     // The foot travels from when it sets off to when it arrives (footTravel):
     // sooner than the step's own start and end where the feet hand over
     // early, and a little sooner or later again for a step back or forward.
-    const travel = context.travel.get(step)!;
+    const travel = travelFor(figure, timing).get(step)!;
     const { from: footStart, to: footEnd } = led ? travel : travel.count;
     if (localBeat <= stepStart && early && localBeat > footStart) {
       const q = (localBeat - footStart) / (footEnd - footStart);
@@ -530,15 +552,17 @@ function foldPoseAtBeat(
     // of its count; it then holds. The body's facing keeps to the
     // action (turnProgress); the rest of the body may settle a little
     // longer (stepBodyProgress).
-    const turnProgress = Math.min(
-      1,
-      (localBeat - stepStart) /
-        (step.duration * stepActionShare(figure.style, step.duration)),
+    const turnProgress = stepTurnProgress(
+      figure.style,
+      localBeat - stepStart,
+      step.duration,
+      timing,
     );
     const progress = stepBodyProgress(
       figure.style,
       localBeat - stepStart,
       step.duration,
+      timing,
     );
     // The foot's travel runs from when it sets off to when it arrives
     // (footStart, footEnd); the weight keeps the step's own count.
@@ -831,10 +855,28 @@ function followContext(figure: Figure): FollowContext {
     const { early, arrivals } = earlySetOffs(figure, context.free);
     context.early = early;
     context.arrivals = arrivals;
-    context.travel = footTravel(figure, context);
     followContexts.set(figure, context);
   }
   return context;
+}
+
+/** The tango timing a pose is drawn with (PoseOptions). */
+function timingOf(options: PoseOptions): TangoTiming {
+  return options.tangoTiming ?? DEFAULT_TANGO_TIMING;
+}
+
+/** When each step's foot travels (footTravel) with `timing`, worked out
+ *  once per figure and timing. */
+function travelFor(
+  figure: Figure,
+  timing: TangoTiming,
+): Map<DanceStep, FootTravel> {
+  const context = followContext(figure);
+  const key = tangoTimingKey(timing);
+  let travel = context.travel.get(key);
+  if (!travel)
+    context.travel.set(key, (travel = footTravel(figure, context, timing)));
+  return travel;
 }
 
 /**
@@ -849,10 +891,11 @@ function followContext(figure: Figure): FollowContext {
  */
 export function footTravelSpans(
   figure: Figure,
+  timing: TangoTiming = DEFAULT_TANGO_TIMING,
 ): { from: number; to: number }[] {
-  const context = followContext(figure);
+  const travel = travelFor(figure, timing);
   return figure.steps.map((step) => {
-    const { from, to } = context.travel.get(step)!;
+    const { from, to } = travel.get(step)!;
     return { from, to };
   });
 }
@@ -912,6 +955,7 @@ const STEP_LEAD_CONE = 45;
 function footTravel(
   figure: Figure,
   context: Pick<FollowContext, "free" | "pivots" | "early" | "arrivals">,
+  timing: TangoTiming,
 ): Map<DanceStep, FootTravel> {
   const travel = new Map<DanceStep, FootTravel>();
   const cone = Math.cos(STEP_LEAD_CONE * DEG_TO_RAD);
@@ -941,7 +985,7 @@ function footTravel(
     // Where the step's action takes only part of its count
     // (stepActionShare), its foot's timing shrinks towards the step's
     // start by the same share, early set-off and lead included.
-    const share = stepActionShare(figure.style, step.duration);
+    const share = stepActionShare(figure.style, step.duration, timing);
     const start = step.beat - 1;
     const act = (beat: number) => start + (beat - start) * share;
     travel.set(step, {
