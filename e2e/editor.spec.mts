@@ -11,6 +11,7 @@ import {
   figureButton,
 } from "./fixtures.mts";
 import type { Figure, FigureSummary } from "../src/libs/dance/step.mts";
+import { mockYouTube } from "./youtube.mts";
 
 test.beforeEach(async ({ page }) => {
   await openEditor(page);
@@ -350,6 +351,7 @@ test("music footer starts collapsed and reserves a player without shifting the d
 test("music menu validates links, loads and replaces songs, and closes playback", async ({
   page,
 }) => {
+  await mockYouTube(page);
   // Keep workflow tests independent of YouTube availability and advertisements.
   // The real iframe URL/size/lifecycle are exercised; media playback is not.
   const requests: string[] = [];
@@ -391,7 +393,7 @@ test("music menu validates links, loads and replaces songs, and closes playback"
   await expect(player).toBeVisible();
   await expect(player).toHaveAttribute(
     "src",
-    "https://www.youtube.com/embed/M7lc1UVf-VE?controls=0&autoplay=0&playsinline=1&start=90",
+    "https://www.youtube.com/embed/M7lc1UVf-VE?controls=0&autoplay=0&playsinline=1&start=90&enablejsapi=1&disablekb=1&origin=http%3A%2F%2F127.0.0.1%3A58745",
   );
   await expect.poll(() => requests.length).toBe(1);
   const box = await player.boundingBox();

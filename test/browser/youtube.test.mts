@@ -57,5 +57,13 @@ test("embeds use a fixed YouTube origin, no autoplay or controls, and discard pl
     autoplay: "0",
     playsinline: "1",
     start: "42",
+    enablejsapi: "1",
+    disablekb: "1",
   });
+  assert.equal(
+    new URL(youtubeEmbedURL(song, "https://studio.example")).searchParams.get(
+      "origin",
+    ),
+    "https://studio.example",
+  );
 });

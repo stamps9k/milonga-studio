@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
@@ -13,6 +13,7 @@ import Toolbar, { type ViewMode } from "../components/Toolbar";
 import StepLibrary from "../components/StepLibrary";
 import MusicPanel from "../components/MusicPanel";
 import MusicControls from "../components/MusicControls";
+import type { YouTubePlayerHandle } from "../components/YouTubePlayer";
 import type { YouTubeSong } from "../libs/browser/youtube.mts";
 import Canvas2D from "../components/Canvas2D";
 import Canvas3D from "../components/Canvas3D";
@@ -22,7 +23,7 @@ import ActiveStep from "../components/ActiveStep";
 import TempoControls from "../components/TempoControls";
 import SettingsOverlay from "../components/SettingsOverlay";
 import { useSequenceBuilder } from "../hooks/useSequenceBuilder.mts";
-import { usePlayback } from "../hooks/usePlayback.mts";
+import { playbackStartBeat, usePlayback } from "../hooks/usePlayback.mts";
 import { useTempo } from "../hooks/useTempo.mts";
 import { useMetronome } from "../hooks/useMetronome.mts";
 import { useTangoTiming } from "../hooks/useTangoTiming.mts";
@@ -50,13 +51,24 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
   const totalBeats = sequenceDurationBeats(entries);
   const [clickDivision, setClickDivision] = useState<ClickDivision>("beat");
   const tempo = useTempo(entries, clickDivision, initialDance?.tempo);
-  const { beat, playing, toggle, seek, stepBy } = usePlayback(
-    totalBeats,
-    tempo.bpm,
-  );
-  const [metronomeOn, setMetronomeOn] = useState(false);
   const [song, setSong] = useState<YouTubeSong | null>(null);
   const [musicExpanded, setMusicExpanded] = useState(false);
+  const [musicRequested, setMusicRequested] = useState(false);
+  const [musicMessage, setMusicMessage] = useState<string | null>(null);
+  const musicPlayer = useRef<YouTubePlayerHandle>(null);
+  const { beat, playing, play, pause, toggle, seek, stepBy } = usePlayback(
+    totalBeats,
+    tempo.bpm,
+    song
+      ? () => {
+          const seconds = musicPlayer.current?.currentTime();
+          return seconds == null
+            ? null
+            : Math.max(0, ((seconds - song.startSeconds) * tempo.bpm) / 60);
+        }
+      : undefined,
+  );
+  const [metronomeOn, setMetronomeOn] = useState(false);
   const tangoTiming = useTangoTiming();
   const clicks = useMemo(
     () => metronomeClicks(entries, clickDivision),
@@ -73,8 +85,40 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
   // metronome switch both start it before doing their own thing.
   const togglePlayback = () => {
     if (metronomeOn) primeMetronome();
-    toggle();
+    if (!song) return toggle();
+    if (playing || musicRequested) {
+      setMusicRequested(false);
+      musicPlayer.current?.pause();
+      pause();
+    } else {
+      const startBeat = playbackStartBeat(beat, totalBeats);
+      seek(startBeat);
+      setMusicMessage(null);
+      setMusicRequested(true);
+      setMusicExpanded(true);
+      musicPlayer.current?.playAt(
+        song.startSeconds + (startBeat * 60) / tempo.bpm,
+      );
+    }
   };
+  const stopMusic = () => {
+    setMusicRequested(false);
+    musicPlayer.current?.pause();
+    pause();
+  };
+  const seekPlayback = (target: number) => {
+    if (!song) return seek(target);
+    const next = Math.min(totalBeats, Math.max(0, target));
+    stopMusic();
+    seek(next);
+    musicPlayer.current?.cueAt(song.startSeconds + (next * 60) / tempo.bpm);
+  };
+  // The media clock drives the dance while music is selected. Stop the video
+  // when the finite dance ends, even if the song has more audio remaining.
+  useEffect(() => {
+    if (song && !playing && totalBeats > 0 && beat >= totalBeats)
+      musicPlayer.current?.pause();
+  }, [song, playing, totalBeats, beat]);
   const toggleMetronome = () => {
     if (!metronomeOn) primeMetronome();
     setMetronomeOn((on) => !on);
@@ -164,11 +208,15 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                     <MusicControls
                       song={song}
                       onOpen={(next) => {
+                        stopMusic();
                         setSong(next);
+                        setMusicMessage(null);
                         setMusicExpanded(true);
                       }}
                       onClose={() => {
+                        stopMusic();
                         setSong(null);
+                        setMusicMessage(null);
                         setMusicExpanded(false);
                       }}
                     />
@@ -189,7 +237,41 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                     <MusicPanel
                       song={song}
                       expanded={musicExpanded}
-                      onExpandedChange={setMusicExpanded}
+                      onExpandedChange={(expanded) => {
+                        if (!expanded) stopMusic();
+                        setMusicExpanded(expanded);
+                      }}
+                      playerRef={musicPlayer}
+                      message={musicMessage}
+                      onReady={() => {
+                        if (song && musicRequested)
+                          musicPlayer.current?.playAt(
+                            song.startSeconds + (beat * 60) / tempo.bpm,
+                          );
+                      }}
+                      onStateChange={(state) => {
+                        if (state === 1) {
+                          if (totalBeats <= 0) {
+                            musicPlayer.current?.pause();
+                            setMusicMessage(
+                              "Add figures to the dance before playing music.",
+                            );
+                            return;
+                          }
+                          setMusicMessage(null);
+                          setMusicRequested(true);
+                          play();
+                        } else if (state === 3) {
+                          pause();
+                        } else if (state === 0 || state === 2 || state === 5) {
+                          setMusicRequested(false);
+                          pause();
+                        }
+                      }}
+                      onError={(message) => {
+                        stopMusic();
+                        setMusicMessage(message);
+                      }}
                     />
                   </div>
                   <div className="studio-workspace" style={{ minWidth: 0 }}>
@@ -227,10 +309,12 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                       segments={timelineSegments}
                       currentSegment={currentSegment}
                       totalBeats={totalBeats}
-                      playing={playing}
+                      playing={playing || musicRequested}
                       onToggle={togglePlayback}
-                      onSeek={seek}
-                      onStepBy={stepBy}
+                      onSeek={seekPlayback}
+                      onStepBy={(delta) =>
+                        song ? seekPlayback(beat + delta) : stepBy(delta)
+                      }
                     />
                     <TempoControls
                       bpm={tempo.bpm}

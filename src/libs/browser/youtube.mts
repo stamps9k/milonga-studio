@@ -66,12 +66,15 @@ export function parseYouTubeSong(input: string): YouTubeSong {
   return { videoId, startSeconds };
 }
 
-export function youtubeEmbedURL(song: YouTubeSong): string {
+export function youtubeEmbedURL(song: YouTubeSong, origin?: string): string {
   const params = new URLSearchParams({
     controls: "0",
     autoplay: "0",
     playsinline: "1",
     start: String(song.startSeconds),
+    enablejsapi: "1",
+    disablekb: "1",
   });
+  if (origin) params.set("origin", origin);
   return `https://www.youtube.com/embed/${song.videoId}?${params}`;
 }

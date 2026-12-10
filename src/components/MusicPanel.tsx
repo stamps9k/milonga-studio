@@ -1,14 +1,30 @@
+import type { Ref } from "react";
 import { youtubeEmbedURL, type YouTubeSong } from "../libs/browser/youtube.mts";
+import YouTubePlayer, { type YouTubePlayerHandle } from "./YouTubePlayer";
 
 interface Props {
   song: YouTubeSong | null;
   expanded: boolean;
   onExpandedChange: (expanded: boolean) => void;
+  playerRef: Ref<YouTubePlayerHandle>;
+  onReady: () => void;
+  onStateChange: (state: number) => void;
+  onError: (message: string) => void;
+  message: string | null;
 }
 
 /** Unmount the iframe whenever the disclosure closes so a hidden player cannot
  * keep playing. Reopening loads the song at its supplied starting timestamp. */
-const MusicPanel = ({ song, expanded, onExpandedChange }: Props) => (
+const MusicPanel = ({
+  song,
+  expanded,
+  onExpandedChange,
+  playerRef,
+  onReady,
+  onStateChange,
+  onError,
+  message,
+}: Props) => (
   <details
     className="music-panel card"
     open={expanded}
@@ -21,16 +37,13 @@ const MusicPanel = ({ song, expanded, onExpandedChange }: Props) => (
     </summary>
     <div className="music-panel-content">
       {song && expanded ? (
-        <iframe
+        <YouTubePlayer
           key={youtubeEmbedURL(song)}
-          className="music-player"
-          title="YouTube music player"
-          width="200"
-          height="200"
-          src={youtubeEmbedURL(song)}
-          referrerPolicy="strict-origin-when-cross-origin"
-          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-          allowFullScreen
+          song={song}
+          ref={playerRef}
+          onReady={onReady}
+          onStateChange={onStateChange}
+          onError={onError}
         />
       ) : (
         <div
@@ -42,6 +55,11 @@ const MusicPanel = ({ song, expanded, onExpandedChange }: Props) => (
         </div>
       )}
     </div>
+    {message && (
+      <p role="status" className="small text-body-secondary px-3 pb-3 mb-0">
+        {message}
+      </p>
+    )}
   </details>
 );
 

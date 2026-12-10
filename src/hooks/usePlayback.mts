@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 
 /**
  * Where playback should start when play is pressed at `current`: from
@@ -27,15 +33,20 @@ interface UsePlaybackResult {
  * (see useTempo). Doesn't know anything about dance data itself --
  * the 2D renderer and ActiveStep turn `beat` into an actual Pose via
  * sequencePoseAtBeat (see fold.mts).
+ * An optional media clock supplies the beat instead of accumulating frame
+ * deltas. Null samples freeze the position while that clock is unavailable.
  */
 export function usePlayback(
   totalBeats: number,
   bpm: number,
+  readBeat?: () => number | null,
 ): UsePlaybackResult {
   const [beat, setBeat] = useState(0);
   const [playing, setPlaying] = useState(false);
   const frameRef = useRef<number | null>(null);
   const lastTimeRef = useRef<number | null>(null);
+  const externalClock = Boolean(readBeat);
+  const readExternalBeat = useEffectEvent(() => readBeat?.() ?? null);
 
   const clamp = useCallback(
     (value: number) => Math.min(Math.max(value, 0), Math.max(totalBeats, 0)),
@@ -51,8 +62,14 @@ export function usePlayback(
     const tick = (time: number) => {
       if (lastTimeRef.current !== null) {
         const deltaSeconds = (time - lastTimeRef.current) / 1000;
+        const external = externalClock ? readExternalBeat() : null;
         setBeat((current) => {
-          const next = current + (deltaSeconds * bpm) / 60;
+          if (
+            externalClock &&
+            (external === null || !Number.isFinite(external))
+          )
+            return current;
+          const next = external ?? current + (deltaSeconds * bpm) / 60;
           if (next >= totalBeats) {
             setPlaying(false);
             return clamp(totalBeats);
@@ -73,7 +90,7 @@ export function usePlayback(
     // A tempo change restarts the loop so the new tempo applies from the
     // next frame. lastTimeRef keeps the previous frame's time across the
     // restart, so no playing time is lost or counted twice.
-  }, [playing, totalBeats, clamp, bpm]);
+  }, [playing, totalBeats, clamp, bpm, externalClock]);
 
   const play = useCallback(() => {
     if (totalBeats <= 0) return;
