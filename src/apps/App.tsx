@@ -334,13 +334,15 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                           const elapsed =
                             completedSongSeconds.current + cycleSeconds;
                           const nextBeat = (elapsed * tempo.bpm) / 60;
+                          // Keep the media clock at the completed cycle even if
+                          // a final frame runs before React commits the pause.
+                          completedSongSeconds.current = elapsed;
                           pause();
                           seek(Math.min(nextBeat, totalBeats));
                           if (nextBeat >= totalBeats) {
                             stopMusic();
                             return;
                           }
-                          completedSongSeconds.current = elapsed;
                           songDurationSeconds.current = videoEnd;
                           restartingSong.current = true;
                           setMusicWaiting("starting");
