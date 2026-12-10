@@ -92,7 +92,7 @@ const SettingsOverlay = ({
         .settings-overlay .settings-toggle {
           flex: none;
           padding: 0.15rem 0.5rem;
-          border: 1px solid transparent;
+          border: 1px solid var(--overlay-border-color);
           border-radius: 6px;
           background-color: rgba(20, 22, 28, 0.82);
           color: var(--bs-body-color, #ccc);
@@ -105,6 +105,7 @@ const SettingsOverlay = ({
           width: 17rem;
           max-width: 100%;
           padding: 0.6rem 0.75rem;
+          border: 1px solid var(--overlay-border-color);
           border-radius: 6px;
           background-color: rgba(20, 22, 28, 0.92);
         }
