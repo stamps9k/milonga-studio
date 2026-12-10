@@ -1412,12 +1412,15 @@ function pelvisGap(couple: CoupleSkeleton): number {
  *  own arms and knee flex. `lowering` sets how far at least each
  *  dancer's hips sit below standing height (hipLowering.mts spreads the
  *  lowering their legs need over time); the hips lower further wherever
- *  a leg needs it. */
+ *  a leg needs it. `kneeSwings` sets how far at least each knee swings
+ *  aside to slide past the partner's legs (kneeEasing.mts spreads it
+ *  over time; slideKnees). */
 export function solveSkeleton(
   pose: Pose,
   bodies: Record<Partner, BodyProportions> = DEFAULT_PROPORTIONS,
   hold: HoldKind = "standard",
   lowering: Record<Partner, number> = { lead: 0, follow: 0 },
+  kneeSwings?: Record<Partner, Record<Foot, number>>,
 ): CoupleSkeleton {
   const solve = (cbmShare: number): CoupleSkeleton => ({
     lead: solvePartnerSkeleton(
@@ -1458,7 +1461,7 @@ export function solveSkeleton(
       }
     }
   }
-  const legs = slideKnees(couple, legContactFor(hold));
+  const legs = slideKnees(couple, legContactFor(hold), kneeSwings);
   const opened = openUpperBodies(legs);
   const lead = turnUpperBody(
     opened.lead,

@@ -9,7 +9,7 @@ import {
 import { holdForStyle } from "../dance/authoring.mts";
 import type { Figure, Partner } from "../dance/step.mts";
 import { DEFAULT_PROPORTIONS, type BodyProportions } from "./proportions.mts";
-import { solveSkeleton, type CoupleSkeleton } from "./skeleton.mts";
+import { solveSkeleton } from "./skeleton.mts";
 
 /**
  * Spreading the hips' lowering over time.
@@ -156,22 +156,5 @@ export function sequenceHipLowering(
     beat,
     options,
     bodies,
-  );
-}
-
-/** Both dancers' skeletons at `beat` (local) in `figure` danced on its
- *  own, in its style's hold, with the lowering spread over time: what
- *  the 3D view draws for that figure. */
-export function figureSkeletonAt(
-  figure: Figure,
-  beat: number,
-  options: PoseOptions = {},
-  bodies: Record<Partner, BodyProportions> = DEFAULT_PROPORTIONS,
-): CoupleSkeleton {
-  return solveSkeleton(
-    poseAtBeat(figure, beat, options),
-    bodies,
-    holdForStyle(figure.style),
-    figureHipLowering(figure, beat, options, bodies),
   );
 }

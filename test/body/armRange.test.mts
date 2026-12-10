@@ -7,7 +7,7 @@ import {
   MAX_ARM_BEHIND_DEGREES,
   MIN_ELBOW_DEGREES,
 } from "../../src/libs/body/armRange.mts";
-import { figureSkeletonAt } from "../../src/libs/body/hipLowering.mts";
+import { figureSkeletonAt } from "../../src/libs/body/kneeEasing.mts";
 import { solveSkeleton } from "../../src/libs/body/skeleton.mts";
 import type { PartnerSkeleton } from "../../src/libs/body/skeleton.mts";
 import { stancePose } from "../../src/libs/dance/authoring.mts";

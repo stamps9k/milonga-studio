@@ -232,12 +232,21 @@ function withKnee(
  * legs slide past each other (see the
  * top of this file). The lead's legs give way first, against the
  * follow's legs as solved; then the follow's against the lead's new
- * ones, which clears whatever his swing limit left. Only the knees move,
- * and only where the legs would overlap.
+ * ones, which clears whatever his swing limit left. Only the knees move.
+ *
+ * `eased` gives each knee a swing (degrees, signed as kneeSwing) to hold
+ * at least, worked out over time by kneeEasing.mts, so a knee starts to
+ * give way a moment before the legs meet and eases back after they part
+ * rather than flicking out and back in one frame. A knee swings the
+ * larger of that and what the legs need now, the way they need it,
+ * but no further than keeps it clear of the partner's other legs and
+ * the dancer's own other leg; where
+ * they need it the other way, it swings as they need.
  */
 export function slideKnees(
   couple: CoupleSkeleton,
   contact: number = LEG_CONTACT,
+  eased?: Record<Partner, Record<Foot, number>>,
 ): CoupleSkeleton {
   const result: Record<Partner, PartnerSkeleton> = { ...couple };
   for (const partner of ["lead", "follow"] as const) {
@@ -252,7 +261,36 @@ export function slideKnees(
         ...legCapsules(result[other], "left"),
         ...legCapsules(result[other], "right"),
       ];
-      const degrees = kneeSwing(hip, knee, ankle, obstacles, contact);
+      const needed = kneeSwing(hip, knee, ankle, obstacles, contact);
+      const held = eased?.[partner][side] ?? 0;
+      let degrees = needed;
+      if (
+        (needed === 0 || Math.sign(needed) === Math.sign(held)) &&
+        Math.abs(held) > Math.abs(needed)
+      ) {
+        // Holding the knee further out mustn't push it into another of
+        // the partner's legs, or into the dancer's own other leg: hold it
+        // only as far as keeps each at most touching (or no closer than
+        // with the swing the legs need now).
+        const own = legCapsules(self, side === "left" ? "right" : "left");
+        const gapAt = (swing: number, against: readonly Capsule[]) =>
+          legGap(hip, swungKnee(hip, knee, ankle, swing), ankle, against);
+        const floor = Math.min(-contact, gapAt(needed, obstacles));
+        const ownFloor = Math.min(-LEG_CONTACT, gapAt(needed, own));
+        const clear = (swing: number) =>
+          gapAt(swing, obstacles) >= floor && gapAt(swing, own) >= ownFloor;
+        if (clear(held)) degrees = held;
+        else {
+          let low = needed;
+          let high = held;
+          for (let i = 0; i < 20; i++) {
+            const middle = (low + high) / 2;
+            if (clear(middle)) low = middle;
+            else high = middle;
+          }
+          degrees = low;
+        }
+      }
       if (degrees !== 0)
         result[partner] = withKnee(
           self,

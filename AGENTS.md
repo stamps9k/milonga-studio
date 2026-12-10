@@ -55,7 +55,7 @@ frontend and a small Express + SQLite API.
   needed lowering is sampled once and passed to `solveSkeleton`), so
   they sink into a long step and recover smoothly; the 3D view and the
   catalogue body tests use it (`sequenceHipLowering`,
-  `figureSkeletonAt`).
+  `figureSkeletonAt` in `kneeEasing.mts`).
   `balance.mts` adds pure lateral support/loaded-leg diagnostics, with
   provisional limits enforced by dense catalogue tests (no playback clamping).
   `armRange.mts` does the same for the arms, in each dancer's chest frame:
@@ -65,7 +65,10 @@ frontend and a small Express + SQLite API.
   `legContact.mts` keeps the partners' legs from passing through each
   other: where they would, a knee swings sideways round its hip-ankle line
   (hips and feet stay put), and `test/body/legContact.test.mts` checks every
-  figure. `test/body/ownLegs.test.mts` holds each dancer's own two legs to
+  figure. A knee's swing is eased over an eighth of a beat either side
+  (`kneeEasing.mts`, like the hips' lowering), so it gives way as the legs
+  meet and comes back as they part instead of flicking; `figureSkeletonAt`
+  there gives the skeleton as drawn. `test/body/ownLegs.test.mts` holds each dancer's own two legs to
   brushing at most where they cross (`ownLegGap`, 1 cm), with the figures
   that don't yet listed for review. `solveSkeleton` takes the figure's hold (`holdForStyle`; the 3D
   renderer passes the style of the figure at the current beat). In both

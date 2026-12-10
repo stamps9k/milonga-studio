@@ -1,10 +1,8 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
-import {
-  figureHipLowering,
-  figureSkeletonAt,
-} from "../../src/libs/body/hipLowering.mts";
+import { figureHipLowering } from "../../src/libs/body/hipLowering.mts";
+import { figureSkeletonAt } from "../../src/libs/body/kneeEasing.mts";
 import {
   LEG_CONTACT,
   LEG_RADII,
@@ -174,14 +172,12 @@ function partnerLegsMoved(
  * knees slide in one sample (`kneeStep`), in metres on top of the usual
  * allowances. Each is where the partners' legs are interleaved at close
  * range and the hips' lowering, spread over time (hipLowering.mts),
- * bends the knees a little earlier, so the legs meet and a knee swings
- * further to slide past.
+ * bends the knees a little earlier, so the legs press in further than
+ * the largest knee swing clears.
  */
 const NOT_YET = new Map<string, { press?: number; kneeStep?: number }>([
-  ["Natural Promenade Turn and Rock Turn", { kneeStep: 0.015 }],
-  ["Natural Spin Turn (1–3)", { kneeStep: 0.01 }],
-  ["Underturned Natural Spin Turn (4–6)", { press: 0.005, kneeStep: 0.027 }],
-  ["Weave from Promenade Position", { press: 0.0075, kneeStep: 0.022 }],
+  ["Underturned Natural Spin Turn (4–6)", { press: 0.005, kneeStep: 0.02 }],
+  ["Weave from Promenade Position", { press: 0.0075 }],
 ]);
 
 test("every figure: partners' legs at most touch, with knees sliding smoothly", () => {
