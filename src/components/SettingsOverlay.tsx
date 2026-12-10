@@ -54,11 +54,12 @@ const SLIDERS: {
 /**
  * Optional viewing settings, overlaid on the dance view under the dancer
  * toggles while a dance is loaded: collapsed to a Settings button until
- * opened. Each dance style has its own menu, chosen by `style`. For now
- * only ballroom tango's has settings, its step timing (TangoTiming); the
- * others say there are none yet. The settings are the viewer's own, kept
- * in this browser; only the defaults are checked against the figures, so
- * other values may draw an odd frame.
+ * opened, then scrolling within the view where it doesn't fit. Each
+ * dance style has its own menu, chosen by `style`. For now only ballroom
+ * tango's has settings, its step timing (TangoTiming); the others say
+ * there are none yet. The settings are the viewer's own, kept in this
+ * browser; only the defaults are checked against the figures, so other
+ * values may draw an odd frame.
  */
 const SettingsOverlay = ({
   style,
@@ -72,15 +73,24 @@ const SettingsOverlay = ({
       <style>{`
         .settings-overlay {
           position: absolute;
-          top: 2.75rem;
+          top: 3rem;
           right: 0.5rem;
+          bottom: 0.5rem;
           z-index: 5;
           max-width: calc(100% - 1rem);
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
           font-size: 0.78rem;
+          /* The box runs down to the bottom of the view so the panel can
+             scroll within it; only the button and the panel take clicks. */
+          pointer-events: none;
+        }
+        .settings-overlay > * {
+          pointer-events: auto;
         }
         .settings-overlay .settings-toggle {
-          display: block;
-          margin-left: auto;
+          flex: none;
           padding: 0.15rem 0.5rem;
           border: 1px solid transparent;
           border-radius: 6px;
@@ -89,6 +99,8 @@ const SettingsOverlay = ({
           font-size: 0.72rem;
         }
         .settings-overlay .settings-panel {
+          min-height: 0;
+          overflow-y: auto;
           margin-top: 0.25rem;
           width: 17rem;
           max-width: 100%;

@@ -1,6 +1,6 @@
-import type { TangoTiming } from "../libs/dance/fold.mts";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import type { TangoTiming } from "../libs/dance/fold.mts";
 import type { Partner } from "../libs/dance/step.mts";
 import type { SequenceEntry } from "../libs/dance/sequence.mts";
 import { RenderLoop } from "../libs/render/renderer.mts";
@@ -22,6 +22,9 @@ interface Canvas3DProps {
   shown: Record<Partner, boolean>;
   /** How ballroom tango's steps are timed (the viewer's setting). */
   tangoTiming?: TangoTiming;
+  /** Drawn over the view while it shows a sequence, so it stays within
+   *  the view (the settings panel). */
+  overlay?: ReactNode;
   onToggleShown: (partner: Partner) => void;
 }
 
@@ -54,6 +57,7 @@ const Canvas3D = ({
   currentBeat,
   shown,
   tangoTiming,
+  overlay,
   onToggleShown,
 }: Canvas3DProps) => {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -249,6 +253,7 @@ const Canvas3D = ({
             style={{ pointerEvents: "none" }}>
             Drag to turn &middot; scroll to zoom &middot; right-drag to move
           </div>
+          {overlay}
         </>
       )}
     </div>

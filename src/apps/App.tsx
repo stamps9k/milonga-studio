@@ -114,6 +114,16 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
   const toggleShownPartner = (partner: Partner) =>
     setShownPartners((shown) => ({ ...shown, [partner]: !shown[partner] }));
 
+  // Over the dance view, with the menu for the dance's first figure.
+  const settingsOverlay = entries.length > 0 && (
+    <SettingsOverlay
+      style={entries[0].figure.style}
+      tangoTiming={tangoTiming.timing}
+      onTangoTimingChange={tangoTiming.setTiming}
+      onReset={tangoTiming.reset}
+    />
+  );
+
   return (
     <BrowserRouter>
       <Routes>
@@ -165,6 +175,7 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                           currentBeat={beat}
                           shown={shownPartners}
                           tangoTiming={tangoTiming.timing}
+                          overlay={settingsOverlay}
                           onToggleShown={toggleShownPartner}
                         />
                       ) : (
@@ -173,15 +184,8 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                           currentBeat={beat}
                           shown={shownPartners}
                           tangoTiming={tangoTiming.timing}
+                          overlay={settingsOverlay}
                           onToggleShown={toggleShownPartner}
-                        />
-                      )}
-                      {entries.length > 0 && (
-                        <SettingsOverlay
-                          style={entries[0].figure.style}
-                          tangoTiming={tangoTiming.timing}
-                          onTangoTimingChange={tangoTiming.setTiming}
-                          onReset={tangoTiming.reset}
                         />
                       )}
                       <ActiveStep entries={entries} currentBeat={beat} />
