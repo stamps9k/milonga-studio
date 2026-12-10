@@ -50,6 +50,12 @@ frontend and a small Express + SQLite API.
   (`vector3.mts`). It reads the dance model and nothing reads it but
   renderers; `test/body/figures.test.mts` dances every figure file with
   it and fails if a leg can't reach its foot or the hips sink too far.
+  The hips lower as far as the legs need to reach their feet, spread
+  over a quarter beat either side (`hipLowering.mts`: each sequence's
+  needed lowering is sampled once and passed to `solveSkeleton`), so
+  they sink into a long step and recover smoothly; the 3D view and the
+  catalogue body tests use it (`sequenceHipLowering`,
+  `figureSkeletonAt`).
   `balance.mts` adds pure lateral support/loaded-leg diagnostics, with
   provisional limits enforced by dense catalogue tests (no playback clamping).
   `armRange.mts` does the same for the arms, in each dancer's chest frame:

@@ -4,6 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 import { DEFAULT_PROPORTIONS } from "../body/proportions.mts";
 import { headFrame, solveSkeleton } from "../body/skeleton.mts";
+import { sequenceHipLowering } from "../body/hipLowering.mts";
 import type { PartnerSkeleton } from "../body/skeleton.mts";
 import type { Point3D } from "../body/vector3.mts";
 import { holdForStyle } from "../dance/authoring.mts";
@@ -698,10 +699,8 @@ export class Renderer3D implements SceneRenderer {
   }
 
   private updateDancers(scene: RenderScene, beat: number) {
-    const pose = sequencePoseAtBeat(scene.entries, beat, {
-      footEasing: footEase,
-      tangoTiming: scene.tangoTiming,
-    });
+    const options = { footEasing: footEase, tangoTiming: scene.tangoTiming };
+    const pose = sequencePoseAtBeat(scene.entries, beat, options);
     if (pose !== null) {
       // The hold's shape (ballroom tango's arms and knee flex) follows
       // the style of the figure being danced.
@@ -709,7 +708,12 @@ export class Renderer3D implements SceneRenderer {
       const hold = holdForStyle(
         index === null ? "" : scene.entries[index].figure.style,
       );
-      const skeletons = solveSkeleton(pose, DEFAULT_PROPORTIONS, hold);
+      const skeletons = solveSkeleton(
+        pose,
+        DEFAULT_PROPORTIONS,
+        hold,
+        sequenceHipLowering(scene.entries, beat, options),
+      );
       for (const partner of PARTNERS) {
         this.mannequins[partner].update(skeletons[partner]);
         this.characters?.[partner].pose(skeletons[partner]);

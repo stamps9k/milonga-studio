@@ -40,8 +40,10 @@ import type { Point3D } from "./vector3.mts";
  *   raised by a rise and left flat on the floor by a lowering;
  * - the hips use bodyPosition (weighted feet plus any authored horizontal
  *   offset, shared with the 2D marker), facing the body heading, at standing
- *   height plus the rise -- lowered just enough for both legs to reach their feet
- *   when the feet are far apart (a long stride sinks the hips);
+ *   height plus the rise -- lowered enough for both legs to reach their feet
+ *   when the feet are far apart (a long stride sinks the hips), and at least
+ *   as far as the caller's `lowering` (hipLowering.mts spreads the
+ *   lowering over time);
  * - the knees bend forwards to join hip and ankle (two-bone IK, keeping
  *   the thigh and shin lengths), swinging a little sideways where a leg
  *   would pass through the partner's (slideKnees, in solveSkeleton);
@@ -130,8 +132,9 @@ export interface PartnerSkeleton {
    *  head's own direction is kept; headFrame works it out in 3D. */
   head: HeadPose;
   /** How far the hips are below standing height plus the rise, because
-   *  the feet are too far apart for straight legs: 0 with the feet under
-   *  the body, about 0.1 in a long stride. */
+   *  the feet are too far apart for straight legs (now, or a moment
+   *  before or after: see the solver's `lowering`): 0 with the feet
+   *  under the body, about 0.1 in a long stride. */
   hipDrop: number;
   /** How far each ankle is beyond the reach of its leg even with the
    *  hips lowered to the ankles' height: 0 when the leg reaches. More
@@ -393,6 +396,7 @@ export function solvePartnerSkeleton(
   partner: Partner,
   hold: HoldKind = "standard",
   cbmShare = 1,
+  lowering = 0,
 ): PartnerSkeleton {
   const forward = headingVector(pose.orientation);
   const right = headingVector(pose.orientation + 90);
@@ -540,8 +544,12 @@ export function solvePartnerSkeleton(
 
   // Lower the hips if a leg still can't reach its ankle. A leg reaches
   // from a hip joint `across` metres away horizontally when the hip is
-  // at most sqrt(leg^2 - across^2) above the ankle.
-  let hipZ = standing;
+  // at most sqrt(leg^2 - across^2) above the ankle. They lower at least
+  // `lowering` below standing anyway: the lowering a leg needs a moment
+  // before or after, spread over time (hipLowering.mts), so the hips
+  // sink and recover smoothly rather than dipping at the instant a leg
+  // needs it.
+  let hipZ = standing - Math.max(0, lowering);
   const legShortfall: Record<Foot, number> = { left: 0, right: 0 };
   for (const side of ["left", "right"] as const) {
     const ankle = feet[side].ankle;
@@ -1401,20 +1409,32 @@ function pelvisGap(couple: CoupleSkeleton): number {
  *  the legs meet (slideKnees), the upper bodies opened apart
  *  (openUpperBodies) and his turned towards her (upperBodyTurn), in hold
  *  (connectHold), shaped for the given hold: ballroom tango's has its
- *  own arms and knee flex. */
+ *  own arms and knee flex. `lowering` sets how far at least each
+ *  dancer's hips sit below standing height (hipLowering.mts spreads the
+ *  lowering their legs need over time); the hips lower further wherever
+ *  a leg needs it. */
 export function solveSkeleton(
   pose: Pose,
   bodies: Record<Partner, BodyProportions> = DEFAULT_PROPORTIONS,
   hold: HoldKind = "standard",
+  lowering: Record<Partner, number> = { lead: 0, follow: 0 },
 ): CoupleSkeleton {
   const solve = (cbmShare: number): CoupleSkeleton => ({
-    lead: solvePartnerSkeleton(pose.lead, bodies.lead, "lead", hold, cbmShare),
+    lead: solvePartnerSkeleton(
+      pose.lead,
+      bodies.lead,
+      "lead",
+      hold,
+      cbmShare,
+      lowering.lead,
+    ),
     follow: solvePartnerSkeleton(
       pose.follow,
       bodies.follow,
       "follow",
       hold,
       cbmShare,
+      lowering.follow,
     ),
   });
   // Contra body movement turns each pelvis (cbmTurn), which can swing a

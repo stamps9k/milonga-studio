@@ -7,15 +7,11 @@ import {
   MAX_ARM_BEHIND_DEGREES,
   MIN_ELBOW_DEGREES,
 } from "../../src/libs/body/armRange.mts";
-import { DEFAULT_PROPORTIONS } from "../../src/libs/body/proportions.mts";
+import { figureSkeletonAt } from "../../src/libs/body/hipLowering.mts";
 import { solveSkeleton } from "../../src/libs/body/skeleton.mts";
 import type { PartnerSkeleton } from "../../src/libs/body/skeleton.mts";
-import { stancePose, holdForStyle } from "../../src/libs/dance/authoring.mts";
-import {
-  figureDurationBeats,
-  footEase,
-  poseAtBeat,
-} from "../../src/libs/dance/fold.mts";
+import { stancePose } from "../../src/libs/dance/authoring.mts";
+import { figureDurationBeats, footEase } from "../../src/libs/dance/fold.mts";
 import type { Figure } from "../../src/libs/dance/step.mts";
 
 /** A lead in closed hold, his chest facing north, with his right arm
@@ -111,11 +107,7 @@ test("arm range: every figure keeps both partners' arms within range", async (t)
       for (const options of [{}, { footEasing: footEase }])
         for (let i = 0; i * SAMPLE <= duration + 1e-9; i++) {
           const beat = i * SAMPLE;
-          const couple = solveSkeleton(
-            poseAtBeat(figure, beat, options),
-            DEFAULT_PROPORTIONS,
-            holdForStyle(figure.style),
-          );
+          const couple = figureSkeletonAt(figure, beat, options);
           for (const partner of ["lead", "follow"] as const) {
             const arms = assessArmRange(couple[partner]);
             for (const side of ["left", "right"] as const) {
