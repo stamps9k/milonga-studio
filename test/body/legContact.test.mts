@@ -176,7 +176,6 @@ function partnerLegsMoved(
  * the largest knee swing clears.
  */
 const NOT_YET = new Map<string, { press?: number; kneeStep?: number }>([
-  ["Underturned Natural Spin Turn (4–6)", { press: 0.005, kneeStep: 0.02 }],
   ["Weave from Promenade Position", { press: 0.0075 }],
 ]);
 
