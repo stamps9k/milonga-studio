@@ -4,6 +4,7 @@ export interface YouTubePlayer {
   seekTo: (seconds: number, allowSeekAhead: boolean) => void;
   cueVideoById: (video: { videoId: string; startSeconds: number }) => void;
   getCurrentTime: () => number;
+  getDuration: () => number;
   destroy: () => void;
 }
 

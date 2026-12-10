@@ -15,6 +15,10 @@ import MusicPanel from "../components/MusicPanel";
 import MusicControls from "../components/MusicControls";
 import type { YouTubePlayerHandle } from "../components/YouTubePlayer";
 import type { YouTubeSong } from "../libs/browser/youtube.mts";
+import {
+  songElapsedAtPosition,
+  songPositionAtElapsed,
+} from "../libs/browser/songClock.mts";
 import Canvas2D from "../components/Canvas2D";
 import Canvas3D from "../components/Canvas3D";
 import Sequence from "../components/Sequence";
@@ -56,15 +60,27 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
   const [musicRequested, setMusicRequested] = useState(false);
   const [musicMessage, setMusicMessage] = useState<string | null>(null);
   const musicPlayer = useRef<YouTubePlayerHandle>(null);
+  const completedSongSeconds = useRef(0);
+  const restartingSong = useRef(false);
+  const songDurationSeconds = useRef<number | null>(null);
   const { beat, playing, play, pause, toggle, seek, stepBy } = usePlayback(
     totalBeats,
     tempo.bpm,
     song
       ? () => {
           const seconds = musicPlayer.current?.currentTime();
-          return seconds == null
+          const duration = musicPlayer.current?.duration();
+          if (duration && duration > song.startSeconds)
+            songDurationSeconds.current = duration;
+          return seconds == null || restartingSong.current
             ? null
-            : Math.max(0, ((seconds - song.startSeconds) * tempo.bpm) / 60);
+            : (songElapsedAtPosition(
+                seconds,
+                song.startSeconds,
+                completedSongSeconds.current,
+              ) *
+                tempo.bpm) /
+                60;
         }
       : undefined,
   );
@@ -81,6 +97,20 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
     bpm: tempo.bpm,
     clicks,
   });
+  const songTimeAtBeat = (targetBeat: number) => {
+    if (!song) return 0;
+    const duration = musicPlayer.current?.duration();
+    if (duration && duration > song.startSeconds)
+      songDurationSeconds.current = duration;
+    const position = songPositionAtElapsed(
+      (targetBeat * 60) / tempo.bpm,
+      song.startSeconds,
+      songDurationSeconds.current,
+    );
+    completedSongSeconds.current = position.completedSeconds;
+    restartingSong.current = false;
+    return position.videoSeconds;
+  };
   // Audio can only start from a user gesture, so the play button and the
   // metronome switch both start it before doing their own thing.
   const togglePlayback = () => {
@@ -96,12 +126,11 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
       setMusicMessage(null);
       setMusicRequested(true);
       setMusicExpanded(true);
-      musicPlayer.current?.playAt(
-        song.startSeconds + (startBeat * 60) / tempo.bpm,
-      );
+      musicPlayer.current?.playAt(songTimeAtBeat(startBeat));
     }
   };
   const stopMusic = () => {
+    restartingSong.current = false;
     setMusicRequested(false);
     musicPlayer.current?.pause();
     pause();
@@ -111,7 +140,7 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
     const next = Math.min(totalBeats, Math.max(0, target));
     stopMusic();
     seek(next);
-    musicPlayer.current?.cueAt(song.startSeconds + (next * 60) / tempo.bpm);
+    musicPlayer.current?.cueAt(songTimeAtBeat(next));
   };
   // The media clock drives the dance while music is selected. Stop the video
   // when the finite dance ends, even if the song has more audio remaining.
@@ -209,12 +238,16 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                       song={song}
                       onOpen={(next) => {
                         stopMusic();
+                        completedSongSeconds.current = 0;
+                        songDurationSeconds.current = null;
                         setSong(next);
                         setMusicMessage(null);
                         setMusicExpanded(true);
                       }}
                       onClose={() => {
                         stopMusic();
+                        completedSongSeconds.current = 0;
+                        songDurationSeconds.current = null;
                         setSong(null);
                         setMusicMessage(null);
                         setMusicExpanded(false);
@@ -245,12 +278,11 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                       message={musicMessage}
                       onReady={() => {
                         if (song && musicRequested)
-                          musicPlayer.current?.playAt(
-                            song.startSeconds + (beat * 60) / tempo.bpm,
-                          );
+                          musicPlayer.current?.playAt(songTimeAtBeat(beat));
                       }}
                       onStateChange={(state) => {
                         if (state === 1) {
+                          restartingSong.current = false;
                           if (totalBeats <= 0) {
                             musicPlayer.current?.pause();
                             setMusicMessage(
@@ -263,6 +295,42 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                           play();
                         } else if (state === 3) {
                           pause();
+                        } else if (
+                          state === 0 &&
+                          song &&
+                          musicRequested &&
+                          beat < totalBeats
+                        ) {
+                          if (restartingSong.current) return;
+                          // Carry the finished cycle into the continuous dance
+                          // clock before rewinding only the video. Freeze clock
+                          // reads until YouTube confirms the restart has begun.
+                          const videoEnd =
+                            musicPlayer.current?.duration() ||
+                            songDurationSeconds.current ||
+                            musicPlayer.current?.currentTime() ||
+                            song.startSeconds;
+                          const cycleSeconds = videoEnd - song.startSeconds;
+                          if (cycleSeconds <= 0) {
+                            stopMusic();
+                            setMusicMessage(
+                              "This song can’t repeat from that timestamp. Try an earlier starting time.",
+                            );
+                            return;
+                          }
+                          const elapsed =
+                            completedSongSeconds.current + cycleSeconds;
+                          const nextBeat = (elapsed * tempo.bpm) / 60;
+                          pause();
+                          seek(Math.min(nextBeat, totalBeats));
+                          if (nextBeat >= totalBeats) {
+                            stopMusic();
+                            return;
+                          }
+                          completedSongSeconds.current = elapsed;
+                          songDurationSeconds.current = videoEnd;
+                          restartingSong.current = true;
+                          musicPlayer.current?.playAt(song.startSeconds);
                         } else if (state === 0 || state === 2 || state === 5) {
                           setMusicRequested(false);
                           pause();

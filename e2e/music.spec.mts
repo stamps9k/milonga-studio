@@ -101,8 +101,138 @@ test("dance transport waits for YouTube and follows its clock, buffering, seeks 
   await expect
     .poll(async () => Number(await scrubber.inputValue()))
     .toBeLessThan(1);
+  await page.evaluate(() => {
+    window.youtubeTest.player.duration = 42.75;
+  });
+  await page.evaluate(() => window.youtubeTest.player.emit(0));
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          window.youtubeTest.commands.filter((command) => command === "seek:42")
+            .length,
+      ),
+    )
+    .toBe(3);
+  await expect(page.getByTitle("Pause", { exact: true })).toBeVisible();
+  await expect
+    .poll(async () => Number(await scrubber.inputValue()))
+    .toBeGreaterThanOrEqual(0.75);
+  // Every natural song end repeats, rather than only the first one.
+  await page.evaluate(() => window.youtubeTest.player.emit(0));
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          window.youtubeTest.commands.filter((command) => command === "seek:42")
+            .length,
+      ),
+    )
+    .toBe(4);
+  await expect
+    .poll(async () => Number(await scrubber.inputValue()))
+    .toBeGreaterThanOrEqual(1.5);
+  await page.getByTitle("Pause", { exact: true }).click();
+  // A late ended event after an explicit pause must not restart playback.
   await page.evaluate(() => window.youtubeTest.player.emit(0));
   await expect(page.getByTitle("Play", { exact: true })).toBeVisible();
+  expect(
+    await page.evaluate(
+      () =>
+        window.youtubeTest.commands.filter((command) => command === "seek:42")
+          .length,
+    ),
+  ).toBe(4);
+});
+
+test("song loops carry dance progress through pause, scrubbing and the routine end", async ({
+  page,
+}) => {
+  await mockYouTube(page);
+  await openSong(page);
+  await page.waitForFunction(() => Boolean(window.youtubeTest?.player));
+  await page.evaluate(() => {
+    window.youtubeTest.player.duration = 43;
+    window.youtubeTest.player.rate = 0;
+  });
+  const scrubber = page.locator(".form-range");
+  await page.getByTitle("Play", { exact: true }).click();
+  await page.evaluate(() => window.youtubeTest.player.emit(0));
+  await expect
+    .poll(async () => Number(await scrubber.inputValue()))
+    .toBeGreaterThanOrEqual(1);
+  await page.getByTitle("Pause", { exact: true }).click();
+  const pausedBeat = Number(await scrubber.inputValue());
+  await page.getByTitle("Play", { exact: true }).click();
+  const expectedResume = 42 + (pausedBeat % 1);
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const command = window.youtubeTest.commands
+          .filter((command) => command.startsWith("seek:"))
+          .at(-1)!;
+        return Number(command.slice(5));
+      }),
+    )
+    .toBeCloseTo(expectedResume, 5);
+
+  // The cached song duration still maps a seek correctly while YouTube's
+  // metadata is temporarily unavailable after cueing/reopening a video.
+  await page.evaluate(() => {
+    window.youtubeTest.player.duration = 0;
+  });
+  await scrubber.fill("2.5");
+  await expect
+    .poll(() => page.evaluate(() => window.youtubeTest.commands))
+    .toContain("cue:42.5");
+  await expect(scrubber).toHaveValue("2.5");
+  await page.evaluate(() => {
+    window.youtubeTest.player.duration = 43;
+  });
+  await page.getByTitle("Play", { exact: true }).click();
+  await page.evaluate(() => window.youtubeTest.player.setTime(42.75));
+  await expect
+    .poll(async () => Number(await scrubber.inputValue()))
+    .toBeGreaterThanOrEqual(2.75);
+  await page.evaluate(() => window.youtubeTest.player.emit(0));
+  await expect
+    .poll(async () => Number(await scrubber.inputValue()))
+    .toBeGreaterThanOrEqual(3);
+  const routineEnd = Number(await scrubber.getAttribute("max"));
+  for (let nextBeat = 4; nextBeat < routineEnd; nextBeat++) {
+    await page.evaluate(() => window.youtubeTest.player.emit(0));
+    await expect(scrubber).toHaveValue(String(nextBeat));
+    await expect(page.getByTitle("Pause", { exact: true })).toBeVisible();
+  }
+  const repeatsBeforeEnd = await page.evaluate(
+    () =>
+      window.youtubeTest.commands.filter((command) => command === "seek:42")
+        .length,
+  );
+  await page.evaluate(() => window.youtubeTest.player.emit(0));
+  await expect(scrubber).toHaveValue(
+    (await scrubber.getAttribute("max")) as string,
+  );
+  await expect(page.getByTitle("Play", { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => window.youtubeTest.commands.at(-1))).toBe(
+    "pause",
+  );
+  expect(
+    await page.evaluate(
+      () =>
+        window.youtubeTest.commands.filter((command) => command === "seek:42")
+          .length,
+    ),
+  ).toBe(repeatsBeforeEnd);
+
+  await page.getByTitle("Play", { exact: true }).click();
+  await page.evaluate(() => window.youtubeTest.player.setTime(42.25));
+  await expect
+    .poll(async () => Number(await scrubber.inputValue()))
+    .toBeGreaterThanOrEqual(0.25);
+  await expect
+    .poll(async () => Number(await scrubber.inputValue()))
+    .toBeLessThan(1);
 });
 
 test("collapsing, closing, blocked playback and video errors stop the dance", async ({
