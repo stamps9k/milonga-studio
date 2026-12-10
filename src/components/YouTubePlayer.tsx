@@ -16,6 +16,7 @@ export interface YouTubePlayerHandle {
   cueAt: (seconds: number) => void;
   pause: () => void;
   currentTime: () => number | null;
+  duration: () => number | null;
 }
 
 interface Props {
@@ -61,6 +62,8 @@ const YouTubePlayer = ({
       },
       currentTime: () =>
         ready.current ? (player.current?.getCurrentTime() ?? null) : null,
+      duration: () =>
+        ready.current ? (player.current?.getDuration() ?? null) : null,
     }),
     [song.videoId],
   );

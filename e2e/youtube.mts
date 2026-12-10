@@ -10,6 +10,8 @@ declare global {
         fail: () => void;
         ready: () => void;
         block: boolean;
+        duration: number;
+        rate: number;
       };
     };
   }
@@ -37,13 +39,16 @@ export async function mockYouTube(page: Page, deferReady = false) {
           this.state = 5;
           this.anchor = performance.now();
           this.block = false;
+          this.duration = 120;
+          this.rate = 1;
           window.youtubeTest.player = this;
           if (!${deferReady}) queueMicrotask(() => this.ready());
         }
         ready() { this.events.onReady(); }
         getCurrentTime() {
-          return this.time + (this.state === 1 ? (performance.now() - this.anchor) / 1000 : 0);
+          return this.time + (this.state === 1 ? (performance.now() - this.anchor) / 1000 * this.rate : 0);
         }
+        getDuration() { return this.duration; }
         setTime(seconds) { this.time = seconds; this.anchor = performance.now(); }
         emit(state) {
           this.setTime(this.getCurrentTime());
