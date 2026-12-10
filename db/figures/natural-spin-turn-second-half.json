@@ -44,7 +44,7 @@
         "path": "around the front",
         "pathSetOff": 5,
         "bodyOffset": {
-          "forward": -0.05,
+          "forward": -0.11,
           "right": 0
         }
       },
