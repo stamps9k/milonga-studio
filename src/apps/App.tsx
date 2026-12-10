@@ -13,6 +13,8 @@ import Toolbar, { type ViewMode } from "../components/Toolbar";
 import StepLibrary from "../components/StepLibrary";
 import MusicPanel from "../components/MusicPanel";
 import MusicControls from "../components/MusicControls";
+import MusicPlaybackFeedback from "../components/MusicPlaybackFeedback";
+import { useMusicWaiting } from "../hooks/useMusicWaiting.mts";
 import type { YouTubePlayerHandle } from "../components/YouTubePlayer";
 import type { YouTubeSong } from "../libs/browser/youtube.mts";
 import {
@@ -59,6 +61,8 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
   const [musicExpanded, setMusicExpanded] = useState(false);
   const [musicRequested, setMusicRequested] = useState(false);
   const [musicMessage, setMusicMessage] = useState<string | null>(null);
+  const { waiting: musicWaiting, setWaiting: setMusicWaiting } =
+    useMusicWaiting();
   const musicPlayer = useRef<YouTubePlayerHandle>(null);
   const completedSongSeconds = useRef(0);
   const restartingSong = useRef(false);
@@ -117,6 +121,7 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
     if (metronomeOn) primeMetronome();
     if (!song) return toggle();
     if (playing || musicRequested) {
+      setMusicWaiting(null);
       setMusicRequested(false);
       musicPlayer.current?.pause();
       pause();
@@ -124,12 +129,14 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
       const startBeat = playbackStartBeat(beat, totalBeats);
       seek(startBeat);
       setMusicMessage(null);
+      setMusicWaiting(musicExpanded ? "starting" : "loading");
       setMusicRequested(true);
       setMusicExpanded(true);
       musicPlayer.current?.playAt(songTimeAtBeat(startBeat));
     }
   };
   const stopMusic = () => {
+    setMusicWaiting(null);
     restartingSong.current = false;
     setMusicRequested(false);
     musicPlayer.current?.pause();
@@ -241,6 +248,7 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                         completedSongSeconds.current = 0;
                         songDurationSeconds.current = null;
                         setSong(next);
+                        setMusicWaiting("loading");
                         setMusicMessage(null);
                         setMusicExpanded(true);
                       }}
@@ -272,16 +280,20 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                       expanded={musicExpanded}
                       onExpandedChange={(expanded) => {
                         if (!expanded) stopMusic();
+                        else if (!musicExpanded && song)
+                          setMusicWaiting("loading");
                         setMusicExpanded(expanded);
                       }}
                       playerRef={musicPlayer}
                       message={musicMessage}
                       onReady={() => {
+                        setMusicWaiting(musicRequested ? "starting" : null);
                         if (song && musicRequested)
                           musicPlayer.current?.playAt(songTimeAtBeat(beat));
                       }}
                       onStateChange={(state) => {
                         if (state === 1) {
+                          setMusicWaiting(null);
                           restartingSong.current = false;
                           if (totalBeats <= 0) {
                             musicPlayer.current?.pause();
@@ -294,6 +306,7 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                           setMusicRequested(true);
                           play();
                         } else if (state === 3) {
+                          setMusicWaiting("buffering");
                           pause();
                         } else if (
                           state === 0 &&
@@ -330,8 +343,10 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                           completedSongSeconds.current = elapsed;
                           songDurationSeconds.current = videoEnd;
                           restartingSong.current = true;
+                          setMusicWaiting("starting");
                           musicPlayer.current?.playAt(song.startSeconds);
                         } else if (state === 0 || state === 2 || state === 5) {
+                          setMusicWaiting(null);
                           setMusicRequested(false);
                           pause();
                         }
@@ -363,6 +378,20 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                           onToggleShown={toggleShownPartner}
                         />
                       )}
+                      {song &&
+                        musicExpanded &&
+                        musicWaiting &&
+                        !musicMessage && (
+                          <MusicPlaybackFeedback
+                            message={
+                              musicWaiting === "loading"
+                                ? "Loading music…"
+                                : musicWaiting === "starting"
+                                  ? "Starting music…"
+                                  : "Buffering music…"
+                            }
+                          />
+                        )}
                       <ActiveStep entries={entries} currentBeat={beat} />
                     </div>
                     <Sequence
