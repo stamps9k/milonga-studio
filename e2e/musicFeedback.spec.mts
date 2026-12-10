@@ -2,14 +2,23 @@ import { test, expect, openEditor, addFigure, menu } from "./fixtures.mts";
 import { mockYouTube } from "./youtube.mts";
 import type { Page } from "@playwright/test";
 
-async function openSong(page: Page) {
+async function openSong(page: Page, url = "https://youtu.be/M7lc1UVf-VE?t=42") {
   await menu(page, "Music", "Open Song…");
   const dialog = page.getByRole("dialog", { name: "Open Song", exact: true });
-  await dialog
-    .getByLabel("YouTube link")
-    .fill("https://youtu.be/M7lc1UVf-VE?t=42");
+  await dialog.getByLabel("YouTube link").fill(url);
   await dialog.getByRole("button", { name: "Open Song", exact: true }).click();
-  await page.waitForFunction(() => Boolean(window.youtubeTest?.player));
+  await expect(dialog).toBeHidden();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Boolean(
+          window.youtubeTest?.player &&
+          window.youtubeTest.player.iframe ===
+            document.querySelector(".music-panel iframe"),
+        ),
+      ),
+    )
+    .toBe(true);
 }
 
 test.beforeEach(async ({ page }) => {
@@ -30,10 +39,10 @@ test("slow loading waits 500 ms, keeps the delay across status changes and clear
   await page.clock.runFor(499);
   await expect(feedback).toHaveCount(0);
   await page.clock.runFor(1);
-  await expect(feedback).toHaveText("Loading music…");
+  await expect(feedback.getByRole("status")).toHaveText("Loading music…");
   await page.getByTitle("Play", { exact: true }).click();
   // Loading -> starting is still one uninterrupted wait, with no flicker.
-  await expect(feedback).toHaveText("Starting music…");
+  await expect(feedback.getByRole("status")).toHaveText("Starting music…");
   await page.evaluate(() => window.youtubeTest.player.ready());
   await expect(feedback).toHaveCount(0);
   await page.clock.runFor(100);
@@ -46,7 +55,7 @@ test("slow loading waits 500 ms, keeps the delay across status changes and clear
   await page.clock.runFor(199);
   await expect(feedback).toHaveCount(0);
   await page.clock.runFor(1);
-  await expect(feedback).toHaveText("Starting music…");
+  await expect(feedback.getByRole("status")).toHaveText("Starting music…");
   await page.evaluate(() => window.youtubeTest.player.ready());
   await expect(feedback).toHaveCount(0);
 });
@@ -74,9 +83,206 @@ test("quick loading and brief repeated buffering never flash the overlay", async
   await page.clock.runFor(499);
   await expect(feedback).toHaveCount(0);
   await page.clock.runFor(1);
-  await expect(feedback).toHaveText("Buffering music…");
+  await expect(feedback.getByRole("status")).toHaveText("Buffering music…");
   await page.evaluate(() => window.youtubeTest.player.emit(1));
   await expect(feedback).toHaveCount(0);
+});
+
+test("cancelling an initial load removes the player and ignores late callbacks", async ({
+  page,
+}) => {
+  await mockYouTube(page, true);
+  const scrubber = page.locator(".form-range");
+  await scrubber.fill("1");
+  await openSong(page);
+  await page.evaluate(() => {
+    const cancelled = window.youtubeTest.player;
+    window.setTimeout(() => {
+      cancelled.ready();
+      cancelled.emit(1);
+      cancelled.fail();
+    }, 1000);
+  });
+  await page.getByTitle("Play", { exact: true }).click();
+  await page.clock.runFor(500);
+  await page
+    .locator(".music-playback-feedback")
+    .getByRole("button", { name: "Cancel", exact: true })
+    .click();
+  await expect(page.locator(".music-playback-feedback")).toHaveCount(0);
+  await expect(page.locator(".music-panel iframe")).toHaveCount(0);
+  await expect(page.locator(".music-panel")).not.toHaveAttribute("open");
+  await expect(scrubber).toHaveValue("1");
+  await page.clock.runFor(16000);
+  await expect(page.locator(".music-panel [role=status]")).toHaveCount(0);
+  await expect(page.locator(".music-playback-feedback")).toHaveCount(0);
+  await expect(page.getByTitle("Play", { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => window.youtubeTest.commands)).toEqual([
+    "destroy",
+  ]);
+  await menu(page, "Music", "Open Song…");
+  const dialog = page.getByRole("dialog", { name: "Open Song", exact: true });
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await page.getByRole("button", { name: "Music", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Close Song", exact: true }),
+  ).toBeDisabled();
+  await page.getByRole("button", { name: "Music", exact: true }).click();
+  // Metronome-only transport works again after the request is undone.
+  await page.getByTitle("Play", { exact: true }).click();
+  await page.clock.runFor(250);
+  await expect
+    .poll(async () => Number(await scrubber.inputValue()))
+    .toBeGreaterThan(1);
+});
+
+test("cancelling before the API arrives restores local playback and the open empty panel", async ({
+  page,
+}) => {
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("https://www.youtube.com/iframe_api", async (route) => {
+    await held;
+    await route.abort();
+  });
+  await page.route("https://www.youtube.com/embed/**", (route) =>
+    route.fulfill({ body: "Song" }),
+  );
+  await page.locator(".music-panel summary").click();
+  await page.getByTitle("Play", { exact: true }).click();
+  await page.clock.runFor(100);
+  const before = await page.locator(".form-range").inputValue();
+  await menu(page, "Music", "Open Song…");
+  const dialog = page.getByRole("dialog", { name: "Open Song", exact: true });
+  await dialog
+    .getByLabel("YouTube link")
+    .fill("https://youtu.be/M7lc1UVf-VE?t=42");
+  await dialog.getByRole("button", { name: "Open Song", exact: true }).click();
+  await page.clock.runFor(500);
+  await page
+    .locator(".music-playback-feedback")
+    .getByRole("button", { name: "Cancel", exact: true })
+    .click();
+  release();
+  await expect(page.locator(".music-panel")).toHaveAttribute("open");
+  await expect(page.locator(".music-panel iframe")).toHaveCount(0);
+  await expect(page.locator(".form-range")).toHaveValue(before);
+  await expect(page.getByTitle("Pause", { exact: true })).toBeVisible();
+  await page.clock.runFor(100);
+  await expect
+    .poll(async () => Number(await page.locator(".form-range").inputValue()))
+    .toBeGreaterThan(Number(before));
+  await expect(page.locator(".music-panel [role=status]")).toHaveCount(0);
+});
+
+test("cancelling a replacement restores the previous paused song and position", async ({
+  page,
+}) => {
+  await mockYouTube(page, true);
+  await openSong(page);
+  await page.evaluate(() => window.youtubeTest.player.ready());
+  await page.locator(".form-range").fill("1.25");
+  await openSong(page, "https://youtu.be/dQw4w9WgXcQ?t=10");
+  await page.evaluate(() => {
+    const cancelled = window.youtubeTest.player;
+    window.setTimeout(() => {
+      cancelled.ready();
+      cancelled.emit(1);
+      cancelled.fail();
+    }, 1000);
+  });
+  await page.clock.runFor(500);
+  const cancel = page
+    .locator(".music-playback-feedback")
+    .getByRole("button", { name: "Cancel", exact: true });
+  await cancel.focus();
+  await cancel.press("Enter");
+  await expect(page.locator(".music-panel iframe")).toHaveAttribute(
+    "src",
+    /M7lc1UVf-VE/,
+  );
+  await page.evaluate(() => window.youtubeTest.player.ready());
+  await expect(page.locator(".music-playback-feedback")).toHaveCount(0);
+  await expect(page.locator(".form-range")).toHaveValue("1.25");
+  await expect(page.getByTitle("Play", { exact: true })).toBeVisible();
+  await page.clock.runFor(16000);
+  await expect(page.locator(".music-panel [role=status]")).toHaveCount(0);
+  await expect(page.getByTitle("Play", { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => window.youtubeTest.commands.at(-1))).toBe(
+    "cue:43.25",
+  );
+});
+
+test("cancelling a replacement resumes previously playing music at its saved beat", async ({
+  page,
+}) => {
+  await mockYouTube(page, true);
+  await openSong(page);
+  await page.evaluate(() => {
+    window.youtubeTest.player.ready();
+    window.youtubeTest.player.rate = 0;
+  });
+  await page.getByTitle("Play", { exact: true }).click();
+  await page.evaluate(() => window.youtubeTest.player.setTime(43));
+  await page.clock.runFor(100);
+  await expect(page.locator(".form-range")).toHaveValue("1");
+  await openSong(page, "https://youtu.be/dQw4w9WgXcQ?t=10");
+  await page.clock.runFor(500);
+  await page
+    .locator(".music-playback-feedback")
+    .getByRole("button", { name: "Cancel", exact: true })
+    .click();
+  await expect(page.locator(".music-panel iframe")).toHaveAttribute(
+    "src",
+    /M7lc1UVf-VE/,
+  );
+  await page.evaluate(() => {
+    window.youtubeTest.player.rate = 0;
+    window.youtubeTest.player.ready();
+  });
+  await expect(page.getByTitle("Pause", { exact: true })).toBeVisible();
+  await expect(page.locator(".form-range")).toHaveValue("1");
+  expect(await page.evaluate(() => window.youtubeTest.commands.at(-1))).toBe(
+    "play",
+  );
+  expect(await page.evaluate(() => window.youtubeTest.commands)).toContain(
+    "seek:43",
+  );
+});
+
+test("cancelling buffering pauses at the current beat and allows reopening", async ({
+  page,
+}) => {
+  await mockYouTube(page);
+  await openSong(page);
+  await page.evaluate(() => {
+    window.youtubeTest.player.rate = 0;
+  });
+  await page.getByTitle("Play", { exact: true }).click();
+  await page.evaluate(() => window.youtubeTest.player.setTime(43));
+  await page.clock.runFor(100);
+  await page.evaluate(() => window.youtubeTest.player.emit(3));
+  await page.clock.runFor(500);
+  await page
+    .locator(".music-playback-feedback")
+    .getByRole("button", { name: "Cancel", exact: true })
+    .click();
+  await expect(page.locator(".music-playback-feedback")).toHaveCount(0);
+  await expect(page.locator(".music-panel iframe")).toHaveCount(0);
+  await expect(page.locator(".music-panel")).not.toHaveAttribute("open");
+  await expect(page.locator(".form-range")).toHaveValue("1");
+  await expect(page.getByTitle("Play", { exact: true })).toBeVisible();
+  await page.getByTitle("Play", { exact: true }).click();
+  await expect(page.locator(".music-panel iframe")).toHaveAttribute(
+    "src",
+    /M7lc1UVf-VE/,
+  );
+  await expect(page.getByTitle("Pause", { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => window.youtubeTest.commands)).toContain(
+    "seek:43",
+  );
 });
 
 test("buffering feedback is non-blocking in both views and clears on pause, close and error", async ({
@@ -89,7 +295,7 @@ test("buffering feedback is non-blocking in both views and clears on pause, clos
   const before = await page.locator(".dance-view-card").boundingBox();
   await page.evaluate(() => window.youtubeTest.player.emit(3));
   await page.clock.runFor(500);
-  await expect(feedback).toHaveText("Buffering music…");
+  await expect(feedback.getByRole("status")).toHaveText("Buffering music…");
   expect(await page.locator(".dance-view-card").boundingBox()).toEqual(before);
   await page.emulateMedia({ reducedMotion: "reduce" });
   expect(
@@ -106,9 +312,9 @@ test("buffering feedback is non-blocking in both views and clears on pause, clos
   expect(box.x).toBeGreaterThanOrEqual(before!.x);
   expect(box.x + box.width).toBeLessThanOrEqual(before!.x + before!.width);
   await page.getByRole("button", { name: "3D", exact: true }).click();
-  await expect(feedback).toHaveText("Buffering music…");
+  await expect(feedback.getByRole("status")).toHaveText("Buffering music…");
   await page.getByRole("button", { name: "2D", exact: true }).click();
-  await expect(feedback).toHaveText("Buffering music…");
+  await expect(feedback.getByRole("status")).toHaveText("Buffering music…");
   await page.getByTitle("Pause", { exact: true }).click();
   await expect(feedback).toHaveCount(0);
   await page.clock.runFor(600);

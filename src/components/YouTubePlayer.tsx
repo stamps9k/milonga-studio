@@ -15,6 +15,7 @@ export interface YouTubePlayerHandle {
   playAt: (seconds: number) => void;
   cueAt: (seconds: number) => void;
   pause: () => void;
+  unload: () => void;
   currentTime: () => number | null;
   duration: () => number | null;
 }
@@ -37,6 +38,7 @@ const YouTubePlayer = ({
   const host = useRef<HTMLDivElement>(null);
   const player = useRef<Player | null>(null);
   const ready = useRef(false);
+  const dispose = useRef<(() => void) | null>(null);
   const reportReady = useEffectEvent(onReady);
   const reportState = useEffectEvent(onStateChange);
   const reportError = useEffectEvent(onError);
@@ -60,6 +62,7 @@ const YouTubePlayer = ({
       pause: () => {
         if (ready.current) player.current?.pauseVideo();
       },
+      unload: () => dispose.current?.(),
       currentTime: () =>
         ready.current ? (player.current?.getCurrentTime() ?? null) : null,
       duration: () =>
@@ -129,13 +132,19 @@ const YouTubePlayer = ({
             error instanceof Error ? error.message : "Couldn’t load YouTube.",
           );
       });
-    return () => {
+    const teardown = () => {
+      if (cancelled) return;
       cancelled = true;
       window.clearTimeout(readyTimeout);
       ready.current = false;
       player.current = null;
       instance?.destroy();
       element.remove();
+    };
+    dispose.current = teardown;
+    return () => {
+      teardown();
+      if (dispose.current === teardown) dispose.current = null;
     };
   }, [song]);
 
