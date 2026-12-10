@@ -64,8 +64,6 @@ jobs:
       - name: Test editor workflows on desktop and mobile
         id: e2e
         if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
-        env:
-          DEBUG: pw:browser
         run: npm run test:e2e
 
       - name: Upload browser failure reports

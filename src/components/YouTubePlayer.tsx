@@ -12,6 +12,7 @@ import {
 } from "../libs/browser/youtubePlayer.mts";
 
 export interface YouTubePlayerHandle {
+  isReady: () => boolean;
   playAt: (seconds: number) => void;
   cueAt: (seconds: number) => void;
   pause: () => void;
@@ -45,6 +46,7 @@ const YouTubePlayer = ({
   useImperativeHandle(
     ref,
     () => ({
+      isReady: () => ready.current,
       playAt: (seconds) => {
         if (!ready.current) return;
         player.current?.seekTo(seconds, true);
