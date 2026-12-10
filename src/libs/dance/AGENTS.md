@@ -259,9 +259,11 @@ the owner before building more on top of them.
   (weight, rise, body offset, chest turn, lean, head) doesn't stop dead
   when the foot lands: it settles over a further 30% of the rest of the
   count, slowing as it arrives (`stepBodyProgress`,
-  `TANGO_SOFT_ARRIVAL`, chosen by the owner by eye), then holds. The
-  body's facing keeps the sharp timing; softening it too let the feet
-  finish turning before the body and read as crossed. Landings, end
+  `DEFAULT_TANGO_TIMING`, chosen by the owner by eye), then holds. The
+  body's facing keeps the sharp timing (`stepTurnProgress`); softening
+  it too let the feet finish turning before the body and read as
+  crossed. A viewer can change all three (`PoseOptions.tangoTiming`);
+  the figures are checked only at the defaults. Landings, end
   poses and joins are unchanged. With the body arrived and the back foot
   held until the next step, long strides lower the hips more than in
   other styles. Argentine tango keeps even timing.

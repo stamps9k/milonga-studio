@@ -700,6 +700,7 @@ export class Renderer3D implements SceneRenderer {
   private updateDancers(scene: RenderScene, beat: number) {
     const pose = sequencePoseAtBeat(scene.entries, beat, {
       footEasing: footEase,
+      tangoTiming: scene.tangoTiming,
     });
     if (pose !== null) {
       // The hold's shape (ballroom tango's arms and knee flex) follows

@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import type { TangoTiming } from "../libs/dance/fold.mts";
 import type { Partner } from "../libs/dance/step.mts";
 import type { SequenceEntry } from "../libs/dance/sequence.mts";
 import { RenderLoop } from "../libs/render/renderer.mts";
@@ -19,6 +20,11 @@ interface Canvas3DProps {
   currentBeat: number;
   /** Which dancers to draw (shared with the 2D view). */
   shown: Record<Partner, boolean>;
+  /** How ballroom tango's steps are timed (the viewer's setting). */
+  tangoTiming?: TangoTiming;
+  /** Drawn over the view while it shows a sequence, so it stays within
+   *  the view (the settings panel). */
+  overlay?: ReactNode;
   onToggleShown: (partner: Partner) => void;
 }
 
@@ -50,12 +56,14 @@ const Canvas3D = ({
   entries,
   currentBeat,
   shown,
+  tangoTiming,
+  overlay,
   onToggleShown,
 }: Canvas3DProps) => {
   const hostRef = useRef<HTMLDivElement>(null);
   const rendererRef = useRef<Renderer3D | null>(null);
   const beatRef = useRef(currentBeat);
-  const sceneRef = useRef({ entries, shown });
+  const sceneRef = useRef({ entries, shown, tangoTiming });
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
   const [cameraMode, setCameraMode] = useState<CameraMode>("orbit");
@@ -116,9 +124,9 @@ const Canvas3D = ({
   }, []);
 
   useEffect(() => {
-    sceneRef.current = { entries, shown };
-    rendererRef.current?.setScene({ entries, shown });
-  }, [entries, shown]);
+    sceneRef.current = { entries, shown, tangoTiming };
+    rendererRef.current?.setScene({ entries, shown, tangoTiming });
+  }, [entries, shown, tangoTiming]);
 
   const chooseCamera = (mode: CameraMode) => {
     cameraRef.current.cameraMode = mode;
@@ -245,6 +253,7 @@ const Canvas3D = ({
             style={{ pointerEvents: "none" }}>
             Drag to turn &middot; scroll to zoom &middot; right-drag to move
           </div>
+          {overlay}
         </>
       )}
     </div>

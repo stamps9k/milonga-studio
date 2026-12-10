@@ -82,6 +82,7 @@ const CanvasLegend = () => {
         left: 0.5rem;
         max-width: 15rem;
         padding: 0.35rem 0.6rem;
+        border: 1px solid var(--overlay-border-color);
         border-radius: 6px;
         background-color: rgba(20, 22, 28, 0.82);
         font-size: 0.72rem;

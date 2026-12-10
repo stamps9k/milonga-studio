@@ -407,3 +407,45 @@ test("server presets open as working copies and do not change after editing", as
   );
   expect(writes).toEqual([]);
 });
+
+test("timing settings show with a dance, follow its first figure's style, persist and reset", async ({
+  page,
+}) => {
+  const settings = page.getByRole("button", { name: "Settings" });
+  await expect(settings).toHaveCount(0);
+
+  await addFigure(page, "Two Walks and Progressive Link");
+  await settings.click();
+  const panel = page.getByRole("group", { name: "Settings" });
+  await expect(panel).toContainText("Ballroom tango");
+  await expect(panel).toContainText("50% of a slow");
+  const reset = panel.getByRole("button", { name: "Reset to defaults" });
+  await expect(reset).toBeDisabled();
+  await panel.getByLabel("Soft turns").fill("40");
+  await expect(panel).toContainText("40%");
+  await expect(reset).toBeEnabled();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        window.localStorage.getItem("milonga-studio:tango-timing"),
+      ),
+    )
+    .toContain('"softTurn":0.4');
+  await reset.click();
+  await expect(panel.getByLabel("Soft turns")).toHaveValue("0");
+  await page.getByRole("button", { name: "Close settings" }).click();
+  await expect(panel).toHaveCount(0);
+
+  await menu(page, "File", "New dance");
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Discard changes", exact: true })
+    .click();
+  await expect(page.getByRole("button", { name: "Settings" })).toHaveCount(0);
+  await addFigure(page, "Box Turn (forward half)");
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(page.getByRole("group", { name: "Settings" })).toContainText(
+    "No settings for this dance yet.",
+  );
+  await expect(page.getByLabel("Soft turns")).toHaveCount(0);
+});

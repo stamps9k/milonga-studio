@@ -27,13 +27,16 @@ import {
   straightEndpoint,
 } from "./paths.mts";
 import {
+  DEFAULT_TANGO_TIMING,
   otherFootTravelling,
   standingShare,
   standingSwivelShift,
   swivelShift,
   swivelStandingFoot,
+  tangoTimingKey,
   travellingFootTurn,
   turnsOnTheSpot,
+  type TangoTiming,
 } from "./timing.mts";
 
 /**
@@ -246,7 +249,10 @@ function nearest(point: Point2D, others: readonly Point2D[]): number {
   );
 }
 
-const passingCache = new WeakMap<Figure, Map<DanceStep, Passing | undefined>>();
+const passingCache = new WeakMap<
+  Figure,
+  Map<string, Map<DanceStep, Passing | undefined>>
+>();
 
 /**
  * For each of a figure's floor steps, where its foot passes the
@@ -275,8 +281,12 @@ const passingCache = new WeakMap<Figure, Map<DanceStep, Passing | undefined>>();
  */
 export function stepPassings(
   figure: Figure,
+  timing: TangoTiming = DEFAULT_TANGO_TIMING,
 ): Map<DanceStep, Passing | undefined> {
-  const cached = passingCache.get(figure);
+  let cache = passingCache.get(figure);
+  if (!cache) passingCache.set(figure, (cache = new Map()));
+  const key = tangoTimingKey(timing);
+  const cached = cache.get(key);
   if (cached) return cached;
 
   const ordered = [...figure.steps].sort((a, b) => a.beat - b.beat);
@@ -403,7 +413,7 @@ export function stepPassings(
 
   // When each step's foot travels, to match the partner's moving feet in
   // time with this one.
-  const spans = footTravelSpans(figure);
+  const spans = footTravelSpans(figure, timing);
   const travel = new Map(figure.steps.map((step, i) => [step, spans[i]]));
   const result = new Map<DanceStep, Passing | undefined>();
   for (const step of ordered) {
@@ -561,6 +571,6 @@ export function stepPassings(
     }
     result.set(step, chosen);
   }
-  passingCache.set(figure, result);
+  cache.set(key, result);
   return result;
 }

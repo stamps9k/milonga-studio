@@ -216,7 +216,10 @@ export class Renderer2D implements SceneRenderer {
     const pose =
       scene === null
         ? null
-        : sequencePoseAtBeat(scene.entries, beat, { footEasing: footEase });
+        : sequencePoseAtBeat(scene.entries, beat, {
+            footEasing: footEase,
+            tangoTiming: scene.tangoTiming,
+          });
     if (layout === null || scene === null || pose === null) {
       this.foreground.replaceChildren();
       return;

@@ -37,6 +37,15 @@
 .library-toggle {
   display: none;
 }
+/* Everything overlaid on the dance view (the legend, the dancer toggles,
+   the 3D camera controls and the settings) shares one border, in the
+   site's subtle amber; the fallback is stampatron.com's --amber-subtle. */
+:root {
+  --overlay-border-color: var(--amber-subtle, rgba(226, 165, 77, 0.35));
+}
+.dance-view-card .btn-outline-light {
+  --bs-btn-border-color: var(--overlay-border-color);
+}
 .dance-view-card {
   display: flex;
   flex-direction: column;

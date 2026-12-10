@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
+import type { TangoTiming } from "../libs/dance/fold.mts";
 import type { Partner } from "../libs/dance/step.mts";
 import type { SequenceEntry } from "../libs/dance/sequence.mts";
 import { Renderer2D } from "../libs/render/Renderer2D.mts";
@@ -17,6 +18,11 @@ interface Canvas2DProps {
    *  and counts are all left out; the framing stays the same, so the
    *  view doesn't jump when a dancer is shown or hidden. */
   shown: Record<Partner, boolean>;
+  /** How ballroom tango's steps are timed (the viewer's setting). */
+  tangoTiming?: TangoTiming;
+  /** Drawn over the view while it shows a sequence, so it stays within
+   *  the view (the settings panel). */
+  overlay?: ReactNode;
   onToggleShown: (partner: Partner) => void;
 }
 
@@ -32,6 +38,8 @@ const Canvas2D = ({
   entries,
   currentBeat,
   shown,
+  tangoTiming,
+  overlay,
   onToggleShown,
 }: Canvas2DProps) => {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -61,8 +69,8 @@ const Canvas2D = ({
   // Declared after the effect above, so on mount the renderer exists by
   // the time this runs.
   useEffect(() => {
-    rendererRef.current?.setScene({ entries, shown });
-  }, [entries, shown]);
+    rendererRef.current?.setScene({ entries, shown, tangoTiming });
+  }, [entries, shown, tangoTiming]);
 
   const empty = entries.length === 0;
 
@@ -81,6 +89,7 @@ const Canvas2D = ({
       />
       {!empty && <CanvasLegend />}
       {!empty && <PartnerToggle shown={shown} onToggle={onToggleShown} />}
+      {!empty && overlay}
     </div>
   );
 };

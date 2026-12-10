@@ -45,7 +45,7 @@ const PartnerToggle = ({ shown, onToggle }: PartnerToggleProps) => {
           cursor: pointer;
         }
         .partner-toggle button[aria-pressed="true"] {
-          border-color: var(--bs-secondary-color, #999);
+          border-color: var(--overlay-border-color);
         }
         .partner-toggle button[aria-pressed="false"] {
           opacity: 0.55;
