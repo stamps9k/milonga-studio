@@ -1,4 +1,10 @@
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import type { Dance } from "../libs/dance/dance.mts";
 import { useDanceLibrary } from "../hooks/useDanceLibrary.mts";
 import type { ShareStatus } from "./Toolbar";
@@ -20,6 +26,7 @@ interface Props {
   exportError: string | null;
   onDismissExportFeedback: () => void;
   canExport: boolean;
+  musicMenu: ReactNode;
 }
 
 type Dialog = "details" | "save" | "copy" | "manage" | null;
@@ -38,6 +45,7 @@ const DanceControls = ({
   exportError,
   onDismissExportFeedback,
   canExport,
+  musicMenu,
 }: Props) => {
   const fileRef = useRef<HTMLInputElement>(null);
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -79,7 +87,7 @@ const DanceControls = ({
   const shortcut = useEffectEvent((event: KeyboardEvent) => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
       event.preventDefault();
-      if (!dialog && !disabled) {
+      if (!dialog && !disabled && !document.querySelector(".modal.show")) {
         if (event.shiftKey) openDialog("copy");
         else saveDance();
       }
@@ -334,6 +342,7 @@ const DanceControls = ({
             </li>
           </ul>
         </div>
+        {musicMenu}
         <div className="dropdown">
           <button
             type="button"

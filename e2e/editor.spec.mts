@@ -11,6 +11,7 @@ import {
   figureButton,
 } from "./fixtures.mts";
 import type { Figure, FigureSummary } from "../src/libs/dance/step.mts";
+import { mockYouTube } from "./youtube.mts";
 
 test.beforeEach(async ({ page }) => {
   await openEditor(page);
@@ -304,6 +305,136 @@ test("playback, seek, tempo and metronome controls remain usable", async ({
     page.getByRole("switch", { name: "Metronome", exact: true }),
   ).toBeChecked();
   await page.getByRole("switch", { name: "Metronome", exact: true }).uncheck();
+});
+
+test("music footer starts collapsed and reserves a player without shifting the dance", async ({
+  page,
+  isMobile,
+}) => {
+  const panel = page.locator(".music-panel");
+  const toggle = panel.locator("summary");
+  const player = panel.getByRole("img", {
+    name: "YouTube player placeholder, 200 by 200 pixels",
+  });
+  await expect(panel).not.toHaveAttribute("open");
+  await expect(player).toBeHidden();
+  const before = await page.locator(".dance-view-card").boundingBox();
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(player).toBeVisible();
+  const box = await player.boundingBox();
+  expect(box!.width).toBe(200);
+  expect(box!.height).toBe(200);
+  await expect(page.locator("iframe")).toHaveCount(0);
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    )
+    .toBe(true);
+  if (!isMobile) {
+    const after = await page.locator(".dance-view-card").boundingBox();
+    expect(after).toEqual(before);
+    const catalogue = await page.locator(".figure-library").boundingBox();
+    const footer = await panel.boundingBox();
+    expect(catalogue!.y + catalogue!.height).toBeLessThanOrEqual(footer!.y);
+  }
+  await toggle.focus();
+  await page.keyboard.press("Space");
+  await expect(player).toBeHidden();
+  await toggle.click();
+  await expect(player).toBeVisible();
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(panel).toBeVisible();
+  await expect(panel).not.toHaveAttribute("open");
+});
+
+test("music menu validates links, loads and replaces songs, and closes playback", async ({
+  page,
+}) => {
+  await mockYouTube(page);
+  // Keep workflow tests independent of YouTube availability and advertisements.
+  // The real iframe URL/size/lifecycle are exercised; media playback is not.
+  const requests: string[] = [];
+  await page.route("https://www.youtube.com/embed/**", (route) => {
+    requests.push(route.request().url());
+    return route.fulfill({
+      contentType: "text/html",
+      body: "<p>Song preview</p>",
+    });
+  });
+  const panel = page.locator(".music-panel");
+  const player = panel.locator("iframe");
+  await page.getByRole("button", { name: "Music", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Close Song", exact: true }),
+  ).toBeDisabled();
+  await page.getByRole("button", { name: "Open Song…", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Open Song", exact: true });
+  const input = dialog.getByLabel("YouTube link");
+  const submit = dialog.getByRole("button", { name: "Open Song", exact: true });
+  await expect(input).toBeFocused();
+  await page.keyboard.press("ControlOrMeta+s");
+  await expect(page.getByRole("dialog")).toHaveCount(1);
+  await expect(dialog).toBeVisible();
+  await expect(submit).toBeDisabled();
+  await input.fill("https://example.com/watch?v=M7lc1UVf-VE");
+  await submit.click();
+  await expect(dialog.getByRole("alert")).toContainText(
+    "valid YouTube video link",
+  );
+  await expect(player).toHaveCount(0);
+  expect(requests).toEqual([]);
+  await input.fill(
+    "https://music.youtube.com/watch?v=M7lc1UVf-VE&t=1m30s&list=album",
+  );
+  await submit.click();
+  await expect(dialog).toBeHidden();
+  await expect(panel).toHaveAttribute("open");
+  await expect(player).toBeVisible();
+  await expect(player).toHaveAttribute(
+    "src",
+    "https://www.youtube.com/embed/M7lc1UVf-VE?controls=0&autoplay=0&playsinline=1&start=90&enablejsapi=1&disablekb=1&origin=http%3A%2F%2F127.0.0.1%3A58745",
+  );
+  await expect.poll(() => requests.length).toBe(1);
+  const box = await player.boundingBox();
+  expect(box!.width).toBe(200);
+  expect(box!.height).toBe(200);
+  await expect(page.locator(".dance-document")).toContainText("Working copy");
+
+  await menu(page, "Music", "Open Song…");
+  await input.fill("not a link");
+  await submit.click();
+  await expect(dialog.getByRole("alert")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(player).toHaveAttribute("src", /M7lc1UVf-VE/);
+  await menu(page, "Music", "Open Song…");
+  await input.fill("https://youtu.be/dQw4w9WgXcQ?t=42");
+  await submit.click();
+  await expect(player).toHaveAttribute("src", /dQw4w9WgXcQ.*start=42/);
+  await expect(player).toHaveCount(1);
+
+  await panel.locator("summary").click();
+  await expect(player).toHaveCount(0);
+  await panel.locator("summary").click();
+  await expect(player).toBeVisible();
+  await expect(player).toHaveAttribute("src", /dQw4w9WgXcQ.*start=42/);
+  await menu(page, "Music", "Close Song");
+  await expect(player).toHaveCount(0);
+  await expect(panel).not.toHaveAttribute("open");
+  await page.getByRole("button", { name: "Music", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Close Song", exact: true }),
+  ).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await panel.locator("summary").click();
+  await expect(panel.getByRole("img")).toBeVisible();
+  await expect(page.locator(".modal-backdrop")).toHaveCount(0);
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    )
+    .toBe(true);
 });
 
 test("responsive library, long sequences, dialogs and 3D controls fit the screen", async ({
