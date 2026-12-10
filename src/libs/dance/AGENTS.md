@@ -250,16 +250,21 @@ the owner before building more on top of them.
   foot ends up, so the checks and footprints are unaffected.
 - Ballroom tango's action is staccato (provisional; the books call it
   staccato and describe a slow as a quick then a hold, but give no
-  share): in a `"tango"` figure each step's foot travel, weight, turn,
-  rise, body offset, chest turn, lean and head change over the first part
-  of its count and then hold (`stepActionShare` in `fold/timing.mts`): a
-  quarter of a beat plus a quarter of the count, so half a slow and three
-  quarters of a quick. Its foot timing (early set-off, early arrival,
-  lead) shrinks towards the step's start by the same share, so feet still
-  slide one at a time. Landings, end poses and joins are unchanged. With
-  the body arrived and the back foot held until the next step, long
-  strides lower the hips more than in other styles. Argentine tango keeps
-  even timing.
+  share): in a `"tango"` figure each step's foot travel and turn happen
+  over the first part of its count (`stepActionShare` in
+  `fold/timing.mts`): a quarter of a beat plus a quarter of the count, so
+  half a slow and three quarters of a quick. Its foot timing (early
+  set-off, early arrival, lead) shrinks towards the step's start by the
+  same share, so feet still slide one at a time. The rest of the body
+  (weight, rise, body offset, chest turn, lean, head) doesn't stop dead
+  when the foot lands: it settles over a further 30% of the rest of the
+  count, slowing as it arrives (`stepBodyProgress`,
+  `TANGO_SOFT_ARRIVAL`, chosen by the owner by eye), then holds. The
+  body's facing keeps the sharp timing; softening it too let the feet
+  finish turning before the body and read as crossed. Landings, end
+  poses and joins are unchanged. With the body arrived and the back foot
+  held until the next step, long strides lower the hips more than in
+  other styles. Argentine tango keeps even timing.
 - A released foot sets off early (provisional, owner's choice of
   timing): when a step moves a foot that the dancer's step just before
   released (it took all the weight onto the other foot), the foot starts
