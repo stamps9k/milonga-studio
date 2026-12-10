@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { loadFigures } from "../../db/figures/index.mts";
-import { figureSkeletonAt } from "../../src/libs/body/hipLowering.mts";
+import { figureSkeletonAt } from "../../src/libs/body/kneeEasing.mts";
 import { LEG_CONTACT, ownLegGap } from "../../src/libs/body/legContact.mts";
 import {
   defineFigure,

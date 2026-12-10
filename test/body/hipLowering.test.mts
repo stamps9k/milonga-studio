@@ -5,9 +5,9 @@ import { loadFigures } from "../../db/figures/index.mts";
 import {
   HIP_LOWERING_WINDOW,
   figureHipLowering,
-  figureSkeletonAt,
   sequenceHipLowering,
 } from "../../src/libs/body/hipLowering.mts";
+import { figureSkeletonAt } from "../../src/libs/body/kneeEasing.mts";
 import { DEFAULT_PROPORTIONS } from "../../src/libs/body/proportions.mts";
 import { solveSkeleton } from "../../src/libs/body/skeleton.mts";
 import { holdForStyle } from "../../src/libs/dance/authoring.mts";

@@ -5,6 +5,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DEFAULT_PROPORTIONS } from "../body/proportions.mts";
 import { headFrame, solveSkeleton } from "../body/skeleton.mts";
 import { sequenceHipLowering } from "../body/hipLowering.mts";
+import { sequenceKneeSwings } from "../body/kneeEasing.mts";
 import type { PartnerSkeleton } from "../body/skeleton.mts";
 import type { Point3D } from "../body/vector3.mts";
 import { holdForStyle } from "../dance/authoring.mts";
@@ -713,6 +714,7 @@ export class Renderer3D implements SceneRenderer {
         DEFAULT_PROPORTIONS,
         hold,
         sequenceHipLowering(scene.entries, beat, options),
+        sequenceKneeSwings(scene.entries, beat, options),
       );
       for (const partner of PARTNERS) {
         this.mannequins[partner].update(skeletons[partner]);

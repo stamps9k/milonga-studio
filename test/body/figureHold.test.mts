@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { loadFigures } from "../../db/figures/index.mts";
-import { figureSkeletonAt } from "../../src/libs/body/hipLowering.mts";
+import { figureSkeletonAt } from "../../src/libs/body/kneeEasing.mts";
 import { segmentDistance } from "../../src/libs/body/legContact.mts";
 import { type CoupleSkeleton } from "../../src/libs/body/skeleton.mts";
 import type { JointName } from "../../src/libs/body/skeleton.mts";

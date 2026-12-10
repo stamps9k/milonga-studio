@@ -12,7 +12,7 @@ import {
   assessLateralBalance,
   MAX_SUPPORT_LEAN_DEGREES,
 } from "../../src/libs/body/balance.mts";
-import { figureSkeletonAt } from "../../src/libs/body/hipLowering.mts";
+import { figureSkeletonAt } from "../../src/libs/body/kneeEasing.mts";
 
 // Every figure file, danced by the mannequins' bodies (lead 1.75 m,
 // follow 1.70 m), sampled every sixteenth of a beat. A failure here
