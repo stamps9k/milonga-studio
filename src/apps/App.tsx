@@ -11,6 +11,7 @@ import { danceFromURL } from "../libs/browser/danceLink.mts";
 import { entriesToSequence } from "../libs/dance/serialize.mts";
 import Toolbar, { type ViewMode } from "../components/Toolbar";
 import StepLibrary from "../components/StepLibrary";
+import MusicPanel from "../components/MusicPanel";
 import Canvas2D from "../components/Canvas2D";
 import Canvas3D from "../components/Canvas3D";
 import Sequence from "../components/Sequence";
@@ -159,14 +160,17 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
               </Toolbar>
               <div className="studio-content">
                 <div className="studio-layout">
-                  <StepLibrary
-                    onSelectFigure={addFigure}
-                    sequenceEnd={
-                      entries.length > 0
-                        ? entries[entries.length - 1].resolvedEndPose
-                        : null
-                    }
-                  />
+                  <div className="studio-sidebar">
+                    <StepLibrary
+                      onSelectFigure={addFigure}
+                      sequenceEnd={
+                        entries.length > 0
+                          ? entries[entries.length - 1].resolvedEndPose
+                          : null
+                      }
+                    />
+                    <MusicPanel />
+                  </div>
                   <div className="studio-workspace" style={{ minWidth: 0 }}>
                     <div className="card overflow-hidden dance-view-card">
                       {view === "2d" ? (

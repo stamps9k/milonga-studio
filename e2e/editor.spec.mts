@@ -306,6 +306,47 @@ test("playback, seek, tempo and metronome controls remain usable", async ({
   await page.getByRole("switch", { name: "Metronome", exact: true }).uncheck();
 });
 
+test("music footer starts collapsed and reserves a player without shifting the dance", async ({
+  page,
+  isMobile,
+}) => {
+  const panel = page.locator(".music-panel");
+  const toggle = panel.locator("summary");
+  const player = panel.getByRole("img", {
+    name: "YouTube player placeholder, 200 by 200 pixels",
+  });
+  await expect(panel).not.toHaveAttribute("open");
+  await expect(player).toBeHidden();
+  const before = await page.locator(".dance-view-card").boundingBox();
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(player).toBeVisible();
+  const box = await player.boundingBox();
+  expect(box!.width).toBe(200);
+  expect(box!.height).toBe(200);
+  await expect(page.locator("iframe")).toHaveCount(0);
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    )
+    .toBe(true);
+  if (!isMobile) {
+    const after = await page.locator(".dance-view-card").boundingBox();
+    expect(after).toEqual(before);
+    const catalogue = await page.locator(".figure-library").boundingBox();
+    const footer = await panel.boundingBox();
+    expect(catalogue!.y + catalogue!.height).toBeLessThanOrEqual(footer!.y);
+  }
+  await toggle.focus();
+  await page.keyboard.press("Space");
+  await expect(player).toBeHidden();
+  await toggle.click();
+  await expect(player).toBeVisible();
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(panel).toBeVisible();
+  await expect(panel).not.toHaveAttribute("open");
+});
+
 test("responsive library, long sequences, dialogs and 3D controls fit the screen", async ({
   page,
   isMobile,
