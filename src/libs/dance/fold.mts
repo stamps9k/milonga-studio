@@ -46,6 +46,8 @@ export {
   footPitchAt,
   stepPhases,
   stepActionShare,
+  stepBodyProgress,
+  TANGO_SOFT_ARRIVAL,
   footEase,
   swivelStandingFoot,
   SWIVEL_POINT_AHEAD,

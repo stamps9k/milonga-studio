@@ -35,7 +35,7 @@ export function figureDurationBeats(figure: Figure): number {
  * only states their value at a step's end, not how they move through
  * it, but it reads as a smooth, believable weight transfer rather than
  * a snap. In ballroom tango all of this happens over the first part of
- * the step's count, then holds (stepActionShare). A renderer can ease the
+ * the step's count, then holds (stepActionShare, stepBodyProgress). A renderer can ease the
  * foot's travel instead (PoseOptions).
  */
 /**
@@ -51,7 +51,8 @@ export const LATE_WEIGHT_FOOT_SHARE = 2 / 3;
  * How much of a step's count its action takes, as a share of the count;
  * the step then holds until the next count. 1 (the whole count) except
  * in ballroom tango (style `"tango"`), whose action is staccato: the foot
- * is placed and the weight, turn and body arrive quickly, then hold. A
+ * is placed and the turn made quickly, then held (the rest of the body
+ * settles a moment later: stepBodyProgress). A
  * slow (1 beat) acts over its first half and a quick (half a beat) over
  * its first three quarters: the action takes a quarter of a beat plus a
  * quarter of the count, never more than the count. Provisional (a
@@ -71,6 +72,35 @@ export function stepActionShare(style: string, duration: number): number {
  *  in beats (stepActionShare). */
 const TANGO_ACTION_BASE = 1 / 4;
 const TANGO_ACTION_PER_BEAT = 1 / 4;
+
+/**
+ * How far a step's body has got, 0 to 1, `elapsed` beats into a step of
+ * `duration` beats: its weight, rise, body offset, chest turn, lean and
+ * head. Outside ballroom tango this is simply the share of the count
+ * gone. In tango the foot lands at the end of the step's action
+ * (stepActionShare), but the body doesn't stop dead there: it keeps
+ * settling over a further TANGO_SOFT_ARRIVAL of the rest of the count,
+ * slowing as it arrives (an ease-out blended in by the same share), and
+ * then holds. The body's facing is not softened: tango's turns stay
+ * sharp and keep the action's own timing (stepActionShare), so feet and
+ * body finish turning together. Provisional: the owner chose 30% by eye.
+ */
+export function stepBodyProgress(
+  style: string,
+  elapsed: number,
+  duration: number,
+): number {
+  if (!(duration > 0)) return 1;
+  const share = stepActionShare(style, duration);
+  const soft = style === "tango" ? TANGO_SOFT_ARRIVAL : 0;
+  const q = Math.min(1, elapsed / (duration * (share + soft * (1 - share))));
+  return q + soft * (1 - (1 - q) * (1 - q) - q);
+}
+
+/** The share of the rest of a tango step's count over which its body
+ *  keeps settling after the action, and how much ease-out is blended
+ *  into that arrival (stepBodyProgress). */
+export const TANGO_SOFT_ARRIVAL = 0.3;
 
 /** For a step with `riseTiming: "late"`, how far through the step the
  *  rise starts to change: it holds until two thirds and changes over the

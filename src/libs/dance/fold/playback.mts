@@ -50,6 +50,7 @@ import {
   standingShare,
   standingSwivelShift,
   stepActionShare,
+  stepBodyProgress,
   swivelShift,
   swivelStandingFoot,
   travellingFootTurn,
@@ -526,11 +527,18 @@ function foldPoseAtBeat(
     // simultaneous step for the other partner (or a foot's later step)
     // can still need processing at this same localBeat.
     // The step's action (stepActionShare) may take only the first part
-    // of its count; it then holds.
-    const progress = Math.min(
+    // of its count; it then holds. The body's facing keeps to the
+    // action (turnProgress); the rest of the body may settle a little
+    // longer (stepBodyProgress).
+    const turnProgress = Math.min(
       1,
       (localBeat - stepStart) /
         (step.duration * stepActionShare(figure.style, step.duration)),
+    );
+    const progress = stepBodyProgress(
+      figure.style,
+      localBeat - stepStart,
+      step.duration,
     );
     // The foot's travel runs from when it sets off to when it arrives
     // (footStart, footEnd); the weight keeps the step's own count.
@@ -659,7 +667,7 @@ function foldPoseAtBeat(
     const bodyNow = lerpAngleDegrees(
       orientations[step.partner],
       step.orientation,
-      progress,
+      turnProgress,
     );
     positions[step.partner][otherFoot] = addPoints(
       positions[step.partner][otherFoot],
@@ -668,7 +676,7 @@ function foldPoseAtBeat(
         directions[step.partner][otherFoot],
         orientations[step.partner],
         step.orientation,
-        Math.min(progress, standingShare(step, figure.steps)),
+        Math.min(turnProgress, standingShare(step, figure.steps)),
       ),
     );
     if (!otherFootTravelling(step, figure.steps))

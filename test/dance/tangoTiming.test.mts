@@ -5,6 +5,8 @@ import {
   footTravelSpans,
   poseAtBeat,
   stepActionShare,
+  stepBodyProgress,
+  TANGO_SOFT_ARRIVAL,
 } from "../../src/libs/dance/fold.mts";
 import type { DanceStep, Figure } from "../../src/libs/dance/step.mts";
 
@@ -85,18 +87,38 @@ test("stepActionShare: a tango slow acts over half its count and a quick over th
   close(stepActionShare("argentine tango", 1), 1);
 });
 
-test("poseAtBeat: a tango step arrives by half way through a slow, then holds", () => {
+test("poseAtBeat: a tango step's foot and turn arrive by half way through a slow; the body settles a little later, then holds", () => {
   const figure = sideAndClose("tango");
   const quarter = poseAtBeat(figure, 0.25).lead;
   close(quarter.left.position.x, 0.05);
-  close(quarter.left.weight, 0.5);
   close(quarter.orientation, 45);
-  for (const beat of [0.5, 0.75, 0.99]) {
+  // The body follows a little behind the foot, slowing as it arrives.
+  close(quarter.left.weight, stepBodyProgress("tango", 0.25, 1));
+  assert.ok(quarter.left.weight > 0.4 && quarter.left.weight < 0.5);
+  const half = poseAtBeat(figure, 0.5).lead;
+  close(half.left.position.x, 0.2);
+  close(half.orientation, 90);
+  assert.ok(half.left.weight > 0.75 && half.left.weight < 1);
+  // Settled by half the count plus TANGO_SOFT_ARRIVAL of the rest.
+  const settled = 0.5 + TANGO_SOFT_ARRIVAL * 0.5;
+  for (const beat of [settled, 0.75, 0.99]) {
     const held = poseAtBeat(figure, beat).lead;
     close(held.left.position.x, 0.2);
     close(held.left.weight, 1);
     close(held.orientation, 90);
   }
+});
+
+test("stepBodyProgress: settles smoothly, never moving back, and outside tango follows the count", () => {
+  let before = 0;
+  for (let i = 1; i <= 100; i++) {
+    const now = stepBodyProgress("tango", i / 100, 1);
+    assert.ok(now >= before - 1e-12 && now <= 1);
+    before = now;
+  }
+  close(stepBodyProgress("tango", 0, 1), 0);
+  close(stepBodyProgress("waltz", 0.3, 1), 0.3);
+  close(stepBodyProgress("argentine tango", 0.3, 1), 0.3);
 });
 
 test("poseAtBeat: the same step in waltz takes its whole count", () => {
