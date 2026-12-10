@@ -102,7 +102,41 @@ test("dance transport waits for YouTube and follows its clock, buffering, seeks 
     .poll(async () => Number(await scrubber.inputValue()))
     .toBeLessThan(1);
   await page.evaluate(() => window.youtubeTest.player.emit(0));
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          window.youtubeTest.commands.filter((command) => command === "seek:42")
+            .length,
+      ),
+    )
+    .toBe(3);
+  await expect(page.getByTitle("Pause", { exact: true })).toBeVisible();
+  await expect
+    .poll(async () => Number(await scrubber.inputValue()))
+    .toBeLessThan(1);
+  // Every natural song end repeats, rather than only the first one.
+  await page.evaluate(() => window.youtubeTest.player.emit(0));
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          window.youtubeTest.commands.filter((command) => command === "seek:42")
+            .length,
+      ),
+    )
+    .toBe(4);
+  await page.getByTitle("Pause", { exact: true }).click();
+  // A late ended event after an explicit pause must not restart playback.
+  await page.evaluate(() => window.youtubeTest.player.emit(0));
   await expect(page.getByTitle("Play", { exact: true })).toBeVisible();
+  expect(
+    await page.evaluate(
+      () =>
+        window.youtubeTest.commands.filter((command) => command === "seek:42")
+          .length,
+    ),
+  ).toBe(4);
 });
 
 test("collapsing, closing, blocked playback and video errors stop the dance", async ({

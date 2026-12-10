@@ -263,6 +263,18 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                           play();
                         } else if (state === 3) {
                           pause();
+                        } else if (
+                          state === 0 &&
+                          song &&
+                          musicRequested &&
+                          beat < totalBeats
+                        ) {
+                          // A repeat starts at the linked timestamp, so the
+                          // dance driven by that media clock starts at beat 0.
+                          // Explicit stops and the dance end never restart it.
+                          pause();
+                          seek(0);
+                          musicPlayer.current?.playAt(song.startSeconds);
                         } else if (state === 0 || state === 2 || state === 5) {
                           setMusicRequested(false);
                           pause();
