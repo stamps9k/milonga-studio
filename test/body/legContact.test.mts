@@ -167,19 +167,6 @@ function partnerLegsMoved(
   return moved;
 }
 
-/**
- * Figures that may exceed the leg checks for now, until they are
- * refitted: how much further their legs may press in (`press`) and their
- * knees slide in one sample (`kneeStep`), in metres on top of the usual
- * allowances. Each is where the partners' legs are interleaved at close
- * range and the hips' lowering, spread over time (hipLowering.mts),
- * bends the knees a little earlier, so the legs press in further than
- * the largest knee swing clears.
- */
-const NOT_YET = new Map<string, { press?: number; kneeStep?: number }>([
-  ["Weave from Promenade Position", { press: 0.0075 }],
-]);
-
 test("every figure: partners' legs at most touch, with knees sliding smoothly", () => {
   // How far a knee is moved from its natural bend may change between
   // samples 1/128 beat apart (under 10 ms at the fastest default tempo)
@@ -206,7 +193,7 @@ test("every figure: partners' legs at most touch, with knees sliding smoothly", 
         const couple = figureSkeletonAt(figure, beat, options);
         const gap = partnerLegGap(couple);
         assert.ok(
-          gap >= -contact - (NOT_YET.get(figure.name)?.press ?? 0) - 1e-6,
+          gap >= -contact - 1e-6,
           `${figure.name}: legs press in ${gap} m at beat ${beat}`,
         );
         const shifts = (["lead", "follow"] as const).flatMap((partner) => {
@@ -240,9 +227,7 @@ test("every figure: partners' legs at most touch, with knees sliding smoothly", 
           // shifts are the lead's left and right knees, then the follow's.
           const allowed = (["lead", "follow"] as const).map(
             (partner) =>
-              KNEE_STEP +
-              (NOT_YET.get(figure.name)?.kneeStep ?? 0) +
-              partnerLegsMoved(previousCouple!, couple, partner),
+              KNEE_STEP + partnerLegsMoved(previousCouple!, couple, partner),
           );
           shifts.forEach((shift, i) =>
             assert.ok(
