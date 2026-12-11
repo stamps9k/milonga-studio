@@ -550,9 +550,19 @@ the owner before building more on top of them.
   means a forward turning step is the follow's mirror of it. A `both`
   turn on the spot, a weight change in place or a pivot, is allowed
   (owner's choice, 2026-12-07, for the Rock Turn's rock and the Natural
-  Promenade Turn's pivot): the couple turns round the point between the
-  step's two feet (his foot and her other one, or `turnCentre`), and
-  both feet go round it with the couple on an arc (`orbitMovement`), on
+  Promenade Turn's pivot). A turning weight change keeps the feet where
+  they stand, each turning on the spot, and makes the turn above them,
+  in the knees, hips and shoulders (owner's description of the Rock
+  Turn's rock, 2026-12-11): the bodies turn round the couple's centre
+  (`turningWeightChange` in `authoring/define.mts`), each ending a few
+  centimetres off its feet in its body offset, so the partners stay in
+  hold. The feet aren't placed for that turn, so their pair still owes
+  it and the next mirrored travelling step places them for the couple's
+  facing. Provisional: how far a body may sit off its feet there is left
+  to the balance checks. In a pivot the couple turns round the point
+  between the step's two feet (his foot and her other one, or
+  `turnCentre`), and both feet go round it with the couple on an arc
+  (`orbitMovement`), on
   the step's own count (`earlySetOff: false`), turning by everything the
   pair owes the couple's facing; the pair is then placed for the new
   facing. Her foot keeps its place from his through the turn, as

@@ -19,6 +19,7 @@ import type { Pose } from "../../src/libs/dance/pose.mts";
 import type { Foot } from "../../src/libs/dance/step.mts";
 import { poseAtBeat } from "../../src/libs/dance/fold.mts";
 import { assessJoin } from "../../src/libs/dance/join.mts";
+import { bodyPosition } from "../../src/libs/dance/weight.mts";
 
 // Worked examples for defineFigure. Closed hold: lead's feet at
 // (-0.1, 0) and (0.1, 0) facing north (0), follow's at (0.2, 0.4) [left]
@@ -353,14 +354,13 @@ test("both: turnCentre needs `both`, a turn and a step on the floor", () => {
   );
 });
 
-test("both: a turn on the spot (in place or a pivot) turns the pair of feet on it round the point between them", () => {
-  // A rock with turn (forward, then back onto the free foot turning an
-  // eighth) and a pivot (forward, then turning an eighth on that foot).
-  // The step's foot of each partner (his foot and her other one) goes
+test("both: a pivot turns the pair of feet on it round the point between them", () => {
+  // Forward, then turning an eighth on that foot. The pivoting foot of
+  // each partner (his foot and her other one) goes
   // round the point between them, so the follow's foot keeps its place
   // from the lead's, turned an eighth with the couple, and the bodies
   // over them stay in hold (the hold check runs too).
-  for (const action of ["in place", "pivot"] as const) {
+  for (const action of ["pivot"] as const) {
     const turned = figure(
       [
         { both: "forward", by: 0.4, length: "Q" },
@@ -416,6 +416,40 @@ test("both: a turn on the spot (in place or a pivot) turns the pair of feet on i
       assert.equal(turned.steps[index].bodyOffset, undefined, action);
     }
   }
+});
+
+test("both: a turning weight change in place keeps the feet and turns the couple above them", () => {
+  // A rock with turn: forward, then back onto the free foot turning an
+  // eighth. The feet stay where they are (each turns on the spot), and
+  // the bodies turn round the point between them, a little off their
+  // feet, so the follow's body keeps its place from the lead's, turned an
+  // eighth with the couple, and they stay in hold (the hold check runs).
+  const turned = figure(
+    [
+      { both: "forward", by: 0.4, length: "Q" },
+      { both: "in place", turn: { right: 1 / 8 }, length: "Q" },
+    ],
+    { skipChecks: undefined },
+  );
+  const playable = {
+    ...turned,
+    id: "t",
+    steps: turned.steps.map((step, index) => ({ ...step, id: String(index) })),
+  };
+  for (const index of [2, 3]) {
+    const movement = turned.steps[index].movement;
+    assert.deepEqual(movement, { ...movement, type: "straight", distance: 0 });
+    assert.ok(turned.steps[index].bodyOffset !== undefined);
+  }
+  const relation = (pose: Pose) => {
+    const lead = bodyPosition(pose.lead);
+    const follow = bodyPosition(pose.follow);
+    return { x: follow.x - lead.x, y: follow.y - lead.y };
+  };
+  const was = relation(poseAtBeat(playable, 1));
+  const c = Math.SQRT1_2;
+  const now = relation(poseAtBeat(playable, 2));
+  pointClose(now, [was.x * c + was.y * c, -was.x * c + was.y * c]);
 });
 
 test("both: a couple pivot stays a turn of the pair when the pivot feet swivel again afterwards", () => {
