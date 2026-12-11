@@ -177,7 +177,6 @@ function partnerLegsMoved(
  */
 const NOT_YET = new Map<string, { press?: number; kneeStep?: number }>([
   ["Natural Promenade Turn and Rock Turn", { press: 0.101, kneeStep: 0.005 }],
-  ["Underturned Natural Spin Turn (4–6)", { press: 0.018, kneeStep: 0.02 }],
 ]);
 
 test("every figure: partners' legs at most touch, with knees sliding smoothly", () => {

@@ -19,7 +19,7 @@
         "label": "back, curving left into the pivot",
         "footwork": "THT",
         "bodyOffset": {
-          "forward": 0,
+          "forward": -0.04,
           "right": 0
         },
         "path": "around the back",
@@ -44,7 +44,7 @@
         "path": "around the front",
         "pathSetOff": 5,
         "bodyOffset": {
-          "forward": -0.11,
+          "forward": -0.15,
           "right": 0
         }
       },
@@ -312,7 +312,7 @@
     }
   ],
   "expectBeats": 3,
-  "notes": "Spinning half of the Natural Spin Turn (counts 4–6), underturned, in the owner's \"bird\" shape: his LF back curving left into a pivot, RF held; then RF forward curving back onto his line, LF arcing side and back. As the book has it, her RF steps between his feet and they pivot together (`both` pivot, owner's choice). Provisional: step sizes, the routes, her brush timing, and the pivot's body offsets, set by hand because the model puts the weight on the middle of the foot in a shared pivot (a model limitation). Reference: https://secure.ballroomdancers.com/Dances/info.asp?sid=130",
+  "notes": "Spinning half of the Natural Spin Turn (counts 4–6), underturned, in the owner's \"bird\" shape: his LF back curving left into a pivot, RF held; then RF forward curving back onto his line, LF arcing side and back. As the book has it, her RF steps between his feet and they pivot together (`both` pivot, owner's choice). Provisional: step sizes, the routes, her brush timing, and the body offsets on count 4 and in the pivot, set so the legs keep clear as the weight moves onto the balls of the pivot feet. Reference: https://secure.ballroomdancers.com/Dances/info.asp?sid=130",
   "expectEnd": {
     "stance": "spin turn finish",
     "moved": {
