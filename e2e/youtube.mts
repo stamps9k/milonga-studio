@@ -5,6 +5,7 @@ declare global {
     youtubeTest: {
       commands: string[];
       player: {
+        iframe: HTMLIFrameElement;
         emit: (state: number) => void;
         setTime: (seconds: number) => void;
         fail: () => void;

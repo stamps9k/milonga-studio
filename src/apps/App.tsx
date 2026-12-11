@@ -13,6 +13,8 @@ import Toolbar, { type ViewMode } from "../components/Toolbar";
 import StepLibrary from "../components/StepLibrary";
 import MusicPanel from "../components/MusicPanel";
 import MusicControls from "../components/MusicControls";
+import MusicPlaybackFeedback from "../components/MusicPlaybackFeedback";
+import { useMusicWaiting } from "../hooks/useMusicWaiting.mts";
 import type { YouTubePlayerHandle } from "../components/YouTubePlayer";
 import type { YouTubeSong } from "../libs/browser/youtube.mts";
 import {
@@ -46,6 +48,16 @@ interface StudioProps {
   onOpen: (dance: Dance | null, localId?: string) => void;
 }
 
+interface MusicLoadSnapshot {
+  song: YouTubeSong | null;
+  expanded: boolean;
+  beat: number;
+  playing: boolean;
+  message: string | null;
+  completedSeconds: number;
+  durationSeconds: number | null;
+}
+
 const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
   const [original, setOriginal] = useState(() => initialDance ?? emptyDance());
   const [name, setName] = useState(original.name);
@@ -59,10 +71,16 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
   const [musicExpanded, setMusicExpanded] = useState(false);
   const [musicRequested, setMusicRequested] = useState(false);
   const [musicMessage, setMusicMessage] = useState<string | null>(null);
+  const { waiting: musicWaiting, setWaiting: setMusicWaiting } =
+    useMusicWaiting();
   const musicPlayer = useRef<YouTubePlayerHandle>(null);
   const completedSongSeconds = useRef(0);
   const restartingSong = useRef(false);
   const songDurationSeconds = useRef<number | null>(null);
+  const pendingMusicLoad = useRef<MusicLoadSnapshot | null>(null);
+  // Only defer cueing, not a saved beat or play/pause choice: user actions
+  // during a reload must win when YouTube eventually becomes ready.
+  const cueMusicOnReady = useRef(false);
   const { beat, playing, play, pause, toggle, seek, stepBy } = usePlayback(
     totalBeats,
     tempo.bpm,
@@ -117,29 +135,62 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
     if (metronomeOn) primeMetronome();
     if (!song) return toggle();
     if (playing || musicRequested) {
-      setMusicRequested(false);
-      musicPlayer.current?.pause();
-      pause();
+      stopMusic(true);
     } else {
       const startBeat = playbackStartBeat(beat, totalBeats);
       seek(startBeat);
       setMusicMessage(null);
+      setMusicWaiting(musicPlayer.current?.isReady() ? "starting" : "loading");
       setMusicRequested(true);
       setMusicExpanded(true);
       musicPlayer.current?.playAt(songTimeAtBeat(startBeat));
     }
   };
-  const stopMusic = () => {
+  const stopMusic = (keepLoading = false) => {
+    setMusicWaiting(
+      keepLoading && song && musicExpanded && !musicPlayer.current?.isReady()
+        ? "loading"
+        : null,
+    );
     restartingSong.current = false;
     setMusicRequested(false);
     musicPlayer.current?.pause();
     pause();
   };
+  const cancelMusicWait = () => {
+    const previous = pendingMusicLoad.current;
+    pendingMusicLoad.current = null;
+    cueMusicOnReady.current = false;
+    // Destroy synchronously: late ready/state/error callbacks from this request
+    // must not start playback or change the restored editor state.
+    musicPlayer.current?.unload();
+    stopMusic();
+    if (previous) {
+      completedSongSeconds.current = previous.completedSeconds;
+      songDurationSeconds.current = previous.durationSeconds;
+      setSong(previous.song ? { ...previous.song } : null);
+      setMusicMessage(previous.message);
+      setMusicExpanded(previous.expanded);
+      seek(previous.beat);
+      if (previous.song && previous.expanded) {
+        cueMusicOnReady.current = true;
+        setMusicRequested(previous.playing);
+        setMusicWaiting("loading");
+      } else if (previous.playing && !previous.song) {
+        play();
+      }
+    } else {
+      // A cancelled start/buffering wait keeps the chosen song and dance
+      // position, but removes its iframe so network loading cannot continue.
+      setMusicExpanded(false);
+    }
+  };
   const seekPlayback = (target: number) => {
     if (!song) return seek(target);
     const next = Math.min(totalBeats, Math.max(0, target));
-    stopMusic();
+    stopMusic(true);
     seek(next);
+    cueMusicOnReady.current = !musicPlayer.current?.isReady();
     musicPlayer.current?.cueAt(songTimeAtBeat(next));
   };
   // The media clock drives the dance while music is selected. Stop the video
@@ -237,14 +288,29 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                     <MusicControls
                       song={song}
                       onOpen={(next) => {
+                        // Replacing another pending request still rolls back to
+                        // the last committed selection, not an unfinished load.
+                        pendingMusicLoad.current ??= {
+                          song,
+                          expanded: musicExpanded,
+                          beat,
+                          playing,
+                          message: musicMessage,
+                          completedSeconds: completedSongSeconds.current,
+                          durationSeconds: songDurationSeconds.current,
+                        };
+                        cueMusicOnReady.current = false;
                         stopMusic();
                         completedSongSeconds.current = 0;
                         songDurationSeconds.current = null;
                         setSong(next);
+                        setMusicWaiting("loading");
                         setMusicMessage(null);
                         setMusicExpanded(true);
                       }}
                       onClose={() => {
+                        pendingMusicLoad.current = null;
+                        cueMusicOnReady.current = false;
                         stopMusic();
                         completedSongSeconds.current = 0;
                         songDurationSeconds.current = null;
@@ -271,17 +337,32 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                       song={song}
                       expanded={musicExpanded}
                       onExpandedChange={(expanded) => {
-                        if (!expanded) stopMusic();
+                        // Controlled disclosure changes already performed their
+                        // playback transition (including a cancelled load).
+                        if (expanded === musicExpanded) return;
+                        if (!expanded) {
+                          pendingMusicLoad.current = null;
+                          cueMusicOnReady.current = false;
+                          stopMusic();
+                        } else if (!musicExpanded && song)
+                          setMusicWaiting("loading");
                         setMusicExpanded(expanded);
                       }}
                       playerRef={musicPlayer}
                       message={musicMessage}
                       onReady={() => {
+                        pendingMusicLoad.current = null;
+                        const shouldCue = cueMusicOnReady.current;
+                        cueMusicOnReady.current = false;
+                        setMusicWaiting(musicRequested ? "starting" : null);
                         if (song && musicRequested)
                           musicPlayer.current?.playAt(songTimeAtBeat(beat));
+                        else if (song && shouldCue)
+                          musicPlayer.current?.cueAt(songTimeAtBeat(beat));
                       }}
                       onStateChange={(state) => {
                         if (state === 1) {
+                          setMusicWaiting(null);
                           restartingSong.current = false;
                           if (totalBeats <= 0) {
                             musicPlayer.current?.pause();
@@ -294,6 +375,12 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                           setMusicRequested(true);
                           play();
                         } else if (state === 3) {
+                          if (musicRequested)
+                            setMusicWaiting(
+                              musicPlayer.current?.isReady()
+                                ? "buffering"
+                                : "loading",
+                            );
                           pause();
                         } else if (
                           state === 0 &&
@@ -321,22 +408,28 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                           const elapsed =
                             completedSongSeconds.current + cycleSeconds;
                           const nextBeat = (elapsed * tempo.bpm) / 60;
+                          // Keep the media clock at the completed cycle even if
+                          // a final frame runs before React commits the pause.
+                          completedSongSeconds.current = elapsed;
                           pause();
                           seek(Math.min(nextBeat, totalBeats));
                           if (nextBeat >= totalBeats) {
                             stopMusic();
                             return;
                           }
-                          completedSongSeconds.current = elapsed;
                           songDurationSeconds.current = videoEnd;
                           restartingSong.current = true;
+                          setMusicWaiting("starting");
                           musicPlayer.current?.playAt(song.startSeconds);
                         } else if (state === 0 || state === 2 || state === 5) {
+                          setMusicWaiting(null);
                           setMusicRequested(false);
                           pause();
                         }
                       }}
                       onError={(message) => {
+                        pendingMusicLoad.current = null;
+                        cueMusicOnReady.current = false;
                         stopMusic();
                         setMusicMessage(message);
                       }}
@@ -363,6 +456,21 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                           onToggleShown={toggleShownPartner}
                         />
                       )}
+                      {song &&
+                        musicExpanded &&
+                        musicWaiting &&
+                        !musicMessage && (
+                          <MusicPlaybackFeedback
+                            onCancel={cancelMusicWait}
+                            message={
+                              musicWaiting === "loading"
+                                ? "Loading music…"
+                                : musicWaiting === "starting"
+                                  ? "Starting music…"
+                                  : "Buffering music…"
+                            }
+                          />
+                        )}
                       <ActiveStep entries={entries} currentBeat={beat} />
                     </div>
                     <Sequence

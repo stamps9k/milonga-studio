@@ -12,6 +12,9 @@ export default defineConfig({
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL: "http://127.0.0.1:58745",
+    // Use full Chromium's headless mode, matching local Chrome. The separate
+    // headless shell stalled creating later contexts in CI after 3D tests.
+    channel: "chromium",
     // The app retains its existing CDN assets. This also accommodates local
     // environments with an HTTPS-inspecting proxy, without changing the app.
     ignoreHTTPSErrors: true,

@@ -1,4 +1,4 @@
-import { test, expect, openEditor, addFigure, menu } from "./fixtures.mts";
+import { test, expect, openEditor, menu } from "./fixtures.mts";
 import { mockYouTube } from "./youtube.mts";
 import type { Page } from "@playwright/test";
 
@@ -14,7 +14,11 @@ async function openSong(page: Page) {
 
 test.beforeEach(async ({ page }) => {
   await openEditor(page);
-  for (let count = 0; count < 4; count++) await addFigure(page);
+  // Playback needs a routine, not the catalogue's asynchronous fit filtering.
+  await menu(page, "Open", "Argentine Tango Routine 1");
+  await expect(page.locator(".dance-document")).toContainText(
+    "Argentine Tango Routine 1",
+  );
   await page.getByLabel("Tempo in beats per minute").fill("60");
   await page.getByLabel("Tempo in beats per minute").press("Enter");
 });
