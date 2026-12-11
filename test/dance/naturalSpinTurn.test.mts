@@ -43,11 +43,6 @@ import { LEG_CONTACT } from "../../src/libs/body/legContact.mts";
  *  has seen the slight toe-edge overlap this allows and wants it tightened
  *  later. */
 const INTERLEAVED = { from: 0.33, to: 2 };
-/** How much further the partners' right legs may press in through the
- *  pivot for now, in metres, until the spin is refitted: the weight over
- *  the balls of the pivot feet (swivelSupport) brings the bodies closer
- *  than the spin was fitted for. */
-const PIVOT_NOT_YET = 0.002;
 const footprintsClear = (
   a: { p: { x: number; y: number }; h: number },
   b: { p: { x: number; y: number }; h: number },
@@ -69,7 +64,7 @@ const legClearance = (
   spinBeat !== undefined &&
   spinBeat >= INTERLEAVED.from &&
   spinBeat <= INTERLEAVED.to
-    ? -LEG_CONTACT - PIVOT_NOT_YET - 1e-6
+    ? -LEG_CONTACT - 1e-6
     : 0.005;
 
 function load(file: string) {
