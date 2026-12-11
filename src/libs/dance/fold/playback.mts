@@ -227,7 +227,9 @@ function swivelsMoveFeet(figure: Figure): boolean {
  *
  * A swivel is a step of the same partner during which the foot, down on
  * the floor, turns about a point other than its middle: the step's own
- * foot turning on the spot, or the other foot standing while the body
+ * foot turning on the spot or round the couple's centre in a couple
+ * turn (turnsWithCouple: each dancer still turns on the ball of the
+ * pivot foot), or the other foot standing while the body
  * turns (standingShare: only while it stays down). Provisional: how
  * quickly a dancer moves their weight onto the ball isn't modelled.
  */
@@ -241,9 +243,11 @@ function swivelSupport(
   const own = figure.steps
     .filter((step) => step.partner === partner)
     .sort((a, b) => a.beat - b.beat);
-  const moves = own.filter(
-    (step) => step.foot === foot && !turnsOnTheSpot(step),
-  );
+  // A foot turning on the spot or round the couple's centre stays down,
+  // so neither sets it off.
+  const staysDown = (step: DanceStep) =>
+    turnsOnTheSpot(step) || turnsWithCouple(figure, step, timing);
+  const moves = own.filter((step) => step.foot === foot && !staysDown(step));
   const startOf = (step: DanceStep) => step.beat - 1;
   // A step's action can end before its count does (stepActionShare).
   const actionOf = (step: DanceStep) =>
@@ -265,7 +269,7 @@ function swivelSupport(
 
   const swivels = own.flatMap((step) => {
     const ownFoot = step.foot === foot;
-    if (ownFoot ? !turnsOnTheSpot(step) : isFreeFootFollow(step, figure.steps))
+    if (ownFoot ? !staysDown(step) : isFreeFootFollow(step, figure.steps))
       return [];
     // How far ahead of the middle the step's swivel point is: turning a
     // foot from north to south about it moves the middle twice that.
@@ -306,6 +310,29 @@ function swivelSupport(
   const point =
     [...swivels].reverse().find((swivel) => swivel.start <= localBeat) ?? first;
   return point.ahead * Math.min(1, share);
+}
+
+/**
+ * Whether a step is one partner's pivot foot in a couple turn on the
+ * spot (a turning `both` pivot or weight change, see defineFigure): the
+ * foot carrying all its dancer's weight goes round the couple's turning
+ * centre with the partner's, so its step is an arc taken under the
+ * weight. No other step moves a foot that carries all the weight (the
+ * seed test holds every other step to the free foot).
+ */
+function turnsWithCouple(
+  figure: Figure,
+  step: DanceStep,
+  timing: TangoTiming,
+): boolean {
+  return (
+    step.contact !== "air" &&
+    step.movement.type === "arc" &&
+    step.weight > 0 &&
+    boundaryPose(figure, step.beat - 1, timing)[step.partner][step.foot]
+      .weight >=
+      1 - 1e-9
+  );
 }
 
 /** Where a foot is and how its weight is spread, at a local beat, with

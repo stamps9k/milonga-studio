@@ -161,6 +161,50 @@ test("swivel: the weight is over the ball while the foot turns on it, and moves 
     );
 });
 
+test("swivel: in a couple pivot the weight is over the ball of each pivot foot", () => {
+  // Forward on a beat, then a quarter-turn couple pivot on those feet
+  // over the next, then a step on the other feet. The pivot feet go round
+  // the point between them (a couple turn on the spot), but each dancer
+  // turns on the ball as in any other pivot: as the pivot starts and ends
+  // each body is over its pivot foot's ball (in between, the body goes
+  // round its own arc), or over the middle of the foot with `swivel:
+  // "middle"`.
+  const rows = (swivel: "ball" | "middle"): StepRow[] => [
+    { beat: 1, both: "forward", by: 0.3 },
+    { beat: 2, both: "pivot", turn: { right: "1/4" }, swivel },
+    { beat: 3, both: "forward", by: 0.3 },
+  ];
+  for (const swivel of ["ball", "middle"] as const) {
+    const f = figure(rows(swivel));
+    for (const partner of ["lead", "follow"] as const) {
+      const pivot = f.steps.find(
+        (step) => step.partner === partner && step.beat === 2,
+      )!;
+      assert.equal(pivot.movement.type, "arc");
+      for (const options of [{}, { footEasing: footEase }])
+        for (const beat of [1, 2]) {
+          const pose = poseAtBeat(f, beat, options)[partner];
+          assert.equal(pose[pivot.foot].weight, 1);
+          near(bodyPosition(pose), pivotPoint(pose, pivot.foot, swivel));
+        }
+      // The weight moves there and back without a jump: every 1/32 beat
+      // the body moves no more than walking and the ramp onto the ball
+      // take it (about 2 cm), where a jump onto the ball would be 6 cm.
+      let previous = bodyPosition(poseAtBeat(f, 0)[partner]);
+      for (let i = 1; i <= 128; i++) {
+        const now = bodyPosition(
+          poseAtBeat(f, (figureDurationBeats(f) * i) / 128)[partner],
+        );
+        assert.ok(
+          Math.hypot(now.x - previous.x, now.y - previous.y) < 0.025,
+          `the body jumps at sample ${i}`,
+        );
+        previous = now;
+      }
+    }
+  }
+});
+
 test("swivel: the standing foot turns about its ball as the body turns over it", () => {
   const f = figure([
     {
