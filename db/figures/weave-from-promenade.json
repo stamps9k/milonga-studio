@@ -88,8 +88,8 @@
         "path": "around the back",
         "pathSetOff": 70,
         "bodyOffset": {
-          "forward": -0.02400756708180368,
-          "right": 0.018145610532892473
+          "forward": -0.044008,
+          "right": -0.001854
         }
       },
       "hold": "closed, near"
@@ -99,7 +99,7 @@
       "lead": {
         "go": {
           "forward": 0.6749734190672,
-          "right": 0.3004803360812
+          "right": 0.294470729359576
         },
         "turn": {
           "left": "1/4"
@@ -114,8 +114,8 @@
           "left": "1/8"
         },
         "bodyOffset": {
-          "forward": -0.006131619127691287,
-          "right": -0.013224444690767037
+          "forward": 0.003868,
+          "right": -0.008224
         }
       },
       "follow": {
@@ -176,7 +176,7 @@
       "beat": 5,
       "lead": {
         "go": {
-          "forward": -0.8166687196082,
+          "forward": -0.822678326329824,
           "right": 0.3233698898568
         },
         "rise": 0.04,

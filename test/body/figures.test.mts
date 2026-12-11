@@ -8,10 +8,7 @@ import {
   footEase,
 } from "../../src/libs/dance/fold.mts";
 import type { Figure } from "../../src/libs/dance/step.mts";
-import {
-  assessLateralBalance,
-  MAX_SUPPORT_LEAN_DEGREES,
-} from "../../src/libs/body/balance.mts";
+import { assessLateralBalance } from "../../src/libs/body/balance.mts";
 import { figureSkeletonAt } from "../../src/libs/body/kneeEasing.mts";
 
 // Every figure file, danced by the mannequins' bodies (lead 1.75 m,
@@ -72,14 +69,6 @@ test("figures: the hips never sink further than an ordinary step needs", async (
   }
 });
 
-/**
- * Figures allowed a little more loaded-leg lean for now (degrees), until
- * they are refitted: the owner's Weave from Promenade Position, his count
- * 3, where the hips' lowering spread over time (hipLowering.mts) tips the
- * standing leg just past the limit.
- */
-const NOT_YET_LEAN = new Map([["Weave from Promenade Position", 20.2]]);
-
 // Every catalogue figure participates in reach, lowering and lateral balance.
 test("figures: pelvis and loaded legs remain within lateral balance limits", async (t) => {
   for (const figure of figures) {
@@ -95,12 +84,8 @@ test("figures: pelvis and loaded legs remain within lateral balance limits", asy
               pose[partner],
               skeleton[partner],
             );
-            const lean = NOT_YET_LEAN.get(figure.name);
             assert.ok(
-              lean === undefined
-                ? balance.plausible
-                : balance.supportLeanDegrees <= MAX_SUPPORT_LEAN_DEGREES &&
-                    balance.loadedLegLeanDegrees <= lean,
+              balance.plausible,
               `${partner} at beat ${beat}: support lean ${balance.supportLeanDegrees.toFixed(3)}°, loaded leg lean ${balance.loadedLegLeanDegrees.toFixed(3)}°`,
             );
           }
