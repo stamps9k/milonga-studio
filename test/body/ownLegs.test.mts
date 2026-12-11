@@ -27,15 +27,11 @@ const PARTNERS = ["lead", "follow"] as const;
 
 /**
  * Figures whose legs still pass through each other, with how far (in
- * metres, surface to surface) at worst, for the owner's review. A listed
- * figure may not get worse, and the test says when one passes so it can
- * come off the list. The owner's Weave from Promenade Position: with the
- * hips' lowering spread over time (hipLowering.mts) his knees bend a
- * little earlier where his legs are crossed on count 3; to be refitted.
+ * metres, surface to surface) at worst, for the owner's review: none at
+ * present. A listed figure may not get worse, and the test says when one
+ * passes so it can come off the list.
  */
-const NOT_YET: Record<string, Partial<Record<Partner, number>>> = {
-  "Weave from Promenade Position": { lead: -0.026 },
-};
+const NOT_YET: Record<string, Partial<Record<Partner, number>>> = {};
 
 /** The closest each dancer's own legs come, through linear and eased
  *  playback every 1/128 beat, and where. */

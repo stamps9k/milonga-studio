@@ -8,6 +8,7 @@ import {
   LEG_RADII,
   legContactFor,
   MAX_KNEE_SWING,
+  ownLegGap,
   segmentDistance,
   slideKnees,
 } from "../../src/libs/body/legContact.mts";
@@ -255,4 +256,55 @@ test("every figure: partners' legs at most touch, with knees sliding smoothly", 
       }
     }
   }
+});
+
+test("slideKnees swings the passing leg's knee round the dancer's own standing leg", () => {
+  // His count 4 in the owner's Weave: stepping back in CBMP, his left
+  // leg passes his right with the knees bent; solved without sliding,
+  // the legs pass through each other.
+  const weave = loadFigures().find(
+    (f) => f.name === "Weave from Promenade Position",
+  );
+  assert.ok(weave);
+  const options = { footEasing: footEase };
+  let worst: { beat: number; couple: CoupleSkeleton } | null = null;
+  for (let beat = 3.2; beat <= 3.5; beat += 1 / 128) {
+    const pose = poseAtBeat(weave, beat, options);
+    const lowering = figureHipLowering(weave, beat, options);
+    const couple: CoupleSkeleton = {
+      lead: solvePartnerSkeleton(
+        pose.lead,
+        DEFAULT_PROPORTIONS.lead,
+        "lead",
+        "standard",
+        1,
+        lowering.lead,
+      ),
+      follow: solvePartnerSkeleton(
+        pose.follow,
+        DEFAULT_PROPORTIONS.follow,
+        "follow",
+        "standard",
+        1,
+        lowering.follow,
+      ),
+    };
+    if (worst === null || ownLegGap(couple.lead) < ownLegGap(worst.couple.lead))
+      worst = { beat, couple };
+  }
+  assert.ok(worst && ownLegGap(worst.couple.lead) < -LEG_CONTACT);
+  const pose = poseAtBeat(weave, worst.beat, options);
+  const lighter = pose.lead.left.weight < 0.5 ? "left" : "right";
+  const after = slideKnees(worst.couple, LEG_CONTACT, undefined, {
+    lead: lighter,
+  });
+  assert.ok(ownLegGap(after.lead) >= -LEG_CONTACT - 1e-6);
+  // Only the passing leg's knee moves.
+  const standing = lighter === "left" ? "rightLowerLeg" : "leftLowerLeg";
+  assert.deepEqual(
+    after.lead.joints[standing],
+    worst.couple.lead.joints[standing],
+  );
+  // Without saying which leg passes, the dancer's own legs aren't slid.
+  assert.ok(ownLegGap(slideKnees(worst.couple).lead) < -LEG_CONTACT);
 });

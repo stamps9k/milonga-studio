@@ -1461,7 +1461,17 @@ export function solveSkeleton(
       }
     }
   }
-  const legs = slideKnees(couple, legContactFor(hold), kneeSwings);
+  // The lighter foot's leg is the one passing the standing leg.
+  const lighter = (partner: Partner): Foot | undefined =>
+    pose[partner].left.weight < pose[partner].right.weight
+      ? "left"
+      : pose[partner].right.weight < pose[partner].left.weight
+        ? "right"
+        : undefined;
+  const legs = slideKnees(couple, legContactFor(hold), kneeSwings, {
+    lead: lighter("lead"),
+    follow: lighter("follow"),
+  });
   const opened = openUpperBodies(legs);
   const lead = turnUpperBody(
     opened.lead,
