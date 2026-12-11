@@ -435,7 +435,10 @@ the owner before building more on top of them.
   down to the first swivel, and back to the middle by the time the foot
   sets off again or the figure ends (over the first or second half of a
   swivel where there's no time either side). Joins and the moments a foot
-  sets off are unchanged. It is added to the pose's `bodyOffset`, so
+  sets off are unchanged. A pivot foot of a couple turn (an arc taken
+  under all the dancer's weight, going round the couple's centre) counts
+  as swivelling on its step's `swivel` point and as staying down, like a
+  pivot on the spot. It is added to the pose's `bodyOffset`, so
   everything that reads `bodyPosition` (the hold check, both renderers,
   the body solver) agrees.
 - On a turning step that takes weight, while the partner turns the same
@@ -567,14 +570,13 @@ the owner before building more on top of them.
   (`turnsWithCouple`, owner's decision, 2026-12-08). Provisional: real
   dancers keep the two feet nearly together, so they move only a
   little; here they're at least 10 cm apart, and the default centre is
-  a judgement call. Known limitation: through a shared pivot the
-  weight bears on the middle of each foot, where any other pivot keeps
-  it over the ball (`swivelSupport`). Keeping it over the ball instead
-  pulled the Natural Promenade Turn's bodies 9 cm together, since its
-  pivot feet point at each other, so it isn't done; the Underturned
-  Natural Spin Turn (4–6) sets its pivot's body offsets by hand instead.
-  A rule for where the weight sits in a pivot needs review against every
-  pivot figure, once there are more of them. A `both`
+  a judgement call. Through a couple turn each dancer turns on the
+  ball of the pivot foot, as in any other pivot, so the weight bears on
+  the pivot point there too (`swivelSupport`; the step's `swivel`,
+  the ball by default): the foot stays down, so it doesn't set the
+  weight back to the middle, and its turn counts as a swivel. Where the
+  pivot feet point at each other the bodies come closer by up to twice
+  the ball's 6 cm, so a pivot figure places its feet for that. A `both`
   turn on a close is allowed (owner's option A, 2026-11-17): the bodies
   turn on the close, as a chart's "1/8 between 2 and 3", but the feet
   were already placed for it.

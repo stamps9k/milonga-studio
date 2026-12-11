@@ -79,8 +79,8 @@ frontend and a small Express + SQLite API.
   flexed 4 cm and allows 2 cm of leg contact, where the right thighs meet.
   `test/body/figureHold.test.mts` dances every figure in its hold and fails
   if an elbow, a hand or the hips jump between frames or the partners'
-  arms pass through each other or into the other's body, with no figure
-  exempt. A pose's `chestTurn` turns the chest, shoulders and arms from the
+  arms pass through each other or into the other's body (one figure
+  awaits a refit for the pressing arms). A pose's `chestTurn` turns the chest, shoulders and arms from the
   hips (`solvePartnerSkeleton`; `chestFacing` in the skeleton), and its
   `lean` tips everything above the hips about the hip joint; its `head`
   turns and tips the head on the neck (`headFrame`). The pelvis

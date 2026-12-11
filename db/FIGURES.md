@@ -311,7 +311,8 @@ swivels with the body.
 A foot turning on the floor turns about its ball: the ball stays still and the
 middle of the foot moves round it (the ball is about 6 cm in front of the
 middle). It applies to the step's own foot when the step turns it on the spot
-(`"in place"` or `"pivot"`), and to the standing foot as it swivels with the
+(`"in place"` or `"pivot"`, including a `both` turn on the spot, where the
+pivot feet go round the point between them), and to the standing foot as it swivels with the
 body during the step, until that foot moves off on a step of its own. A step
 can say `"swivel": "heel"` (9 cm behind the middle) or `"middle"`, a flat turn
 that keeps the foot where it is.
