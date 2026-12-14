@@ -409,7 +409,11 @@ the owner before building more on top of them.
   moves round it (`swivelShift`): the step's own foot when it turns on the
   spot (a pivot, "in place"), and the standing foot as `swivelStandingFoot`
   turns it, until that foot sets off on a step of its own
-  (`standingShare`). A foot already on its way when a step starts (a
+  (`standingShare`). The standing foot turns about the step's
+  `standingSwivel` where it has one (`standingSwivelPoint`), so a step
+  can turn its own foot on the ball and the standing foot on the heel, as
+  in the book's twist turn ("ball of RF and heel of LF", the Natural
+  Twist Turn). A foot already on its way when a step starts (a
   `weight: false` path set off during the step before) isn't standing, so
   that step neither turns nor moves it (`otherFootTravelling`). Playback,
   the trails and the passing routes apply it the same way.
@@ -434,7 +438,10 @@ the owner before building more on top of them.
   onto the point steadily from the start of the step that puts the foot
   down to the first swivel, and back to the middle by the time the foot
   sets off again or the figure ends (over the first or second half of a
-  swivel where there's no time either side). Joins and the moments a foot
+  swivel where there's no time either side). Where a foot's swivels use
+  different points (the ball, then the heel), the weight moves from one
+  to the next between them, or over the first half of the later swivel
+  where they meet. Joins and the moments a foot
   sets off are unchanged. The shift is added to the pose's `bodyOffset`, so
   everything that reads `bodyPosition` (the hold check, both renderers,
   the body solver) agrees.

@@ -232,6 +232,7 @@ interface DanceStepRow {
   foot_direction: number | null;
   twist: number;
   swivel: SwivelPoint | null;
+  standing_swivel: SwivelPoint | null;
   body_arc: number | null;
   steady_body: number;
   early_set_off: number;
@@ -252,7 +253,7 @@ interface DanceStepRow {
 
 const figureStmt = db.prepare("SELECT * FROM figures WHERE id = ?");
 const figureStepsStmt = db.prepare(
-  `SELECT id, partner, foot, movement_id, contact, weight, weight_timing, orientation, foot_direction, twist, swivel, body_arc, steady_body, early_set_off, chest_turn, lean_forward, lean_right, head_turn, head_tilt, rise, rise_timing, footwork, beat, duration, label, body_offset_x, body_offset_y
+  `SELECT id, partner, foot, movement_id, contact, weight, weight_timing, orientation, foot_direction, twist, swivel, standing_swivel, body_arc, steady_body, early_set_off, chest_turn, lean_forward, lean_right, head_turn, head_tilt, rise, rise_timing, footwork, beat, duration, label, body_offset_x, body_offset_y
 	 FROM dance_steps WHERE figure_id = ? ORDER BY step_index`,
 );
 
@@ -278,6 +279,9 @@ export function assembleFigure(figureId: number): Figure {
       : {}),
     ...(step.twist === 1 ? { twist: true as const } : {}),
     ...(step.swivel !== null ? { swivel: step.swivel } : {}),
+    ...(step.standing_swivel !== null
+      ? { standingSwivel: step.standing_swivel }
+      : {}),
     ...(step.body_arc === null ? {} : { bodyArc: step.body_arc === 1 }),
     ...(step.steady_body === 0 ? { steadyBody: false as const } : {}),
     ...(step.early_set_off === 0 ? { earlySetOff: false as const } : {}),

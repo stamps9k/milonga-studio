@@ -171,6 +171,7 @@ CREATE TABLE dance_steps (
 	foot_direction REAL, -- degrees, which way the stepping foot points at the end; NULL = orientation (DanceStep.footDirection)
 	twist       INTEGER NOT NULL DEFAULT 0 CHECK (twist IN (0, 1)), -- 1: the body turns over feet that keep pointing where they were; they follow on the next step (DanceStep.twist)
 	swivel      TEXT CHECK (swivel IN ('ball', 'heel', 'middle')), -- where a foot turning on the floor pivots (DanceStep.swivel); NULL = the ball
+	standing_swivel TEXT CHECK (standing_swivel IN ('ball', 'heel', 'middle')), -- where the standing foot pivots, where it differs from swivel (DanceStep.standingSwivel); NULL = as swivel
 	body_arc    INTEGER CHECK (body_arc IN (0, 1)), -- NULL: the body arcs with up to 1/8 of the step's turn; 1: with all of it; 0: straight (DanceStep.bodyArc)
 	steady_body INTEGER NOT NULL DEFAULT 1 CHECK (steady_body IN (0, 1)), -- 1: the body ignores the stepping foot's detour from a straight line; 0: it follows the weighted feet (DanceStep.steadyBody false)
 	early_set_off INTEGER NOT NULL DEFAULT 1 CHECK (early_set_off IN (0, 1)), -- 1: a foot released by the step before sets off during its last quarter; 0: it waits for this step's count (DanceStep.earlySetOff false)

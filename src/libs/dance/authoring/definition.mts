@@ -195,6 +195,12 @@ export interface MoveOptions {
    *  ball. "middle" turns the foot flat, keeping its position. A heel
    *  turn: `{ "go": "close", "turn": ..., "swivel": "heel" }`. */
   swivel?: SwivelPoint;
+  /** Where the standing foot pivots as it swivels with the body during
+   *  this step, where that differs from `swivel` (DanceStep
+   *  .standingSwivel): the book's twist turn, "ball of RF and heel of
+   *  LF", is `"swivel": "ball", "standingSwivel": "heel"` on the step
+   *  onto the RF. Default: `swivel`. */
+  standingSwivel?: SwivelPoint;
   /** How the body travels on a step that turns and takes weight
    *  (DanceStep.bodyArc). Default: round an arc turning with the step,
    *  by up to an eighth of a turn (more is a pivot over the foot). true:

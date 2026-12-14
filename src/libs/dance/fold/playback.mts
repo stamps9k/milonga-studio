@@ -48,6 +48,7 @@ import {
   defaultBodyArcTurn,
   otherFootTravelling,
   standingShare,
+  standingSwivelPoint,
   standingSwivelShift,
   stepActionShare,
   stepBodyProgress,
@@ -195,10 +196,12 @@ function boundaryPose(
 /** Whether any step of the figure turns a foot about a point other than
  *  its middle, which moves the foot (swivelShift). */
 function swivelsMoveFeet(figure: Figure): boolean {
-  return figure.steps.some((step) => {
-    const shift = swivelShift(step.swivel, 0, 90);
-    return Math.hypot(shift.x, shift.y) > 1e-12;
-  });
+  return figure.steps.some((step) =>
+    [step.swivel, standingSwivelPoint(step)].some((point) => {
+      const shift = swivelShift(point, 0, 90);
+      return Math.hypot(shift.x, shift.y) > 1e-12;
+    }),
+  );
 }
 
 /**
@@ -269,7 +272,9 @@ function swivelSupport(
       return [];
     // How far ahead of the middle the step's swivel point is: turning a
     // foot from north to south about it moves the middle twice that.
-    const ahead = swivelShift(step.swivel, 0, 180).y / 2;
+    const ahead =
+      swivelShift(ownFoot ? step.swivel : standingSwivelPoint(step), 0, 180).y /
+      2;
     if (Math.abs(ahead) < 1e-12) return [];
     const start = startOf(step);
     const end = ownFoot
@@ -303,9 +308,27 @@ function swivelSupport(
         ? Math.max(0, until - localBeat) / (until - off)
         : 1;
   // Which swivel point: the swivel under way, else the nearest before.
-  const point =
-    [...swivels].reverse().find((swivel) => swivel.start <= localBeat) ?? first;
-  return point.ahead * Math.min(1, share);
+  // Where one swivel turns the foot about a different point from the
+  // swivel before it (the ball, then the heel), the weight moves from
+  // one to the other between them, or over the first half of the later
+  // swivel where they meet, so the body doesn't jump.
+  let ahead = first.ahead;
+  for (let k = 1; k < swivels.length; k++) {
+    const before = swivels[k - 1];
+    const now = swivels[k];
+    const from = Math.min(before.end, now.start);
+    const to = now.start - from > 1e-9 ? now.start : (now.start + now.end) / 2;
+    if (localBeat >= to) {
+      ahead = now.ahead;
+      continue;
+    }
+    if (localBeat > from)
+      ahead =
+        before.ahead +
+        ((now.ahead - before.ahead) * (localBeat - from)) / (to - from);
+    break;
+  }
+  return ahead * Math.min(1, share);
 }
 
 /** Where a foot is and how its weight is spread, at a local beat, with
@@ -479,7 +502,7 @@ function foldPoseAtBeat(
         positions[step.partner][otherFoot] = addPoints(
           positions[step.partner][otherFoot],
           standingSwivelShift(
-            step.swivel,
+            standingSwivelPoint(step),
             directions[step.partner][otherFoot],
             orientations[step.partner],
             step.orientation,
@@ -701,7 +724,7 @@ function foldPoseAtBeat(
       positions[step.partner][otherFoot] = addPoints(
         positions[step.partner][otherFoot],
         standingSwivelShift(
-          step.swivel,
+          standingSwivelPoint(step),
           directions[step.partner][otherFoot],
           orientations[step.partner],
           step.orientation,

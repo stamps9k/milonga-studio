@@ -252,6 +252,14 @@ test("assembleFigure: a step's swivel point, body arc, steady body and chest tur
     firstStep.id,
   );
   assert.equal(assemble.assembleFigure(figureId).steps[0].swivel, "middle");
+  assert.equal("standingSwivel" in plain, false);
+  db.prepare(
+    "UPDATE dance_steps SET standing_swivel = 'heel' WHERE id = ?",
+  ).run(firstStep.id);
+  assert.equal(
+    assemble.assembleFigure(figureId).steps[0].standingSwivel,
+    "heel",
+  );
   db.prepare("UPDATE dance_steps SET body_arc = 1 WHERE id = ?").run(
     firstStep.id,
   );

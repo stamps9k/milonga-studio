@@ -19,6 +19,7 @@ import {
 import {
   otherFootTravelling,
   standingShare,
+  standingSwivelPoint,
   standingSwivelShift,
   swivelShift,
   standingFootDirection,
@@ -99,7 +100,7 @@ function localFootTrails(figure: Figure): FootTrails {
       const shift = step.twist
         ? { x: 0, y: 0 }
         : standingSwivelShift(
-            step.swivel,
+            standingSwivelPoint(step),
             directions[step.partner][otherFoot],
             orientationBefore[step.partner],
             step.orientation,

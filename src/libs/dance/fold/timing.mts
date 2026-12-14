@@ -453,6 +453,14 @@ export function standingShare(step: DanceStep, steps: DanceStep[]): number {
   return share;
 }
 
+/** Where a step's standing foot pivots as it swivels with the body:
+ *  the step's `standingSwivel`, or else its `swivel` (DanceStep). */
+export function standingSwivelPoint(
+  step: Pick<DanceStep, "swivel" | "standingSwivel">,
+): SwivelPoint | undefined {
+  return step.standingSwivel ?? step.swivel;
+}
+
 /**
  * How far a standing foot has moved by `share` of a step (0 to 1, never
  * past standingShare) because it swivels with the body about `about`

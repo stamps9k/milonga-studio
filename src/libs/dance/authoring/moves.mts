@@ -242,6 +242,7 @@ export function movesOfRow(row: StepRow, where: string): ResolvedMove[] {
     air: row.air,
     cross: row.cross,
     swivel: row.swivel,
+    standingSwivel: row.standingSwivel,
     bodyArc: row.bodyArc,
     steadyBody: row.steadyBody,
     earlySetOff: row.earlySetOff,
@@ -526,7 +527,10 @@ export function applyMove(
     // the rest of the foot swings round it: the route goes round that
     // point, far enough out to clear its heel. The standing foot's
     // resting place is where it is after this step's swivel.
-    const ahead = SWIVEL_POINT_AHEAD[move.swivel ?? DEFAULT_SWIVEL_POINT];
+    const ahead =
+      SWIVEL_POINT_AHEAD[
+        move.standingSwivel ?? move.swivel ?? DEFAULT_SWIVEL_POINT
+      ];
     const pivot = addPoints(
       state.position[OTHER[foot]],
       scalePoint(
@@ -716,6 +720,9 @@ export function applyMove(
       ? { footDirection: normalizeDegrees(after + turnDegrees(move.pointing)) }
       : {}),
     ...(move.swivel !== undefined ? { swivel: move.swivel } : {}),
+    ...(move.standingSwivel !== undefined
+      ? { standingSwivel: move.standingSwivel }
+      : {}),
     // Going round the partner, the body goes round with the foot unless
     // the step says otherwise.
     ...(move.bodyArc === undefined

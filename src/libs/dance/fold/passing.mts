@@ -30,6 +30,7 @@ import {
   DEFAULT_TANGO_TIMING,
   otherFootTravelling,
   standingShare,
+  standingSwivelPoint,
   standingSwivelShift,
   swivelShift,
   standingFootDirection,
@@ -341,7 +342,7 @@ export function stepPassings(
         const shift = step.twist
           ? { x: 0, y: 0 }
           : standingSwivelShift(
-              step.swivel,
+              standingSwivelPoint(step),
               directions[step.partner][otherFoot],
               orientations[step.partner],
               step.orientation,
