@@ -18,6 +18,7 @@ import {
   subPoints,
 } from "../heading.mts";
 import { footHeading, HEAD_NEUTRAL, UPRIGHT } from "../pose.mts";
+import { bodyPosition } from "../weight.mts";
 import type { Point2D } from "../pose.mts";
 import type {
   DanceStep,
@@ -260,6 +261,10 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
     orbit?: { degrees: number; t: number; facing: number };
   }[] = [];
 
+  // Turning `both` weight changes in place, whose bodies turn round the
+  // couple's centre once the feet are placed (turningWeightChange).
+  const weightChanges: { row: number; degrees: number; t: number }[] = [];
+
   rows.forEach((row, index) => {
     const where = `${name}, step ${index + 1}`;
     for (const duration of [
@@ -429,10 +434,8 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
           };
         }
       }
-      // A turning `both` step on the spot: a weight change in place (a
-      // rock with turn, such as the Rock Turn's "transfer weight to RF,
-      // 1/8 turn") or a pivot. The couple turns round a shared centre C,
-      // and each partner's foot on this step (his foot and her other one)
+      // A turning `both` pivot: the couple turns round a shared centre
+      // C, and each partner's pivoting foot (his foot and her other one)
       // turns with it: from where it stands, P, round C to
       //
       //   C + R(P - C),
@@ -448,8 +451,10 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
       // unless the row's turnCentre says otherwise. The foot's movement
       // becomes the arc round C (orbitMovement), taken on the step's own
       // count, so the body, over its weighted feet, goes round with it.
+      // A turning weight change in place is different: see
+      // turningWeightChange below.
       if (
-        (row.both === "in place" || row.both === "pivot") &&
+        row.both === "pivot" &&
         move.turn !== undefined &&
         turnDegrees(move.turn) !== 0 &&
         partner === "lead"
@@ -556,6 +561,16 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
         pairFacing[pairKey] = state.lead.orientation;
       }
     }
+    if (
+      row.both === "in place" &&
+      row.turn !== undefined &&
+      turnDegrees(row.turn) !== 0
+    )
+      weightChanges.push({
+        row: index,
+        degrees: turnDegrees(row.turn),
+        t: TURN_CENTRE_FRACTION[row.turnCentre ?? "between"],
+      });
   });
 
   // Beat style: each step lasts until the same partner's next step, and
@@ -656,6 +671,18 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
   // Put each foot down short of where the file puts it by the swivels
   // it then stands through, so it comes to rest there.
   steps = placeForSwivels(name, figureOf, steps, settles, coupleTurns);
+  for (const change of weightChanges)
+    steps = turningWeightChange(
+      steps,
+      resolved.flatMap((entry, index) =>
+        entry.row === change.row ? [index] : [],
+      ),
+      startPose,
+      timeSignature,
+      definition.style,
+      change.degrees,
+      change.t,
+    );
 
   const figure: Figure = {
     id: "authored",
@@ -761,4 +788,74 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
     endPose,
     steps,
   };
+}
+
+/**
+ * A turning `both` weight change in place (a rock with turn, such as the
+ * Rock Turn's "weight fwd to RF" with 1/8 to the right): the feet stay
+ * where they are and turn on the spot, and the turn is made above them,
+ * in the knees, hips and shoulders (owner's description of how it is
+ * danced). Over the two partners that turns the couple round a shared
+ * centre, so each body moves a little off its feet. With B each body
+ * where the step begins, C0 the centre then (the row's turnCentre share
+ * of the way from his body to hers), and C the centre where the weight
+ * change, over the feet, takes it, each body ends at
+ *
+ *   C + R(B - C0),
+ *
+ * R turning by the step's turn. The difference from where the step would
+ * otherwise put the body becomes part of its body offset, so the partners
+ * stay in hold. Worked out from the figure's poses once the feet are
+ * placed for their swivels (placeForSwivels moves them a few centimetres).
+ * The feet are not placed for the turn, so their pairs still owe it
+ * (pairFacing): the next mirrored travelling step places them for the
+ * couple's facing. Provisional: how far a body may sit off its feet isn't
+ * limited here; the balance checks judge it.
+ */
+function turningWeightChange(
+  steps: Omit<DanceStep, "id">[],
+  indices: number[],
+  startPose: Figure["startPose"],
+  timeSignature: TimeSignature,
+  style: string,
+  degrees: number,
+  t: number,
+): Omit<DanceStep, "id">[] {
+  const figure: Figure = {
+    id: "weight change",
+    name: "weight change",
+    style,
+    timeSignature,
+    steps: steps.map((step, index) => ({ ...step, id: String(index + 1) })),
+    startPose,
+    endPose: startPose,
+  };
+  const from = Math.min(...indices.map((i) => steps[i].beat - 1));
+  const to = Math.max(
+    ...indices.map((i) => steps[i].beat - 1 + steps[i].duration),
+  );
+  const bodies = (beat: number) => {
+    const pose = poseAtBeat(figure, beat);
+    return { lead: bodyPosition(pose.lead), follow: bodyPosition(pose.follow) };
+  };
+  const centre = (b: Record<Partner, Point2D>) =>
+    addPoints(b.lead, scalePoint(subPoints(b.follow, b.lead), t));
+  const before = bodies(from);
+  const after = bodies(to);
+  const result = [...steps];
+  for (const i of indices) {
+    const partner = steps[i].partner;
+    const target = addPoints(
+      centre(after),
+      rotatePoint(subPoints(before[partner], centre(before)), degrees),
+    );
+    result[i] = {
+      ...steps[i],
+      bodyOffset: addPoints(
+        steps[i].bodyOffset ?? { x: 0, y: 0 },
+        subPoints(target, after[partner]),
+      ),
+    };
+  }
+  return result;
 }

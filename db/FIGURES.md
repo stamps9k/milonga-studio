@@ -143,13 +143,16 @@ lunging round on count 2; see the backward halves of the box turns.
 
 A turn on a `both` close needs a mirrored travelling step before it.
 
-A turn on a `both` step on the spot, a weight change in place (a rock with
-turn, such as the Rock Turn's "transfer weight to RF, 1/8 turn") or a pivot,
-turns the couple round the point between the step's two feet (his foot and
-her other one, or the row's `"turnCentre"`): both feet go round that point
-with the couple, on the step's own count, as interlocked feet do in a pivot.
-Her foot keeps its place from his, turned with the couple, so the partners end
-the step in hold with the bodies over their feet:
+A turn on a `both` step on the spot turns the couple as one. In a pivot, the
+couple turns round the point between the step's two feet (his foot and her
+other one, or the row's `"turnCentre"`): both feet go round that point with the
+couple, on the step's own count, as interlocked feet do, so her foot keeps its
+place from his. In a weight change in place (a rock with turn, such as the
+Rock Turn's "weight fwd to RF" with 1/8 to the right), the feet stay where they
+are and turn on the spot, and the turn is made above them, in the knees and
+hips: each body turns round the couple's centre, a few centimetres off its
+feet, so the partners end the step in hold. The next mirrored travelling step
+places the feet for the couple's new facing:
 
 ```json
 { "both": "in place", "turn": { "right": "1/8" }, "length": "Q" }
