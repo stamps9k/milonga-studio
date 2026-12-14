@@ -803,9 +803,10 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
  *
  *   C + R(B - C0),
  *
- * R turning by the step's turn. The difference from where the step would
- * otherwise put the body becomes part of its body offset, so the partners
- * stay in hold. Worked out from the figure's poses once the feet are
+ * R turning by the step's turn. The difference from where the feet alone
+ * put the body is added to the step's body offset, so the partners stay
+ * in hold, and any offset the row writes moves the body on from there.
+ * Worked out from the figure's poses once the feet are
  * placed for their swivels (placeForSwivels moves them a few centimetres).
  * The feet are not placed for the turn, so their pairs still owe it
  * (pairFacing): the next mirrored travelling step places them for the
@@ -826,7 +827,14 @@ function turningWeightChange(
     name: "weight change",
     style,
     timeSignature,
-    steps: steps.map((step, index) => ({ ...step, id: String(index + 1) })),
+    // Without the row's own body offsets: the turn is worked out from
+    // where the feet alone put the bodies, and a written offset then
+    // moves the body on from where the turn puts it.
+    steps: steps.map((step, index) => ({
+      ...step,
+      id: String(index + 1),
+      ...(indices.includes(index) ? { bodyOffset: undefined } : {}),
+    })),
     startPose,
     endPose: startPose,
   };

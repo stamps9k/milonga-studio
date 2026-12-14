@@ -452,6 +452,48 @@ test("both: a turning weight change in place keeps the feet and turns the couple
   pointClose(now, [was.x * c + was.y * c, -was.x * c + was.y * c]);
 });
 
+test("both: a body offset written on a turning weight change moves the body on from where the turn puts it", () => {
+  // The same rock with turn, written with and without each body 5 cm back
+  // from its facing: each body ends exactly 5 cm from where the turn alone
+  // puts it, so the written offset adds to the turn's rather than being
+  // replaced by it.
+  const rock = (bodyOffset?: { forward: number; right: number }) => {
+    const turned = figure([
+      { both: "forward", by: 0.4, length: "Q" },
+      {
+        both: "in place",
+        turn: { right: 1 / 8 },
+        length: "Q",
+        ...(bodyOffset ? { bodyOffset } : {}),
+      },
+    ]);
+    const end = poseAtBeat(
+      {
+        ...turned,
+        id: "t",
+        steps: turned.steps.map((step, index) => ({
+          ...step,
+          id: String(index),
+        })),
+      },
+      2,
+    );
+    return { lead: bodyPosition(end.lead), follow: bodyPosition(end.follow) };
+  };
+  const plain = rock();
+  const back = rock({ forward: -0.05, right: 0 });
+  for (const partner of ["lead", "follow"] as const)
+    assert.ok(
+      Math.abs(
+        Math.hypot(
+          back[partner].x - plain[partner].x,
+          back[partner].y - plain[partner].y,
+        ) - 0.05,
+      ) < 1e-9,
+      `${partner}'s body should move 5 cm`,
+    );
+});
+
 test("both: a couple pivot stays a turn of the pair when the pivot feet swivel again afterwards", () => {
   // Forward, a pivot of an eighth, then a turning step on the other feet:
   // the pivot feet stay down and swivel on their balls through it. They
