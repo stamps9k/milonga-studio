@@ -435,10 +435,7 @@ the owner before building more on top of them.
   down to the first swivel, and back to the middle by the time the foot
   sets off again or the figure ends (over the first or second half of a
   swivel where there's no time either side). Joins and the moments a foot
-  sets off are unchanged. A pivot foot of a couple turn (an arc taken
-  under all the dancer's weight, going round the couple's centre) counts
-  as swivelling on its step's `swivel` point and as staying down, like a
-  pivot on the spot. It is added to the pose's `bodyOffset`, so
+  sets off are unchanged. The shift is added to the pose's `bodyOffset`, so
   everything that reads `bodyPosition` (the hold check, both renderers,
   the body solver) agrees.
 - On a turning step that takes weight, while the partner turns the same
@@ -550,48 +547,29 @@ the owner before building more on top of them.
   means a forward turning step is the follow's mirror of it. A `both`
   turn on the spot, a weight change in place or a pivot, is allowed
   (owner's choice, 2026-12-07, for the Rock Turn's rock and the Natural
-  Promenade Turn's pivot). A turning weight change is a twist
-  (`DanceStep.twist`): the feet stay where they stand and keep pointing
-  where they were, and the turn is made above them, in the knees, hips
-  and shoulders (owner's description of the Rock Turn's rock, 2026-12-11
-  and 2026-12-14). On the dancer's next step the foot rocked onto turns
-  to the body's facing as the weight leaves it, and the other foot turns
-  as it travels (`standingFootDirection` in `fold/timing.mts`;
-  provisional: at the pace the stepping foot travels). The couple still
-  shifts round itself as the hips turn: the bodies turn round the couple's centre
-  (`turningWeightChange` in `authoring/define.mts`), each ending a few
-  centimetres off its feet in its body offset, so the partners stay in
-  hold. The feet aren't placed for that turn, so their pair still owes
+  Promenade Turn's pivot). In both, the feet stay where they stand and
+  the turn is made above them, in the knees, hips and shoulders (owner's
+  description of the Rock Turn's rock, 2026-12-11 and 2026-12-14, and of
+  the couple pivot, 2026-12-14). A turning weight change is a twist
+  (`DanceStep.twist`): its feet also keep pointing where they were. On
+  the dancer's next step the foot rocked onto turns to the body's facing
+  as the weight leaves it, and the other foot turns as it travels
+  (`standingFootDirection` in `fold/timing.mts`; provisional: at the
+  pace the stepping foot travels). In a pivot each dancer turns on the
+  ball of the pivot foot, as in any other pivot (`swivelSupport`; the
+  step's `swivel`, the ball by default, where the weight bears). The
+  couple still shifts round itself as the hips turn: the bodies turn
+  round the couple's centre (the point between the step's two feet, his
+  foot and her other one, or `turnCentre`; `turningWeightChange` in
+  `authoring/define.mts`), each moving off its feet in its body offset,
+  so the partners stay in hold; turning each dancer on the spot instead
+  would swing her round beside him (half a turn puts her on his other
+  side). The feet aren't placed for that turn, so their pair still owes
   it and the next mirrored travelling step places them for the couple's
   facing. Provisional: how far a body may sit off its feet there is left
-  to the balance checks. In a pivot the couple turns round the point
-  between the step's two feet (his foot and her other one, or
-  `turnCentre`), and both feet go round it with the couple on an arc
-  (`orbitMovement`), on
-  the step's own count (`earlySetOff: false`), turning by everything the
-  pair owes the couple's facing; the pair is then placed for the new
-  facing. Her foot keeps its place from his through the turn, as
-  interlocked feet either side of a real couple's axis do; feet kept on
-  their spots would swing her round beside him (half a turn puts her on
-  his other side). The pair stays rigid when the pivot feet swivel again
-  afterwards (each turning on its ball on the next step, as in the
-  spin turn): those feet stay down through the couple turn, so
-  `placeForSwivels` puts them down short before it instead, solving the
-  landings together by Newton's method since a landing moves the turning
-  centre and so both feet's resting places, and works the couple turn's
-  arcs out afresh from where the two feet really stand (`CoupleTurn` in
-  `authoring/swivelLandings.mts`). A pivot foot so moves under the weight, which the
-  one-foot-slides test counts as turning, not sliding
-  (`turnsWithCouple`, owner's decision, 2026-12-08). Provisional: real
-  dancers keep the two feet nearly together, so they move only a
-  little; here they're at least 10 cm apart, and the default centre is
-  a judgement call. Through a couple turn each dancer turns on the
-  ball of the pivot foot, as in any other pivot, so the weight bears on
-  the pivot point there too (`swivelSupport`; the step's `swivel`,
-  the ball by default): the foot stays down, so it doesn't set the
-  weight back to the middle, and its turn counts as a swivel. Where the
-  pivot feet point at each other the bodies come closer by up to twice
-  the ball's 6 cm, so a pivot figure places its feet for that. A `both`
+  to the balance checks; a pivot figure plants its pivot feet part of
+  the way round and offsets the bodies on the step before, so neither
+  end of the pivot puts a body far off its foot. A `both`
   turn on a close is allowed (owner's option A, 2026-11-17): the bodies
   turn on the close, as a chart's "1/8 between 2 and 3", but the feet
   were already placed for it.
