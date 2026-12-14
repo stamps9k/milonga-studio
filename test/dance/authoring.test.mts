@@ -15,7 +15,7 @@ import type {
   PartnerMove,
   StepRow,
 } from "../../src/libs/dance/authoring.mts";
-import type { Pose } from "../../src/libs/dance/pose.mts";
+import { footHeading, type Pose } from "../../src/libs/dance/pose.mts";
 import type { Foot } from "../../src/libs/dance/step.mts";
 import { poseAtBeat } from "../../src/libs/dance/fold.mts";
 import { assessJoin } from "../../src/libs/dance/join.mts";
@@ -450,6 +450,55 @@ test("both: a turning weight change in place keeps the feet and turns the couple
   const c = Math.SQRT1_2;
   const now = relation(poseAtBeat(playable, 2));
   pointClose(now, [was.x * c + was.y * c, -was.x * c + was.y * c]);
+});
+
+test("both: a turning weight change in place is a twist: the feet hold through it and follow on the next step", () => {
+  // Forward, a rock back onto the free foot turning an eighth, then the
+  // other foot back. Through the rock the feet don't turn (the hips turn
+  // over them) until the other foot sets off; by the end of the next
+  // step both
+  // feet point the way the body faces: the one rocked onto turns as the
+  // weight leaves it, the other as it travels.
+  const turned = figure([
+    { both: "forward", by: 0.4, length: "Q" },
+    { both: "in place", turn: { right: 1 / 8 }, length: "Q" },
+    { both: "back", by: 0.2, length: "Q" },
+  ]);
+  const playable = {
+    ...turned,
+    id: "t",
+    steps: turned.steps.map((step, index) => ({ ...step, id: String(index) })),
+  };
+  for (const index of [2, 3]) assert.equal(turned.steps[index].twist, true);
+  for (const partner of ["lead", "follow"] as const) {
+    const before = poseAtBeat(playable, 1)[partner];
+    const rockFoot = turned.steps.find(
+      (step) => step.partner === partner && step.twist,
+    )!.foot;
+    for (const beat of [1.25, 1.5, 1.75, 2]) {
+      const now = poseAtBeat(playable, beat)[partner];
+      // The other foot sets off for the next step in the rock's last
+      // quarter (DanceStep.earlySetOff), and turns as it travels.
+      for (const foot of beat <= 1.5
+        ? (["left", "right"] as const)
+        : [rockFoot])
+        assert.ok(
+          Math.abs(footHeading(now, foot) - footHeading(before, foot)) < 1e-9,
+          `${partner}'s ${foot} foot turned during the rock`,
+        );
+    }
+    assert.ok(
+      Math.abs(
+        poseAtBeat(playable, 2)[partner].orientation - before.orientation,
+      ) > 44,
+    );
+    const end = poseAtBeat(playable, 3)[partner];
+    for (const foot of ["left", "right"] as const)
+      assert.ok(
+        Math.abs(footHeading(end, foot) - end.orientation) < 1e-9,
+        `${partner}'s ${foot} foot didn't follow the body`,
+      );
+  }
 });
 
 test("both: a body offset written on a turning weight change moves the body on from where the turn puts it", () => {

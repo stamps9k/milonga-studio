@@ -668,6 +668,25 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
       steps,
       autos,
     );
+  // A turning weight change in place is a twist: its feet keep pointing
+  // where they were (DanceStep.twist), so it puts no swivel into the
+  // placement below.
+  for (const change of weightChanges) {
+    const indices = resolved.flatMap((entry, index) =>
+      entry.row === change.row ? [index] : [],
+    );
+    const from = Math.min(...indices.map((i) => steps[i].beat - 1));
+    const pose = poseAtBeat(figureOf(steps), from);
+    steps = steps.map((step, index) =>
+      indices.includes(index)
+        ? {
+            ...step,
+            twist: true as const,
+            footDirection: footHeading(pose[step.partner], step.foot),
+          }
+        : step,
+    );
+  }
   // Put each foot down short of where the file puts it by the swivels
   // it then stands through, so it comes to rest there.
   steps = placeForSwivels(name, figureOf, steps, settles, coupleTurns);
@@ -792,10 +811,11 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
 
 /**
  * A turning `both` weight change in place (a rock with turn, such as the
- * Rock Turn's "weight fwd to RF" with 1/8 to the right): the feet stay
- * where they are and turn on the spot, and the turn is made above them,
- * in the knees, hips and shoulders (owner's description of how it is
- * danced). Over the two partners that turns the couple round a shared
+ * Rock Turn's "weight fwd to RF" with 1/8 to the right) is a twist
+ * (DanceStep.twist, set before placeForSwivels): the feet stay where they
+ * are and keep pointing where they were, and the turn is made above
+ * them, in the knees, hips and shoulders (owner's description of how it
+ * is danced); the feet follow on the next step. Over the two partners that turns the couple round a shared
  * centre, so each body moves a little off its feet. With B each body
  * where the step begins, C0 the centre then (the row's turnCentre share
  * of the way from his body to hers), and C the centre where the weight

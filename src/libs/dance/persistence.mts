@@ -254,6 +254,11 @@ function step(value: unknown, path: string, version: number): DanceStep {
     ...(row.footDirection === undefined
       ? {}
       : { footDirection: angle(row.footDirection, `${path}.footDirection`) }),
+    ...(row.twist === undefined
+      ? {}
+      : row.twist === true
+        ? { twist: true as const }
+        : invalid(`${path}.twist`)),
     ...swivel(row.swivel, `${path}.swivel`, version),
     ...bodyArc(row.bodyArc, `${path}.bodyArc`, version),
     ...steadyBody(row.steadyBody, `${path}.steadyBody`, version),

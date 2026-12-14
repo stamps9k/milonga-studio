@@ -32,7 +32,7 @@ import {
   standingShare,
   standingSwivelShift,
   swivelShift,
-  swivelStandingFoot,
+  standingFootDirection,
   tangoTimingKey,
   travellingFootTurn,
   turnsOnTheSpot,
@@ -338,13 +338,15 @@ export function stepPassings(
       directionsBefore.set(step, { ...directions[step.partner] });
       const otherFoot: Foot = step.foot === "left" ? "right" : "left";
       if (!free) {
-        const shift = standingSwivelShift(
-          step.swivel,
-          directions[step.partner][otherFoot],
-          orientations[step.partner],
-          step.orientation,
-          standingShare(step, figure.steps),
-        );
+        const shift = step.twist
+          ? { x: 0, y: 0 }
+          : standingSwivelShift(
+              step.swivel,
+              directions[step.partner][otherFoot],
+              orientations[step.partner],
+              step.orientation,
+              standingShare(step, figure.steps),
+            );
         if (shift.x !== 0 || shift.y !== 0) {
           swivelled.push({
             partner: step.partner,
@@ -359,10 +361,13 @@ export function stepPassings(
           );
         }
         if (!otherFootTravelling(step, figure.steps))
-          directions[step.partner][otherFoot] = swivelStandingFoot(
+          directions[step.partner][otherFoot] = standingFootDirection(
+            step,
+            figure.steps,
             directions[step.partner][otherFoot],
             orientations[step.partner],
             step.orientation,
+            1,
           );
       }
       const pointing = step.footDirection ?? step.orientation;
@@ -508,10 +513,13 @@ export function stepPassings(
     const movingHeading = (u: number) =>
       normalizeDegrees(footsBefore[step.foot] + movingTurn * u);
     const standingHeading = (u: number) =>
-      swivelStandingFoot(
+      standingFootDirection(
+        step,
+        figure.steps,
         footsBefore[other],
         bodyBefore,
         lerpAngleDegrees(bodyBefore, step.orientation, u),
+        u,
       );
     let chosen: Passing | undefined;
     for (let pull = 10; pull >= 1; pull--) {
