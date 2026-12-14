@@ -148,11 +148,13 @@ couple turns round the point between the step's two feet (his foot and her
 other one, or the row's `"turnCentre"`): both feet go round that point with the
 couple, on the step's own count, as interlocked feet do, so her foot keeps its
 place from his. In a weight change in place (a rock with turn, such as the
-Rock Turn's "weight fwd to RF" with 1/8 to the right), the feet stay where they
-are and turn on the spot, and the turn is made above them, in the knees and
-hips: each body turns round the couple's centre, a few centimetres off its
-feet, so the partners end the step in hold. The next mirrored travelling step
-places the feet for the couple's new facing:
+Rock Turn's "weight fwd to RF" with 1/8 to the right), the step is a twist: the
+feet stay where they are and keep pointing where they were, and the turn is made
+above them, in the knees and hips. Each body turns round the couple's centre, a
+few centimetres off its feet, so the partners end the step in hold. On the next
+step the foot rocked onto turns to the body's facing as the weight leaves it,
+and the other foot turns as it travels. The next mirrored travelling step places
+the feet for the couple's new facing:
 
 ```json
 { "both": "in place", "turn": { "right": "1/8" }, "length": "Q" }
@@ -314,8 +316,9 @@ swivels with the body.
 A foot turning on the floor turns about its ball: the ball stays still and the
 middle of the foot moves round it (the ball is about 6 cm in front of the
 middle). It applies to the step's own foot when the step turns it on the spot
-(`"in place"` or `"pivot"`, including a `both` turn on the spot, where the
-pivot feet go round the point between them), and to the standing foot as it swivels with the
+(`"in place"` or `"pivot"`, including a `both` pivot, where the pivot feet go
+round the point between them, but not a `both` weight change, whose feet don't
+turn), and to the standing foot as it swivels with the
 body during the step, until that foot moves off on a step of its own. A step
 can say `"swivel": "heel"` (9 cm behind the middle) or `"middle"`, a flat turn
 that keeps the foot where it is.

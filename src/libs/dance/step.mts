@@ -141,6 +141,15 @@ export interface DanceStep {
    *  (swivelStandingFoot). */
   footDirection?: number;
 
+  /** A twist: the body turns over feet that stay planted and keep
+   *  pointing where they were, as on a turning weight change in place
+   *  (the Rock Turn's rock). Neither foot turns during the step; on the
+   *  dancer's next step the foot it leaves behind turns to the body's
+   *  facing as the weight leaves it, and the other foot turns as it
+   *  travels. Left out, the feet turn with the body as usual. See
+   *  standingFootDirection in fold/timing.mts. */
+  twist?: true;
+
   /** Where on the foot a foot turning on the floor pivots during this
    *  step. It applies to the step's own foot when the step turns it on
    *  the spot (a pivot, or "in place"), and to the standing foot as it

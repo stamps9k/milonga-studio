@@ -550,10 +550,15 @@ the owner before building more on top of them.
   means a forward turning step is the follow's mirror of it. A `both`
   turn on the spot, a weight change in place or a pivot, is allowed
   (owner's choice, 2026-12-07, for the Rock Turn's rock and the Natural
-  Promenade Turn's pivot). A turning weight change keeps the feet where
-  they stand, each turning on the spot, and makes the turn above them,
-  in the knees, hips and shoulders (owner's description of the Rock
-  Turn's rock, 2026-12-11): the bodies turn round the couple's centre
+  Promenade Turn's pivot). A turning weight change is a twist
+  (`DanceStep.twist`): the feet stay where they stand and keep pointing
+  where they were, and the turn is made above them, in the knees, hips
+  and shoulders (owner's description of the Rock Turn's rock, 2026-12-11
+  and 2026-12-14). On the dancer's next step the foot rocked onto turns
+  to the body's facing as the weight leaves it, and the other foot turns
+  as it travels (`standingFootDirection` in `fold/timing.mts`;
+  provisional: at the pace the stepping foot travels). The couple still
+  shifts round itself as the hips turn: the bodies turn round the couple's centre
   (`turningWeightChange` in `authoring/define.mts`), each ending a few
   centimetres off its feet in its body offset, so the partners stay in
   hold. The feet aren't placed for that turn, so their pair still owes

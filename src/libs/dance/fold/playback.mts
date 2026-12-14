@@ -56,7 +56,7 @@ import {
   tangoTimingKey,
   type TangoTiming,
   swivelShift,
-  swivelStandingFoot,
+  standingFootDirection,
   travellingFootTurn,
   turnsOnTheSpot,
 } from "./timing.mts";
@@ -502,21 +502,25 @@ function foldPoseAtBeat(
       // moves its middle: the standing foot for as long as it stays down
       // (standingShare), and the step's own foot when it turns on the
       // spot.
-      positions[step.partner][otherFoot] = addPoints(
-        positions[step.partner][otherFoot],
-        standingSwivelShift(
-          step.swivel,
-          directions[step.partner][otherFoot],
-          orientations[step.partner],
-          step.orientation,
-          standingShare(step, figure.steps),
-        ),
-      );
+      if (!step.twist)
+        positions[step.partner][otherFoot] = addPoints(
+          positions[step.partner][otherFoot],
+          standingSwivelShift(
+            step.swivel,
+            directions[step.partner][otherFoot],
+            orientations[step.partner],
+            step.orientation,
+            standingShare(step, figure.steps),
+          ),
+        );
       if (!otherFootTravelling(step, figure.steps))
-        directions[step.partner][otherFoot] = swivelStandingFoot(
+        directions[step.partner][otherFoot] = standingFootDirection(
+          step,
+          figure.steps,
           directions[step.partner][otherFoot],
           orientations[step.partner],
           step.orientation,
+          1,
         );
       if (turnsOnTheSpot(step))
         positions[step.partner][step.foot] = addPoints(
@@ -720,21 +724,25 @@ function foldPoseAtBeat(
       step.orientation,
       turnProgress,
     );
-    positions[step.partner][otherFoot] = addPoints(
-      positions[step.partner][otherFoot],
-      standingSwivelShift(
-        step.swivel,
-        directions[step.partner][otherFoot],
-        orientations[step.partner],
-        step.orientation,
-        Math.min(turnProgress, standingShare(step, figure.steps)),
-      ),
-    );
+    if (!step.twist)
+      positions[step.partner][otherFoot] = addPoints(
+        positions[step.partner][otherFoot],
+        standingSwivelShift(
+          step.swivel,
+          directions[step.partner][otherFoot],
+          orientations[step.partner],
+          step.orientation,
+          Math.min(turnProgress, standingShare(step, figure.steps)),
+        ),
+      );
     if (!otherFootTravelling(step, figure.steps))
-      directions[step.partner][otherFoot] = swivelStandingFoot(
+      directions[step.partner][otherFoot] = standingFootDirection(
+        step,
+        figure.steps,
         directions[step.partner][otherFoot],
         orientations[step.partner],
         bodyNow,
+        footProgress,
       );
     // The stepping foot turns as it travels, with the body (footTurn),
     // arriving pointed when it lands.
