@@ -143,18 +143,17 @@ lunging round on count 2; see the backward halves of the box turns.
 
 A turn on a `both` close needs a mirrored travelling step before it.
 
-A turn on a `both` step on the spot turns the couple as one. In a pivot, the
-couple turns round the point between the step's two feet (his foot and her
-other one, or the row's `"turnCentre"`): both feet go round that point with the
-couple, on the step's own count, as interlocked feet do, so her foot keeps its
-place from his. In a weight change in place (a rock with turn, such as the
-Rock Turn's "weight fwd to RF" with 1/8 to the right), the step is a twist: the
-feet stay where they are and keep pointing where they were, and the turn is made
-above them, in the knees and hips. Each body turns round the couple's centre, a
-few centimetres off its feet, so the partners end the step in hold. On the next
-step the foot rocked onto turns to the body's facing as the weight leaves it,
-and the other foot turns as it travels. The next mirrored travelling step places
-the feet for the couple's new facing:
+A turn on a `both` step on the spot turns the couple as one. The feet stay where
+they are and the turn is made above them, in the knees and hips. In a pivot each
+dancer turns on the ball of the pivot foot. In a weight change in place (a rock
+with turn, such as the Rock Turn's "weight fwd to RF" with 1/8 to the right),
+the step is a twist: the feet also keep pointing where they were. Each body
+turns round the couple's centre (the point between the step's two feet, his foot
+and her other one, or the row's `"turnCentre"`), off its feet, so the partners
+end the step in hold. After a twist, on the next step the foot rocked onto turns
+to the body's facing as the weight leaves it, and the other foot turns as it
+travels. The next mirrored travelling step places the feet for the couple's new
+facing:
 
 ```json
 { "both": "in place", "turn": { "right": "1/8" }, "length": "Q" }
@@ -316,19 +315,15 @@ swivels with the body.
 A foot turning on the floor turns about its ball: the ball stays still and the
 middle of the foot moves round it (the ball is about 6 cm in front of the
 middle). It applies to the step's own foot when the step turns it on the spot
-(`"in place"` or `"pivot"`, including a `both` pivot, where the pivot feet go
-round the point between them, but not a `both` weight change, whose feet don't
-turn), and to the standing foot as it swivels with the
+(`"in place"` or `"pivot"`, including a `both` pivot, but not a `both` weight
+change, whose feet don't turn), and to the standing foot as it swivels with the
 body during the step, until that foot moves off on a step of its own. A step
 can say `"swivel": "heel"` (9 cm behind the middle) or `"middle"`, a flat turn
 that keeps the foot where it is.
 
 Feet are still written where they come to rest: where the foot is when it next
 moves off, or at the end of the figure. A foot is put down short of that place
-by the swivels still to come, which carry it there. A `both` turn on the spot
-counts as staying down, so feet that turn with the couple and then swivel on
-their own are put down short before the couple's turn, and the pair still turns
-together round the point between them. A foot standing from the
+by the swivels still to come, which carry it there. A foot standing from the
 start of the figure can't be put down short, so its swivels move it off the
 stance's spot. If an `"in place"` weight change onto it comes before the
 swivel, `"settle": true` on that step lets the foot ease a few centimetres as
