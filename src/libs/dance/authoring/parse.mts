@@ -170,6 +170,7 @@ export function parseFigureDefinition(
     "pathSetOff",
     "cross",
     "swivel",
+    "standingSwivel",
     "bodyArc",
     "steadyBody",
     "earlySetOff",
@@ -249,6 +250,11 @@ export function parseFigureDefinition(
     } else checkNumber(`${path}pathSetOff`, object.pathSetOff);
     checkBoolean(`${path}cross`, object.cross);
     checkOneOf(`${path}swivel`, object.swivel, ["ball", "heel", "middle"]);
+    checkOneOf(`${path}standingSwivel`, object.standingSwivel, [
+      "ball",
+      "heel",
+      "middle",
+    ]);
     checkBoolean(`${path}bodyArc`, object.bodyArc);
     checkBoolean(`${path}steadyBody`, object.steadyBody);
     checkBoolean(`${path}earlySetOff`, object.earlySetOff);

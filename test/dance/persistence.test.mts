@@ -94,6 +94,19 @@ test("persistence: a version 2 dance keeps its bodies going straight", () => {
     true,
   );
 });
+test("persistence: a step's standing-foot swivel point is kept and checked", () => {
+  const dance = sampleDance();
+  const step = dance.sequence.entries[0].figure.steps[0];
+  Object.assign(step, { standingSwivel: "heel" });
+  assert.equal(
+    parseDance(structuredClone(dance)).sequence.entries[0].figure.steps[0]
+      .standingSwivel,
+    "heel",
+  );
+  Object.assign(step, { standingSwivel: "toe" });
+  assert.throws(() => parseDance(structuredClone(dance)));
+});
+
 test("persistence: a version 3 dance keeps its feet turning flat", () => {
   // Before version 4 a foot turned about its middle unless the step said
   // "ball" or "heel"; now it turns about its ball unless it says otherwise.

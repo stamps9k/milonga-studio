@@ -230,6 +230,72 @@ test("swivel: the standing foot turns about its ball as the body turns over it",
   trailsAgree(f);
 });
 
+test("swivel: standingSwivel turns the standing foot about its own point, as in a twist turn on the ball of the RF and heel of the LF", () => {
+  // He shifts onto his right foot where it stands, turning a quarter
+  // right: the right foot turns on its ball (swivel) and the standing
+  // left on its heel (standingSwivel).
+  const f = figure([
+    {
+      lead: {
+        go: "in place",
+        foot: "R",
+        turn: { right: "1/4" },
+        swivel: "ball",
+        standingSwivel: "heel",
+      },
+      length: "S",
+    },
+  ]);
+  const start = poseAtBeat(f, 0).lead;
+  const ball = pivotPoint(start, "right", "ball");
+  const heel = pivotPoint(start, "left", "heel");
+  for (const pose of samples(f, 0, figureDurationBeats(f))) {
+    near(pivotPoint(pose.lead, "right", "ball"), ball);
+    near(pivotPoint(pose.lead, "left", "heel"), heel);
+  }
+  trailsAgree(f);
+});
+
+test("swivel: the weight moves smoothly between a foot's swivels on different points", () => {
+  // His left foot stands through two turning steps: turning on its ball
+  // under the first, on its heel under the second. The weight on it
+  // moves from the ball to the heel between them instead of jumping.
+  const f = figure([
+    {
+      beat: 1,
+      lead: {
+        go: "forward",
+        foot: "R",
+        by: 0.2,
+        weight: 0.5,
+        turn: { right: "1/8" },
+      },
+    },
+    {
+      beat: 2,
+      lead: {
+        go: "in place",
+        foot: "R",
+        weight: 0.75,
+        turn: { right: "1/8" },
+        standingSwivel: "heel",
+      },
+    },
+  ]);
+  const end = figureDurationBeats(f);
+  for (const options of [{}, { footEasing: footEase }]) {
+    let previous = bodyPosition(poseAtBeat(f, 0, options).lead);
+    for (let i = 1; i <= 256; i++) {
+      const now = bodyPosition(poseAtBeat(f, (end * i) / 256, options).lead);
+      assert.ok(
+        Math.hypot(now.x - previous.x, now.y - previous.y) < 0.01,
+        `the body jumps at beat ${(end * i) / 256}`,
+      );
+      previous = now;
+    }
+  }
+});
+
 test("swivel: a standing foot stops turning about its ball once it moves off on its own", () => {
   // He turns a quarter right on his right foot over a beat; half way
   // through, his left foot moves off forward without weight. It turned

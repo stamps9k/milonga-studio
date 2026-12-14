@@ -159,6 +159,13 @@ export interface DanceStep {
    *  which keeps its position. See swivelShift in fold.mts. */
   swivel?: SwivelPoint;
 
+  /** Where the standing foot pivots as it swivels with the body during
+   *  this step, when that differs from the step's own foot (`swivel`):
+   *  the book's twist turn on "ball of RF and heel of LF". Left out, the
+   *  standing foot uses `swivel`. See standingSwivelPoint in
+   *  fold/timing.mts. */
+  standingSwivel?: SwivelPoint;
+
   /** How the body travels on a step that turns and takes weight. Left
    *  out, it goes round an arc whose direction turns with the body, by
    *  the step's turn up to DEFAULT_BODY_ARC_TURN (the rest of a bigger

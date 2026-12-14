@@ -260,6 +260,15 @@ function step(value: unknown, path: string, version: number): DanceStep {
         ? { twist: true as const }
         : invalid(`${path}.twist`)),
     ...swivel(row.swivel, `${path}.swivel`, version),
+    ...(row.standingSwivel === undefined
+      ? {}
+      : {
+          standingSwivel: choice(
+            row.standingSwivel,
+            ["ball", "heel", "middle"],
+            `${path}.standingSwivel`,
+          ),
+        }),
     ...bodyArc(row.bodyArc, `${path}.bodyArc`, version),
     ...steadyBody(row.steadyBody, `${path}.steadyBody`, version),
     ...earlySetOff(row.earlySetOff, `${path}.earlySetOff`, version),
