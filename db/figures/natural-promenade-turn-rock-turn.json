@@ -82,8 +82,8 @@
       "hold": "pivot",
       "lead": {
         "go": {
-          "forward": 0.3297799005687766,
-          "right": -0.24204679191262157
+          "forward": 0.4242049866314782,
+          "right": -0.2884998649977061
         },
         "turn": {
           "right": "1/8"
@@ -91,14 +91,14 @@
         "label": "forward between her feet",
         "cross": true,
         "bodyOffset": {
-          "forward": -0.045,
-          "right": 0
+          "forward": -0.065,
+          "right": 0.02625
         }
       },
       "follow": {
         "go": {
-          "forward": -0.2122671335613808,
-          "right": -0.43027477343524634
+          "forward": -0.06784204768580318,
+          "right": -0.426727846373221
         },
         "turn": {
           "right": "1/8"
@@ -200,7 +200,7 @@
       },
       "bodyOffset": {
         "forward": 0,
-        "right": 0.055
+        "right": 0.065
       }
     },
     {
@@ -218,8 +218,8 @@
       "beat": 6,
       "lead": {
         "go": {
-          "forward": -0.27344187926793406,
-          "right": -0.22090408356594313
+          "forward": -0.4086900815588018,
+          "right": -0.22165356290926366
         },
         "label": "back",
         "earlySetOff": false,
@@ -228,8 +228,8 @@
       },
       "follow": {
         "go": {
-          "forward": 0.1715961620987085,
-          "right": 0.06327733974713605
+          "forward": 0.10705863784011226,
+          "right": 0.06252786059171275
         },
         "label": "forward",
         "earlySetOff": false
@@ -275,8 +275,8 @@
     },
     "leadStandingOn": "R",
     "moved": {
-      "right": -0.15714322562830063,
-      "forward": -0.5479147685531468
+      "right": -0.1571432256801557,
+      "forward": -0.5479147685672592
     }
   }
 }
