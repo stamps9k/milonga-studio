@@ -21,7 +21,7 @@ import {
   standingShare,
   standingSwivelShift,
   swivelShift,
-  swivelStandingFoot,
+  standingFootDirection,
   turnsOnTheSpot,
 } from "./timing.mts";
 
@@ -96,13 +96,15 @@ function localFootTrails(figure: Figure): FootTrails {
     // if it turns about its ball or heel.
     if (!free) {
       const otherFoot: Foot = step.foot === "left" ? "right" : "left";
-      const shift = standingSwivelShift(
-        step.swivel,
-        directions[step.partner][otherFoot],
-        orientationBefore[step.partner],
-        step.orientation,
-        standingShare(step, figure.steps),
-      );
+      const shift = step.twist
+        ? { x: 0, y: 0 }
+        : standingSwivelShift(
+            step.swivel,
+            directions[step.partner][otherFoot],
+            orientationBefore[step.partner],
+            step.orientation,
+            standingShare(step, figure.steps),
+          );
       if (shift.x !== 0 || shift.y !== 0) {
         positions[step.partner][otherFoot] = addPoints(
           positions[step.partner][otherFoot],
@@ -113,10 +115,13 @@ function localFootTrails(figure: Figure): FootTrails {
         );
       }
       if (!otherFootTravelling(step, figure.steps))
-        directions[step.partner][otherFoot] = swivelStandingFoot(
+        directions[step.partner][otherFoot] = standingFootDirection(
+          step,
+          figure.steps,
           directions[step.partner][otherFoot],
           orientationBefore[step.partner],
           step.orientation,
+          1,
         );
     }
     const pointing = step.footDirection ?? step.orientation;

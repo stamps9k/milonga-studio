@@ -10,6 +10,7 @@ import {
   lerpAngleDegrees,
   normalizeDegrees,
 } from "../heading.mts";
+import { isFreeFootFollow } from "../overlap.mts";
 import type { Point2D } from "../pose.mts";
 import type { DanceStep, Figure, SwivelPoint } from "../step.mts";
 
@@ -282,6 +283,49 @@ export function footEase(progress: number): number {
  * feet had their own direction, so figures that don't point a foot
  * play exactly as before.
  */
+/**
+ * Which way a dancer's standing foot points as a step goes on, at
+ * `progress` of the way through it (1 at its end): it swivels with the
+ * body (swivelStandingFoot), except through a twist (DanceStep.twist),
+ * where it keeps pointing where it was, and on the dancer's next step
+ * after a twist, where the foot the twist left behind turns to the body's
+ * facing as the weight leaves it (the owner's description of the Rock
+ * Turn's rock: the hips turn over planted feet, and the foot rocked onto
+ * turns on the small back step after it). Provisional: it turns at the
+ * pace the stepping foot travels.
+ */
+export function standingFootDirection(
+  step: DanceStep,
+  steps: readonly DanceStep[],
+  direction: number,
+  bodyBefore: number,
+  bodyNow: number,
+  progress: number,
+): number {
+  if (step.twist) return direction;
+  if (followsTwist(step, steps))
+    return lerpAngleDegrees(direction, step.orientation, progress);
+  return swivelStandingFoot(direction, bodyBefore, bodyNow);
+}
+
+/** Whether the dancer's supporting step before this one is a twist
+ *  (DanceStep.twist), whose feet this step brings round to the body. */
+export function followsTwist(
+  step: DanceStep,
+  steps: readonly DanceStep[],
+): boolean {
+  let last: DanceStep | undefined;
+  for (const other of steps)
+    if (
+      other.partner === step.partner &&
+      other.beat < step.beat - 1e-9 &&
+      !isFreeFootFollow(other, steps) &&
+      (!last || other.beat > last.beat)
+    )
+      last = other;
+  return last?.twist === true;
+}
+
 export function swivelStandingFoot(
   direction: number,
   bodyBefore: number,
