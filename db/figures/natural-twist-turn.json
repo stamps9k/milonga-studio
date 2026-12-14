@@ -4,7 +4,7 @@
   "time": "2/4",
   "slow": 1,
   "start": "tango promenade",
-  "notes": "The book Natural Twist Turn's 3/4 alternative (owner's class turns a quarter less than the book's full turn): the man crosses behind and twists 5/16 over 5-6 while the lady walks round him, RF fwd in CBMP outside him, LF fwd and swivel to PP. Steps 1-4 are as before. Owner-approved earlier: on 4 she faces a little short of DW. Provisional: her chest turning up to about 15 degrees towards him, the split of his 5/16 (1/8 then 3/16), shorter first steps and her count 4 a little wider of him so legs don't cross through, and her right drawn in to promenade while her left lands.",
+  "notes": "The book Natural Twist Turn's 3/4 alternative (owner's class turns a quarter less): the man crosses behind and twists 5/16 over 5-6 on the ball of RF and heel of LF (book) while the lady walks round him, RF fwd in CBMP outside him, LF fwd and swivel to PP. Owner-approved: on 4 she faces a little short of DW. Provisional: her chest turning up to about 15 degrees towards him, the split of his 5/16 (1/8 then 3/16), step sizes fitted to the checks, and the timing of his LF and her RF drawn into promenade.",
   "steps": [
     {
       "beat": 1,
@@ -44,7 +44,7 @@
         "cross": true,
         "label": "forward and across in CBMP",
         "path": "around the front",
-        "pathSetOff": -20
+        "pathSetOff": 10
       }
     },
     {
@@ -52,8 +52,8 @@
       "hold": "closed, follow turned 1/8 right",
       "lead": {
         "go": {
-          "forward": 0.7790353606873,
-          "right": -0.2355035645689
+          "forward": 0.819035360663867,
+          "right": -0.27517557642220686
         },
         "turn": {
           "right": "1/4"
@@ -139,12 +139,13 @@
         "bodyOffset": {
           "forward": 0.041,
           "right": -0.044
-        }
+        },
+        "standingSwivel": "heel"
       },
       "follow": {
         "go": {
-          "forward": 0.0520295686747,
-          "right": -0.4483032524761
+          "forward": 0.0320295686747,
+          "right": -0.4683032524761
         },
         "turn": {
           "right": 0.08122123071677012
@@ -201,31 +202,15 @@
       }
     },
     {
-      "beat": 4.8,
-      "follow": {
-        "go": {
-          "forward": 0.0279195193957,
-          "right": -0.1992212780439
-        },
-        "foot": "R",
-        "weight": false,
-        "duration": 0.2,
-        "label": "into promenade",
-        "pointing": {
-          "right": "1/4"
-        }
-      }
-    },
-    {
-      "beat": 4.8481,
+      "beat": 4.65,
       "lead": {
         "go": {
-          "forward": -0.1129730810398,
-          "right": 0.0465459879271
+          "forward": -0.22152811072169776,
+          "right": 0.006545987950655946
         },
         "foot": "L",
         "weight": false,
-        "duration": 0.15189999999999998,
+        "duration": 0.35,
         "label": "into promenade"
       }
     },
@@ -243,6 +228,21 @@
           "forward": -0.003,
           "right": -0.025
         }
+      }
+    },
+    {
+      "beat": 4.86526047627509,
+      "follow": {
+        "go": {
+          "forward": -0.22143022960380082,
+          "right": -0.04543415534542343
+        },
+        "foot": "R",
+        "weight": false,
+        "duration": 0.13473952372491022,
+        "label": "into promenade",
+        "path": "around the front",
+        "pathSetOff": 150
       }
     }
   ],

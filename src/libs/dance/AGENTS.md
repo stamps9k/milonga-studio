@@ -302,8 +302,7 @@ the owner before building more on top of them.
   dancer's feet move at once (measured at the ball, middle or heel,
   whichever moves least, so swivels don't count), the one moving less may
   travel at most 2 cm. A `weight: false` path authored to overlap a
-  travelling step still slides both feet; the figures that do are listed
-  there until they are refitted.
+  travelling step still slides both feet, so the test fails it.
 - The partners' bodies stay at least 14 cm apart (provisional):
   `test/dance/bodySpacing.test.mts` samples every figure, linear and
   eased, and fails where `bodyPosition` of lead and follow come closer.
@@ -316,9 +315,8 @@ the owner before building more on top of them.
   eased, and compares each lead footprint with each follow footprint
   (`footprintGap`), so feet may touch side by side or interlocked but
   not stand on each other. It catches what the authoring check's 10 cm
-  between the feet's middles misses, feet end to end. Figures still
-  overlapping are listed there (`NOT_YET`) until they are refitted;
-  once the list is empty, this rule replaces the authoring check.
+  between the feet's middles misses, feet end to end. Every figure
+  passes it, so it can replace the authoring check.
 - A foot belongs to its step while it travels, not only over the count:
   `footTravelSpans` (`fold/playback.mts`) gives each step's foot travel,
   early set-off, early arrival and a step back leading or forward

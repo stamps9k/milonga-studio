@@ -25,20 +25,10 @@ import type { Figure } from "../../src/libs/dance/step.mts";
  * Footprints rather than the feet's middles, which the authoring check
  * (PARTNER_FOOT_CLEARANCE, 10 cm centre to centre) compares: middles can't
  * tell feet side by side (fine 9 cm apart) from feet end to end (toes on
- * toes 20 cm apart). Once no figure is listed below, this rule replaces
- * the authoring check. Provisional.
+ * toes 20 cm apart). Every figure passes it, so it can replace the
+ * authoring check. Provisional.
  */
 const PARTNER_FEET_TOLERANCE = 0.005;
-
-/**
- * Figures whose partners' feet still overlap, with how far at worst (in
- * metres, as footprintGap, so negative), to be refitted one at a time. A
- * listed figure may not get worse, and the test says when one passes so
- * it can come off the list.
- */
-const NOT_YET: Record<string, number> = {
-  "Natural Twist Turn": -0.09,
-};
 
 /** The closest a lead footprint and a follow footprint come, through
  *  linear and eased playback every 1/128 beat, where, and which feet. */
@@ -87,22 +77,9 @@ test("partner feet: the partners' footprints never overlap, in every figure", as
     const figure = asFigure(authored);
     await t.test(figure.name, () => {
       const { gap, beat, feet } = worstPartnerFeetGap(figure);
-      const known = NOT_YET[figure.name];
-      const where = `${feet} overlap by ${(-gap * 100).toFixed(1)} cm at beat ${beat.toFixed(3)}`;
-      if (known !== undefined) {
-        assert.ok(
-          gap >= known,
-          `${where}, worse than the ${(-known * 100).toFixed(1)} cm listed in NOT_YET`,
-        );
-        assert.ok(
-          gap < -PARTNER_FEET_TOLERANCE,
-          `the partners' feet now keep apart: take ${figure.name} off NOT_YET`,
-        );
-        return;
-      }
       assert.ok(
         gap >= -PARTNER_FEET_TOLERANCE,
-        `${where} (at most ${PARTNER_FEET_TOLERANCE * 100} cm)`,
+        `${feet} overlap by ${(-gap * 100).toFixed(1)} cm at beat ${beat.toFixed(3)} (at most ${PARTNER_FEET_TOLERANCE * 100} cm)`,
       );
     });
   }
