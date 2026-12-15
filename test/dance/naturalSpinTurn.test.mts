@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   defineFigure,
-  PARTNER_FOOT_CLEARANCE,
+  PARTNER_FEET_TOLERANCE,
   parseFigureDefinition,
   stancePose,
 } from "../../src/libs/dance/authoring.mts";
@@ -38,10 +38,9 @@ import { LEG_CONTACT } from "../../src/libs/body/legContact.mts";
  *  spin's local beats: her right foot is between his feet, then his right
  *  goes forward between hers, so the partners' feet and legs interleave.
  *  There they're held to the rules that apply everywhere, rather than this
- *  file's 5 mm between outlines: footprint centres PARTNER_FOOT_CLEARANCE
- *  apart, legs touching no more than LEG_CONTACT. Provisional: the owner
- *  has seen the slight toe-edge overlap this allows and wants it tightened
- *  later. */
+ *  file's 5 mm between outlines: footprints overlapping by no more than
+ *  PARTNER_FEET_TOLERANCE, legs touching no more than LEG_CONTACT.
+ *  Provisional. */
 const INTERLEAVED = { from: 0.33, to: 2 };
 const footprintsClear = (
   a: { p: { x: number; y: number }; h: number },
@@ -53,7 +52,7 @@ const footprintsClear = (
   spinBeat !== undefined &&
   spinBeat >= INTERLEAVED.from &&
   spinBeat <= INTERLEAVED.to
-    ? Math.hypot(a.p.x - b.p.x, a.p.y - b.p.y) >= PARTNER_FOOT_CLEARANCE
+    ? footprintGap(a.p, a.h, b.p, b.h) >= -PARTNER_FEET_TOLERANCE
     : footprintGap(a.p, a.h, b.p, b.h) >= 0.005;
 const legClearance = (
   a: { partner: string },

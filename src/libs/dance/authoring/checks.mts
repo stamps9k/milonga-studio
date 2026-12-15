@@ -317,16 +317,12 @@ const CROSSED_FEET_TOLERANCE = 0.02;
  *  only close to a real foot's outline. Provisional (2026-11-17). */
 const OWN_FEET_TOLERANCE = 0.005;
 
-/** The closest a lead's foot and a follow's foot may come, centre to
- *  centre, in metres: a foot is about 9 cm wide
- *  (src/libs/render/figureShapes.mts), so this keeps them from
- *  overlapping, with about a centimetre to spare. Provisional. It was
- *  15 cm (owner's agreement, 2026-11-16) while the follow stood
- *  directly in front of the lead; with the offset hold (HOLD_OFFSET)
- *  his right foot walks between her feet, passing 10 cm from each,
- *  which is how real walks in hold go but no 20 cm stance can keep
- *  15 cm clear of both sides (2026-11-17). */
-export const PARTNER_FOOT_CLEARANCE = 0.1;
+/** How far a lead's footprint and a follow's footprint may overlap, in
+ *  metres, as for a dancer's own feet: a few millimetres, for the
+ *  footprint being only close to a real foot's outline. Feet may pass
+ *  side by side or interlock, as walking in the offset hold puts his
+ *  foot between hers, but not stand on each other. Provisional. */
+export const PARTNER_FEET_TOLERANCE = 0.005;
 
 /** How finely checkFeet samples a figure, in beats. */
 const FOOT_CHECK_STEP = 1 / 16;
@@ -352,8 +348,8 @@ const FOOT_CHECK_STEP = 1 / 16;
  *   facing, and only counts once the feet are more than
  *   CROSSED_FEET_TOLERANCE apart that way, so feet crossing level with
  *   each other don't flip it on rounding.
- * - Partner spacing: no lead foot comes within PARTNER_FOOT_CLEARANCE of
- *   a follow foot, centre to centre, so neither steps on the other.
+ * - Partner spacing: no lead footprint overlaps a follow footprint by
+ *   more than PARTNER_FEET_TOLERANCE, so neither steps on the other.
  *
  * Steps index `marks` in the figure's step order (the order defineFigure
  * produced them in).
@@ -463,14 +459,15 @@ export function checkFeet(
     if (skip.has("partner spacing")) continue;
     for (const leadFoot of ["left", "right"] as const) {
       for (const followFoot of ["left", "right"] as const) {
-        const gap = subPoints(
+        const gap = footprintGap(
           pose.lead[leadFoot].position,
+          footHeading(pose.lead, leadFoot),
           pose.follow[followFoot].position,
+          footHeading(pose.follow, followFoot),
         );
-        const distance = Math.hypot(gap.x, gap.y);
-        if (distance < PARTNER_FOOT_CLEARANCE - 1e-9) {
+        if (gap < -PARTNER_FEET_TOLERANCE) {
           throw new FigureError(
-            `${name}: at beat ${Number((beat + 1).toFixed(3))} the lead's ${leadFoot} foot and the follow's ${followFoot} foot are ${distance.toFixed(2)} apart, centre to centre (at least ${PARTNER_FOOT_CLEARANCE} needed), so one would tread on the other`,
+            `${name}: at beat ${Number((beat + 1).toFixed(3))} the lead's ${leadFoot} foot and the follow's ${followFoot} foot overlap by ${(-gap * 100).toFixed(1)} cm (at most ${PARTNER_FEET_TOLERANCE * 100} cm), so one would tread on the other`,
           );
         }
       }

@@ -708,10 +708,11 @@ The reset stops, listing every problem with its file and location, if:
 - at any moment, one of a dancer's own feet overlaps the other (feet are
   treated as footprints about 26 cm long and 9 cm wide, pointing the way each
   foot points), except while they are crossed by a step with `"cross": true`;
-- at any moment, one of the lead's feet comes within 10 cm of one of the
-  follow's feet, centre to centre, so one would tread on the other (a foot is
-  about 9 cm wide, so walking forward in the offset hold, his foot passing 10 cm
-  beside hers, is allowed);
+- at any moment, one of the lead's footprints overlaps one of the follow's by
+  more than 5 mm, so one would tread on the other (the same footprints as for a
+  dancer's own feet). Feet may pass side by side or interlock, as walking
+  forward in the offset hold puts his foot between hers, but not stand toe to
+  toe;
 - after any step (once every step on its row has finished), the partners
   aren't in hold. The follow's weight must be within 20 cm of where closed hold
   or promenade puts it from the lead's, and her chest must face within 30° of

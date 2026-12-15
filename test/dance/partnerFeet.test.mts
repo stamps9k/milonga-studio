@@ -2,7 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { loadFigures } from "../../db/figures/index.mts";
-import { defineFigure } from "../../src/libs/dance/authoring.mts";
+import {
+  defineFigure,
+  PARTNER_FEET_TOLERANCE,
+} from "../../src/libs/dance/authoring.mts";
 import type { StepRow } from "../../src/libs/dance/authoring.mts";
 import {
   figureDurationBeats,
@@ -13,22 +16,13 @@ import {
 import { footHeading } from "../../src/libs/dance/pose.mts";
 import type { Figure } from "../../src/libs/dance/step.mts";
 
-/**
- * The partners' feet mustn't overlap. Each foot is drawn as its footprint
- * (FOOTPRINT_LENGTH by FOOTPRINT_WIDTH, pointing the way the foot points;
- * footprintGap), and a lead footprint may overlap a follow footprint by at
- * most this much, in metres: a few millimetres, as for a dancer's own feet,
- * for the footprint being only close to a real foot's outline. So feet may
- * touch, side by side or interlocked (his foot between hers, her toes
- * beside his instep), but neither stands on the other.
- *
- * Footprints rather than the feet's middles, which the authoring check
- * (PARTNER_FOOT_CLEARANCE, 10 cm centre to centre) compares: middles can't
- * tell feet side by side (fine 9 cm apart) from feet end to end (toes on
- * toes 20 cm apart). Every figure passes it, so it can replace the
- * authoring check. Provisional.
+/*
+ * The partners' feet mustn't overlap by more than PARTNER_FEET_TOLERANCE
+ * (each foot drawn as its footprint, pointing the way the foot points;
+ * footprintGap). The authoring check applies the same rule at every
+ * sixteenth of a beat and every step's end, through linear playback; this
+ * samples every figure more finely, every 1/128 beat, linear and eased.
  */
-const PARTNER_FEET_TOLERANCE = 0.005;
 
 /** The closest a lead footprint and a follow footprint come, through
  *  linear and eased playback every 1/128 beat, where, and which feet. */

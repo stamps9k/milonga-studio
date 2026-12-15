@@ -78,7 +78,7 @@ export {
 export {
   HOLD_TOLERANCE,
   HOLD_FACING_TOLERANCE,
-  PARTNER_FOOT_CLEARANCE,
+  PARTNER_FEET_TOLERANCE,
 } from "./authoring/checks.mts";
 export {
   AUTO_PATH_CLEARANCE,
