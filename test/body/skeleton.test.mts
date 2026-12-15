@@ -653,7 +653,7 @@ test("solvePartnerSkeleton: a chest turn turns the chest, shoulders and arms fro
   assertBoneLengths(after);
 });
 
-test("solvePartnerSkeleton: a lean tips everything above the hips about the hip joint", () => {
+test("solvePartnerSkeleton: a lean back tips the upper body about the hip joint, and a sway bends it at the waist and ribs", () => {
   const upright = lead([-0.1, 0], [0.1, 0], 0.5);
   const before = solvePartnerSkeleton(upright, LEAD, "lead");
   const back = solvePartnerSkeleton(
@@ -679,14 +679,29 @@ test("solvePartnerSkeleton: a lean tips everything above the hips about the hip 
   close(above(back).y, -height * Math.sin((15 * Math.PI) / 180), 1e-9);
   close(above(back).z, height * Math.cos((15 * Math.PI) / 180), 1e-9);
   close(above(back).x, 0);
-  // Leaning right moves it to +x instead.
+  // Swaying right 10° bends the upper body to +x, half at the waist (the
+  // spine joint) and half through the ribs (the chest joint): the hips,
+  // legs and the spine joint stay put, the chest tips 5° from the waist
+  // and above it the neck line is 10° from upright.
   const right = solvePartnerSkeleton(
     { ...upright, lean: { forward: 0, right: 10 } },
     LEAD,
     "lead",
   );
-  close(above(right).x, height * Math.sin((10 * Math.PI) / 180), 1e-9);
-  close(above(right).y, 0);
+  for (const joint of ["hips", "spine", "leftUpperLeg", "rightFoot"] as const)
+    assert.ok(gap(right.joints[joint], before.joints[joint]) < 1e-9);
+  const tilt = (from: Point3D, to: Point3D) =>
+    (Math.atan2(to.x - from.x, to.z - from.z) * 180) / Math.PI;
+  close(tilt(right.joints.spine, right.joints.chest), 5, 1e-9);
+  close(tilt(right.joints.chest, right.joints.neck), 10, 1e-9);
+  close(right.joints.head.y - right.joints.hips.y, 0);
+  assert.ok(right.joints.head.x > 0);
+  // Less of the head's sideways travel than a tip about the hips would
+  // give: the bend starts higher up.
+  assert.ok(
+    right.joints.head.x - right.joints.hips.x <
+      height * Math.sin((10 * Math.PI) / 180),
+  );
   assertBoneLengths(back);
   assertBoneLengths(right);
 });

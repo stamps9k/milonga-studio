@@ -205,12 +205,13 @@ export interface DanceStep {
   chestTurn?: number;
 
   /** How far the upper body leans from upright at the end of this step,
-   *  from the hips, in degrees (UpperBodyLean: forward along the way the
-   *  chest faces, right to its right; each at most MAX_LEAN either way).
+   *  in degrees (UpperBodyLean: forward from the hips along the way the
+   *  chest faces, right a sway to its right, bending at the waist and
+   *  ribs; each at most MAX_LEAN either way).
    *  Changes steadily over the step from where the previous step left
    *  it, like chestTurn; left out means upright, so the upper body
    *  comes back upright over a step that leaves it out. For the follow
-   *  leaning back in a contra check, and later for sway. */
+   *  leaning back in a contra check, and for sway. */
   lean?: UpperBodyLean;
 
   /** How the head is turned and tipped on the neck at the end of this

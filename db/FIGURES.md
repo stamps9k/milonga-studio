@@ -427,9 +427,12 @@ they say otherwise:
 }
 ```
 
-`"lean"` tips everything above the hips from upright, in degrees: `forward`
-towards the way the chest faces (negative leans back) and `right` to its
-right (negative leans left), each at most 30 either way. Like `"chest"` it
+`"lean"` shapes the upper body from upright, in degrees: `forward` tips
+everything above the hips towards the way the chest faces (negative leans
+back), and `right` is sway, bending the upper body to the chest's right
+(negative: left) half at the waist and half through the ribs while the hips
+stay square over the legs. Each is at most 30 either way; a strong sway (the
+Oversway, the follow in a contra check) is about 15. Like `"chest"` it
 gives the lean at the end of the step, changes steadily over it, comes back
 upright over the next step that leaves it out, goes on a step that takes
 weight or an `"in place"` step without weight, and sits inside a partner
