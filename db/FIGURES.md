@@ -242,8 +242,8 @@ way (a walk forward or back, or a diagonal that goes past it), it curves in to
 pass close beside it, about 10 cm centre to centre, as feet brush past each
 other. It keeps a centimetre between the feet's outlines, so feet pointing
 different ways pass a little wider. It comes in only as far as the partner's
-feet allow, so a lead's right
-foot walking between the follow's feet stays nearly straight. Side steps and
+feet allow, keeping a centimetre between its outline and theirs too, so a
+lead's right foot walking between the follow's feet stays nearly straight. Side steps and
 closes go straight. Use `"path"` for a foot that should go round the front or
 the back instead, or `"around the standing foot"` when the dancer turns so far
 on the step that the foot has to come round to the other side of the standing
