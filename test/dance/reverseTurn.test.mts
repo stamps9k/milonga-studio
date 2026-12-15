@@ -72,15 +72,15 @@ test("spin turn finish: the spin turn ends exactly where Reverse Turn (4–6) st
   );
 });
 
-test("Reverse Turn (4–6): a quarter turn left, mostly on a long count-2 stride, then a big close", () => {
+test("Reverse Turn (4–6): 3/8 left, mostly on a long count-2 stride, then a full close", () => {
   const facing = (beat: number) => poseAtBeat(reverse, beat).lead.orientation;
   const close = (a: number, b: number) =>
     assert.ok(Math.abs(a - b) < 1e-6, `${a} != ${b}`);
-  // 15°, then 60°, then 15°: finishing facing left of where he started.
+  // 15°, then 90°, then 30°: the book's 3/8 to the left.
   close(facing(1), 345);
-  close(facing(2), 285);
-  close(facing(3), 270);
-  close(poseAtBeat(reverse, 3).follow.orientation, 90);
+  close(facing(2), 255);
+  close(facing(3), 225);
+  close(poseAtBeat(reverse, 3).follow.orientation, 45);
   // Count 1: the body turns while the right foot keeps pointing along
   // the line it stepped back on.
   const one = poseAtBeat(reverse, 1).lead;

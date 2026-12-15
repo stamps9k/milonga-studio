@@ -4,13 +4,13 @@
   "style": "waltz",
   "time": "3/4",
   "start": "spin turn finish",
-  "notes": "Owner's description: from where the Underturned Natural Spin Turn (4–6) ends (\"spin turn finish\"), the lead goes straight back on his right, takes a long side step on his left that does most of the turn, then closes, a quarter turn to the left in all, ending in closed hold. Named after the book's 4–6 of the Reverse Turn (the book turns 3/8). Turns 15°, 60° and 15°. The follow's count 1 angles slightly to her left to clear his left foot (she starts slightly to his left); his count-2 foot goes \"around the standing foot\" to get past his right.",
+  "notes": "Book's 4–6 of the Reverse Turn, 3/8 to the left (owner, 2026-12-15), from where the Underturned Natural Spin Turn (4–6) ends (\"spin turn finish\"): the lead goes straight back on his right, takes a full side step on his left that does most of the turn, then closes fully, ending in closed hold. Turns 15°, 90° and 30°. Provisional: step sizes, the turn split and her routes. The follow's count 1 angles slightly to her left to clear his left foot; his count-2 foot goes \"around the standing foot\" to get past his right.",
   "steps": [
     {
       "beat": 1,
       "lead": {
         "go": {
-          "forward": -0.5,
+          "forward": -0.47,
           "right": 0
         },
         "foot": "R",
@@ -27,8 +27,8 @@
       "beat": 1,
       "follow": {
         "go": {
-          "forward": 0.5,
-          "right": -0.15
+          "forward": 0.529999999999,
+          "right": -0.141961524227
         },
         "foot": "L",
         "turn": {
@@ -44,12 +44,12 @@
       "beat": 2,
       "lead": {
         "go": {
-          "forward": -0.5812,
-          "right": 0.3075
+          "forward": -0.481266392359,
+          "right": 0.490654788267
         },
         "foot": "L",
         "turn": {
-          "left": "1/6"
+          "left": "1/4"
         },
         "label": "side, turning",
         "path": "around the standing foot"
@@ -59,16 +59,19 @@
       "beat": 2,
       "follow": {
         "go": {
-          "forward": 0.79236771830166,
-          "right": 0.08200993023983
+          "forward": 1.005951770942,
+          "right": -0.06522312252
         },
         "foot": "R",
         "turn": {
-          "left": "1/6"
+          "left": "1/4"
         },
         "label": "side, turning",
         "path": "around the front",
-        "pathSetOff": 5
+        "pathSetOff": 26,
+        "bodyOffset": {
+          "right": -0.06
+        }
       }
     },
     {
@@ -77,7 +80,7 @@
         "go": "close",
         "foot": "R",
         "turn": {
-          "left": "1/24"
+          "left": "1/12"
         },
         "label": "close"
       }
@@ -88,7 +91,7 @@
         "go": "close",
         "foot": "L",
         "turn": {
-          "left": "1/24"
+          "left": "1/12"
         },
         "label": "close"
       }
@@ -97,13 +100,13 @@
   "expectBeats": 3,
   "expectEnd": {
     "stance": "closed",
-    "moved": {
-      "forward": -0.5409,
-      "right": 0.3237
-    },
+    "leadStandingOn": "R",
     "turned": {
-      "left": "1/4"
+      "left": "3/8"
     },
-    "leadStandingOn": "R"
+    "moved": {
+      "right": 0.403753353182,
+      "forward": -0.425975859697
+    }
   }
 }
