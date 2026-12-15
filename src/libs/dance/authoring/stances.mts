@@ -202,7 +202,7 @@ export const PROMENADE_SIDE_STEP = 0.4;
 
 /** In "promenade apart", how far apart the feet are across the dancer's
  *  facing: the chassé closes to 0.1 rather than STANCE_WIDTH so the
- *  partners' inner feet stay PARTNER_FOOT_CLEARANCE apart. */
+ *  partners' inner feet stay clear of each other. */
 export const PROMENADE_CLOSE_WIDTH = 0.1;
 
 /** In "promenade apart", how far each partner has moved out from the

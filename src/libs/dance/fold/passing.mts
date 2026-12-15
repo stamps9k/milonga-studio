@@ -174,8 +174,8 @@ type Passing = { point: Point2D; at: number };
 
 /**
  * How far a passing foot keeps from the partner's feet that stand still
- * during its step, centre to centre, in metres: the same 10 cm the
- * figure checks ask for (PARTNER_FOOT_CLEARANCE in authoring.mts).
+ * during its step, centre to centre, in metres: a little over a foot's
+ * width, so feet side by side don't overlap.
  */
 const PASSING_PARTNER_CLEARANCE = 0.1;
 

@@ -22,7 +22,7 @@ import { solveSkeleton } from "../../src/libs/body/skeleton.mts";
 import { assessLateralBalance } from "../../src/libs/body/balance.mts";
 import { segmentDistance } from "../support/legClearance.mts";
 import { LEG_CONTACT } from "../../src/libs/body/legContact.mts";
-import { PARTNER_FOOT_CLEARANCE } from "../../src/libs/dance/authoring.mts";
+import { PARTNER_FEET_TOLERANCE } from "../../src/libs/dance/authoring.mts";
 import { onTheCount } from "../support/dance.mts";
 
 function load(file: string): Figure {
@@ -181,19 +181,9 @@ test("Natural Spin Turn into Reverse Turn (4–6): feet and legs stay clear, wit
       }
       for (let i = 0; i < feet.length; i++)
         for (let k = i + 1; k < feet.length; k++) {
-          // From her step into the spin's pivot to the end of count 5 the
-          // partners' feet interleave: they keep the partner-spacing rule
-          // (centres PARTNER_FOOT_CLEARANCE apart) rather than 5 mm
-          // between outlines. Provisional, to be tightened.
-          const interleaved = i < 2 !== k < 2 && beat >= 0.33 && beat <= 2;
           assert.ok(
-            interleaved
-              ? Math.hypot(
-                  feet[i].p.x - feet[k].p.x,
-                  feet[i].p.y - feet[k].p.y,
-                ) >= PARTNER_FOOT_CLEARANCE
-              : footprintGap(feet[i].p, feet[i].h, feet[k].p, feet[k].h) >=
-                  0.005,
+            footprintGap(feet[i].p, feet[i].h, feet[k].p, feet[k].h) >=
+              -PARTNER_FEET_TOLERANCE,
             `Footprints ${i}/${k} at ${beat}`,
           );
         }

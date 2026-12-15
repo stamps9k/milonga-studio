@@ -314,9 +314,8 @@ the owner before building more on top of them.
   `test/dance/partnerFeet.test.mts` samples every figure, linear and
   eased, and compares each lead footprint with each follow footprint
   (`footprintGap`), so feet may touch side by side or interlocked but
-  not stand on each other. It catches what the authoring check's 10 cm
-  between the feet's middles misses, feet end to end. Every figure
-  passes it, so it can replace the authoring check.
+  not stand on each other. The authoring check (`checkFeet`) applies
+  the same rule, sampled less finely.
 - A foot belongs to its step while it travels, not only over the count:
   `footTravelSpans` (`fold/playback.mts`) gives each step's foot travel,
   early set-off, early arrival and a step back leading or forward
@@ -657,14 +656,14 @@ the owner before building more on top of them.
   step is marked `cross: true` or the figure starts crossed; while the
   feet are crossed the foot in front stays in front, so legs never pass
   through each other (added 2026-11-17, part of the "crossed feet"
-  check); and no lead foot comes within `PARTNER_FOOT_CLEARANCE` (10 cm, a
-  judgement call: just over a foot's width, so his foot can pass beside
-  hers in the offset hold; it was 15 cm before the offset) of a follow
-  foot; and ("own feet", added 2026-11-17) neither dancer's own two feet,
-  drawn as footprints (`FOOTPRINT_LENGTH` 26 cm by `FOOTPRINT_WIDTH` 9 cm,
-  rounded strips along the way each foot points; `footprintGap` in
+  check); and ("own feet", added 2026-11-17) neither dancer's own two
+  feet, drawn as footprints (`FOOTPRINT_LENGTH` 26 cm by `FOOTPRINT_WIDTH`
+  9 cm, rounded strips along the way each foot points; `footprintGap` in
   `fold.mts`), overlap by more than a few millimetres, except while
-  crossed on purpose by a `cross` step. The crossed-feet check compares
+  crossed on purpose by a `cross` step; and ("partner spacing") no lead
+  footprint overlaps a follow footprint by more than
+  `PARTNER_FEET_TOLERANCE` (5 mm, provisional), so feet may pass side by
+  side or interlock but not stand toe to toe. The crossed-feet check compares
   only the feet's middles, so before this a foot could land on the other
   or swing its toes into it unnoticed (the forward box halves did).
   No figure in `db/figures/` opts out with `skipChecks`, and a catalogue
