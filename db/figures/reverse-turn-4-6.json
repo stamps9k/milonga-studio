@@ -67,7 +67,8 @@
           "left": "1/6"
         },
         "label": "side, turning",
-        "path": "auto"
+        "path": "around the front",
+        "pathSetOff": 5
       }
     },
     {

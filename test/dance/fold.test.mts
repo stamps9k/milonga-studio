@@ -1180,18 +1180,27 @@ test("poseAtBeat and trails: a walking foot curves in past the standing foot and
 
 test("poseAtBeat: a passing foot comes in only as far as the partner's standing feet allow", () => {
   // The follow's right foot stands at (-0.02, 0.6), on the passing
-  // route: drawing the lead's foot all the way in would take it within
-  // 10 cm of hers, so it comes in less, and keeps 10 cm from it.
+  // route: drawing the lead's foot all the way in would take its outline
+  // onto hers, so it comes in less, and keeps a centimetre between their
+  // outlines.
   const figure = walkPastFigure([
     [0.2, 1.6],
     [-0.02, 0.6],
   ]);
   let closestToHer = Infinity;
   for (let beat = 0; beat <= 1; beat += 1 / 64) {
-    const { x, y } = poseAtBeat(figure, beat).lead.right.position;
-    closestToHer = Math.min(closestToHer, Math.hypot(x + 0.02, y - 0.6));
+    const pose = poseAtBeat(figure, beat);
+    closestToHer = Math.min(
+      closestToHer,
+      footprintGap(
+        pose.lead.right.position,
+        footHeading(pose.lead, "right"),
+        pose.follow.right.position,
+        footHeading(pose.follow, "right"),
+      ),
+    );
   }
-  assert.ok(closestToHer >= 0.1 - 1e-9, `closest ${closestToHer}`);
+  assert.ok(closestToHer >= 0.01 - 1e-9, `closest ${closestToHer}`);
   const midway = poseAtBeat(figure, 0.5).lead.right.position;
   assert.ok(midway.x > 0 && midway.x < 0.1, `midway x ${midway.x}`);
 });

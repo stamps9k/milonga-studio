@@ -30,6 +30,7 @@ import {
   DEFAULT_TANGO_TIMING,
   otherFootTravelling,
   standingShare,
+  stepTurnProgress,
   standingSwivelPoint,
   standingSwivelShift,
   swivelShift,
@@ -173,13 +174,6 @@ export function passingPoint(
 type Passing = { point: Point2D; at: number };
 
 /**
- * How far a passing foot keeps from the partner's feet that stand still
- * during its step, centre to centre, in metres: a little over a foot's
- * width, so feet side by side don't overlap.
- */
-const PASSING_PARTNER_CLEARANCE = 0.1;
-
-/**
  * Where a foot is after covering `progress` (0..1) of a step: along its
  * movement, except that a straight step that passes the standing foot
  * curves in past it (`passing`, from stepPassings), reaching the
@@ -243,13 +237,6 @@ export function stepPointAt(
   return movementPointAt(start, headingBefore, movement, progress);
 }
 
-/** The minimum distance from `point` to any of `others`. */
-function nearest(point: Point2D, others: readonly Point2D[]): number {
-  return Math.min(
-    ...others.map((other) => Math.hypot(point.x - other.x, point.y - other.y)),
-  );
-}
-
 const passingCache = new WeakMap<
   Figure,
   Map<string, Map<DanceStep, Passing | undefined>>
@@ -263,11 +250,12 @@ const passingCache = new WeakMap<
  * partner's feet allow: in the offset hold the lead's right foot walks
  * between the follow's feet, about 10 cm from each, so drawing his
  * foot in towards his left would take it onto hers. The pull towards
- * the standing foot is reduced, in tenths, until the curve keeps
- * PASSING_PARTNER_CLEARANCE from every partner foot that stands still
- * for the whole step, and keeps its outline PASSING_FOOT_CLEARANCE from
- * every partner foot that moves meanwhile, where that foot is at the
- * same moment (both feet on their footTravelSpans; the partner's foot
+ * the standing foot is reduced, in tenths, until the curve's outline
+ * keeps PASSING_FOOT_CLEARANCE from every partner foot that stands still
+ * for the whole step (footprintGap, where that foot is and the way it
+ * points as its partner's body turns: standingAt), and from every
+ * partner foot that moves meanwhile, where that foot is at the same
+ * moment (both feet on their footTravelSpans; the partner's foot
  * on its plain route, without a passing curve of its own). So a foot
  * walking in past its standing foot doesn't run into the partner's
  * foot as it moves out of the way (the Back Corté: her right comes
@@ -300,6 +288,9 @@ export function stepPassings(
   // directions), for keeping the passing foot's outline off the
   // standing foot's.
   const directionsBefore = new Map<DanceStep, Record<Foot, number>>();
+  // Which way each foot of the step's partner points once the step is
+  // over, for the partner's feet standing still during another step.
+  const directionsAfter = new Map<DanceStep, Record<Foot, number>>();
   // How far a standing foot moved as it swivelled about its ball or heel
   // during a step (DanceStep.swivel), counted once that step is over.
   const swivelled: {
@@ -391,6 +382,7 @@ export function stepPassings(
         );
       }
       restAfter.set(step, positions[step.partner][step.foot]);
+      directionsAfter.set(step, { ...directions[step.partner] });
       if (!free) orientations[step.partner] = step.orientation;
     }
   }
@@ -415,6 +407,73 @@ export function stepPassings(
       )
         position = addPoints(position, turn.shift);
     return position;
+  };
+
+  // Which way a foot points at `beat`: as the last of its partner's steps
+  // finished by then left it.
+  const headingAt = (partner: Partner, foot: Foot, beat: number): number => {
+    let heading = footHeading(figure.startPose[partner], foot);
+    for (const step of ordered) {
+      if (step.partner !== partner) continue;
+      if (endOf(step) > beat + 1e-9) break;
+      heading = directionsAfter.get(step)![foot];
+    }
+    return heading;
+  };
+
+  // Where a foot that doesn't travel is at `beat`, and which way it
+  // points: as headingAt and restAt have it, turned so far with its
+  // body (and moved round its swivel point) where a step of its
+  // partner's on the other foot is under way.
+  const standingAt = (
+    partner: Partner,
+    foot: Foot,
+    beat: number,
+  ): { point: Point2D; heading: number } => {
+    const under = ordered.find(
+      (other) =>
+        other.partner === partner &&
+        other.foot !== foot &&
+        !isFreeFootFollow(other, figure.steps) &&
+        startOf(other) <= beat + 1e-9 &&
+        endOf(other) > beat + 1e-9,
+    );
+    if (!under)
+      return {
+        point: restAt(partner, foot, beat),
+        heading: headingAt(partner, foot, beat),
+      };
+    const progress = stepTurnProgress(
+      figure.style,
+      beat - startOf(under),
+      under.duration,
+      timing,
+    );
+    const bodyBefore = orientationBefore.get(under)!;
+    const direction = directionsBefore.get(under)![foot];
+    const point = restAt(partner, foot, startOf(under));
+    return {
+      point: under.twist
+        ? point
+        : addPoints(
+            point,
+            standingSwivelShift(
+              standingSwivelPoint(under),
+              direction,
+              bodyBefore,
+              under.orientation,
+              Math.min(progress, standingShare(under, figure.steps)),
+            ),
+          ),
+      heading: standingFootDirection(
+        under,
+        figure.steps,
+        direction,
+        bodyBefore,
+        lerpAngleDegrees(bodyBefore, under.orientation, progress),
+        progress,
+      ),
+    };
   };
 
   // When each step's foot travels, to match the partner's moving feet in
@@ -461,7 +520,12 @@ export function stepPassings(
             startOf(moving) < endOf(step) - 1e-9 &&
             endOf(moving) > startOf(step) + 1e-9,
         ),
-    ).map((foot) => restAt(partner, foot, startOf(step)));
+    ).map(
+      // From where it rests as this step starts: before then (a step
+      // back leading sets off early) it may still be arriving.
+      (foot) => (beat: number) =>
+        standingAt(partner, foot, Math.max(beat, startOf(step))),
+    );
     // The partner's feet that do move while this step's foot travels,
     // each where its own step has it at the same moment (both on their
     // footTravelSpans, so a step back leading or forward following is
@@ -533,39 +597,26 @@ export function stepPassings(
       };
       let clear = true;
       for (let i = 1; i < ARC_TRAIL_SAMPLES * 2 && clear; i++) {
+        const u = i / (ARC_TRAIL_SAMPLES * 2);
         const point = stepPointAt(
           start,
           orientationBefore.get(step)!,
           step.movement,
-          i / (ARC_TRAIL_SAMPLES * 2),
+          u,
           candidate,
         );
-        if (
-          still.length > 0 &&
-          nearest(point, still) < PASSING_PARTNER_CLEARANCE - 1e-9
-        ) {
-          clear = false;
-        }
-        // Nor onto the partner's moving feet, where they are then.
-        const beat =
-          ours.from + (i / (ARC_TRAIL_SAMPLES * 2)) * (ours.to - ours.from);
-        for (const at of movingPartner) {
-          const there = at(beat);
+        // Not onto the partner's feet: those standing still and those
+        // moving, where they are at the same moment.
+        const beat = ours.from + u * (ours.to - ours.from);
+        for (const foot of [...still, ...movingPartner].map((at) => at(beat)))
           if (
-            footprintGap(
-              point,
-              movingHeading(i / (ARC_TRAIL_SAMPLES * 2)),
-              there.point,
-              there.heading,
-            ) <
+            footprintGap(point, movingHeading(u), foot.point, foot.heading) <
             PASSING_FOOT_CLEARANCE - 1e-9
           )
             clear = false;
-        }
         // Nor so close that the feet's outlines come within
         // PASSING_FOOT_CLEARANCE of each other: feet pointing different
         // ways (in a turn) pass a little wider than parallel ones.
-        const u = i / (ARC_TRAIL_SAMPLES * 2);
         if (
           footprintGap(point, movingHeading(u), standing, standingHeading(u)) <
           PASSING_FOOT_CLEARANCE - 1e-9
