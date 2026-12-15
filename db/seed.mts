@@ -361,15 +361,14 @@ const SAMPLE_DANCES: {
       "Promenade Walk and Close",
       "Underturned Natural Spin Turn (4–6)",
       "Reverse Turn (4–6)",
-      "Reverse Box Turn (forward half)",
-      "Reverse Box Turn (backward half)",
+      "Reverse Turn",
       "Contra Check",
       "Contra Check Recovery (Promenade)",
     ],
     dance: "Waltz Routine 1",
     tempo: 87,
     notes:
-      "The owner's class waltz as studied so far: 17 figures, 51 counts. Box Turn, RF Closed Change, Reverse Box Turn, Whisk, Promenade Chassé, Open Natural Turn, Outside Change into promenade, Weave, Promenade Walk and Close, the underturned spin turn, Reverse Turn (4–6), Reverse Box Turn, then Contra Check and recovery into promenade.",
+      "The owner's class waltz as studied so far: 16 figures, 51 counts. Box Turn, RF Closed Change, Reverse Box Turn, Whisk, Promenade Chassé, Open Natural Turn, Outside Change into promenade, Weave, Promenade Walk and Close, the underturned spin turn, Reverse Turn (4–6), the full Reverse Turn, then Contra Check and recovery into promenade.",
   },
   {
     sequence: "Tango Routine 1",
