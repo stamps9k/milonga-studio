@@ -1,0 +1,131 @@
+{
+  "$schema": "../figure.schema.json",
+  "name": "Chassé from Promenade Position",
+  "style": "waltz",
+  "time": "3/4",
+  "start": "promenade apart",
+  "steps": [
+    {
+      "beat": 1,
+      "lead": {
+        "go": {
+          "forward": 0.46484,
+          "right": -0.36564
+        },
+        "foot": "R",
+        "rise": 0.02,
+        "riseTiming": "late",
+        "footwork": "HT",
+        "label": "forward and across in promenade",
+        "cross": true
+      },
+      "follow": {
+        "go": {
+          "forward": 0.44672,
+          "right": 0.38803
+        },
+        "foot": "L",
+        "rise": 0.02,
+        "riseTiming": "late",
+        "footwork": "HT",
+        "label": "forward and across in promenade",
+        "cross": true
+      }
+    },
+    {
+      "beat": 2,
+      "lead": {
+        "go": {
+          "forward": 0.36006,
+          "right": -0.32888
+        },
+        "foot": "L",
+        "rise": 0.06,
+        "footwork": "T",
+        "label": "side and slightly forward",
+        "cross": true
+      },
+      "follow": {
+        "go": {
+          "forward": 0.53952,
+          "right": 0.4599
+        },
+        "foot": "R",
+        "turn": {
+          "left": "1/16"
+        },
+        "rise": 0.06,
+        "footwork": "T",
+        "label": "side, turning to face",
+        "cross": true
+      },
+      "hold": "transition"
+    },
+    {
+      "beat": 2.5,
+      "lead": {
+        "go": "close",
+        "foot": "R",
+        "rise": 0.1,
+        "footwork": "T",
+        "label": "close"
+      },
+      "follow": {
+        "go": "close",
+        "foot": "L",
+        "turn": {
+          "left": "1/8"
+        },
+        "rise": 0.1,
+        "footwork": "T",
+        "label": "close"
+      }
+    },
+    {
+      "beat": 3,
+      "lead": {
+        "go": {
+          "forward": 0.25935,
+          "right": -0.25478
+        },
+        "foot": "L",
+        "rise": 0,
+        "riseTiming": "late",
+        "footwork": "TH",
+        "label": "side and slightly forward"
+      },
+      "follow": {
+        "go": {
+          "forward": -0.15194,
+          "right": 0.37247
+        },
+        "foot": "R",
+        "turn": {
+          "left": "1/16"
+        },
+        "rise": 0,
+        "riseTiming": "late",
+        "footwork": "TH",
+        "label": "side and slightly back, facing"
+      }
+    }
+  ],
+  "expectBeats": 3,
+  "notes": "Book Chassé from Promenade Position (International waltz), danced after Contra Check Recovery (Promenade) (owner, 2026-12-15). Lead: right foot forward and across in promenade, left to side and slightly forward, right closes on the half beat, left to side and slightly forward; no turn. The follow turns 1/4 to the left to face him and they end in closed hold, his feet apart. Timing 1, 2 & 3 with book rise and footwork. Provisional: step sizes and her turn split (1/16, 1/8, 1/16).",
+  "expectEnd": {
+    "feet": {
+      "lead": {
+        "L": [-0.8507, 0.0253],
+        "R": [-0.3457, 0.1635]
+      },
+      "follow": {
+        "L": [-0.4219, 0.5617],
+        "R": [-1.009, 0.483]
+      }
+    },
+    "facing": {
+      "lead": 315,
+      "follow": 135
+    }
+  }
+}
