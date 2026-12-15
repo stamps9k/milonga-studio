@@ -27,10 +27,6 @@ const MAX_SECOND_FOOT_SLIDE = 0.02;
 const STILL = 1e-4;
 const SAMPLE = 1 / 128;
 
-// Figures still sliding both feet at once, each to be refitted in its own
-// PR, which takes it off this list. The last refit removes the list.
-const NOT_YET = new Set(["Natural Twist Turn"]);
-
 // Moments where a dancer deliberately moves both feet at once (owner's
 // decision), as local beats, with how far the foot moving less may
 // travel there.
@@ -128,13 +124,6 @@ test("figures: a dancer slides one foot at a time", async (t) => {
       for (const easing of [false, true]) {
         const worst = worstDoubleSlide(figure, easing);
         const passes = worst.distance <= worst.max;
-        if (NOT_YET.has(figure.name)) {
-          assert.ok(
-            !passes || easing,
-            `${figure.name} now slides one foot at a time: take it off NOT_YET`,
-          );
-          continue;
-        }
         assert.ok(
           passes,
           `${worst.partner}'s feet both slide at once around beat ${worst.beat.toFixed(3)}` +
