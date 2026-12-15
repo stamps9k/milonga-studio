@@ -37,14 +37,13 @@ export interface FootState {
 }
 
 /**
- * How far the upper body leans from upright, from the hips, in degrees:
- * `forward` towards the way the chest faces (negative leans back), and
- * `right` to the chest's right (negative leans left, as in sway). The
- * hips, legs and feet stay where they are; everything above the hips
- * tips about the hip joints (body/skeleton.mts). Leaning forward and
- * sideways together tips about the axis between the two, by the
- * combined angle (UpperBodyLean is a rotation vector, not two turns one
- * after the other).
+ * How far the upper body leans from upright, in degrees: `forward` tips
+ * everything above the hips about the hip joints towards the way the
+ * chest faces (negative leans back), and `right` is sway, bending the
+ * upper body to the chest's right (negative: left) at the waist and
+ * through the ribs, with the hips staying square over the legs
+ * (leanUpperBody in body/skeleton.mts). The hips, legs and feet stay
+ * where they are; the sway is drawn first, then the forward tip.
  */
 export interface UpperBodyLean {
   forward: number;

@@ -482,19 +482,24 @@ the owner before building more on top of them.
   round the lead in a twist turn with her chest towards him (90°, from the
   owner's reference video; the book gives no hip-to-chest angle).
 - A step's `lean` (`UpperBodyLean`, provisional, at most `MAX_LEAN` 30°
-  either way on each axis) tips everything above the hips from upright, in
-  degrees forward along the chest's facing and to its right, changing over
+  either way on each axis) shapes the upper body from upright, in degrees
+  forward along the chest's facing and to its right (sway), changing over
   the step and back upright over the next step that leaves it out, with the
   same step and end-of-figure rules as `chestTurn`; poses and steps store
   it as `lean_forward`/`lean_right`, and `assessJoin` reports a difference
   beyond `JOIN_LEAN_TOLERANCE` (3°) as a `lean-change`. The body solver
-  rotates the spine, chest, head and arms about the hip joint
-  (`leanUpperBody`), after the chest turn, and the character model tips its
-  lower spine the same way. The 2D view is top-down and doesn't show it.
-  For the follow's lean back in a contra check, and for sway. Leaning
-  forward and sideways together is one turn about the axis between them by
-  their combined angle. The balance check measures the pelvis and legs, so
-  it doesn't count a lean.
+  (`leanUpperBody`, after the chest turn) bends the sway sideways at the
+  waist and through the ribs, half about the spine joint and half about the
+  chest joint (`SWAY_WAIST_SHARE`), so the pelvis stays square over the
+  legs and the hips don't break (owner, 2026-12-15: sway bends at the waist
+  and ribs, breaking at the hips as little as possible; provisional split),
+  then tips everything above the hips forward or back about the hip joint.
+  The character model bends its spine and chest bones the same way. The 2D
+  view is top-down and doesn't show it. For the follow's lean back in a
+  contra check, and for sway (the Oversway, a contra check; a strong sway is
+  about 15°). The balance check measures the pelvis and legs, so it doesn't
+  count a lean; a sway that moves the hips sideways is the step's body
+  offset.
 - A step's `head` (`HeadPose`, provisional, at most `MAX_HEAD_TURN` 90°
   turned and `MAX_HEAD_TILT` 30° tilted either way) turns the head from the
   chest's facing and tips it forward or back on the neck, with the same

@@ -51,8 +51,9 @@ import type { Point3D } from "./vector3.mts";
  *   that where the partners' shoulders come close (promenade) the upper
  *   bodies tilt apart (openUpperBodies, in solveSkeleton), and where the
  *   follow comes level with the lead's right side his upper body turns
- *   towards her (upperBodyTurn, in solveSkeleton); no sway yet, since
- *   the model can't describe it;
+ *   towards her (upperBodyTurn, in solveSkeleton), and the pose's lean
+ *   bends the upper body sideways at the waist and ribs (sway) and tips
+ *   it forward or back from the hips (leanUpperBody);
  * - the arms take hold of the partner (connectHold, in solveSkeleton):
  *   the joined hands meet out beyond the couple, the lead's right hand
  *   is on the follow's left shoulder blade, his arm wrapping round her
@@ -609,8 +610,9 @@ export function solvePartnerSkeleton(
   const rightArm = arm("right");
 
   // The chest and everything above it turned from the hips by the pose's
-  // chestTurn, about the vertical through the chest, then tipped from
-  // the hips by its lean.
+  // chestTurn, about the vertical through the chest, then bent sideways
+  // at the waist and ribs and tipped forward or back from the hips by
+  // its lean.
   return leanUpperBody(
     turnUpperBody(
       {
@@ -1103,49 +1105,81 @@ export function headFrame(skeleton: PartnerSkeleton): {
 /** The joints that tip with a lean: everything above the hips. */
 const LEANING: readonly JointName[] = ["spine", ...TURNING];
 
+/** The joints a sway bends at the waist: everything above the spine. */
+const ABOVE_WAIST: readonly JointName[] = TURNING;
+
+/** The joints a sway bends through the ribs: everything above the chest. */
+const ABOVE_RIBS: readonly JointName[] = TURNING.filter(
+  (name) => name !== "chest",
+);
+
 /**
- * The skeleton with everything above the hips tipped about the hip
- * joint by `lean` (UpperBodyLean): forward towards chestFacing, right to
- * its right, as one turn by their combined angle about the horizontal
- * axis between them. The hips, legs and feet stay put; the arms go with
- * the shoulders, and connectHold then reaches the hands for the
+ * How much of a sideways lean (sway) bends at the waist (the spine
+ * joint); the rest bends through the ribs (the chest joint). The hips
+ * and the pelvis stay square over the legs. Provisional (owner,
+ * 2026-12-15: sway bends at the waist and ribs with the hips staying
+ * over the foot, breaking at the hips as little as possible).
+ */
+export const SWAY_WAIST_SHARE = 0.5;
+
+/**
+ * The skeleton with its upper body leant by `lean` (UpperBodyLean). The
+ * sideways part, sway, bends the spine to the chest's right (negative:
+ * left): SWAY_WAIST_SHARE of it at the waist, about the spine joint, and
+ * the rest through the ribs, about the chest joint, so the upper body
+ * curves over from the waist while the pelvis stays put and the hips
+ * don't break. The forward part then tips everything above the hips
+ * about the hip joint, forward towards chestFacing (negative: back, as
+ * in a contra check). The hips, legs and feet stay put; the arms go
+ * with the shoulders, and connectHold then reaches the hands for the
  * partner's from wherever the shoulders are. Rotating, rather than
  * sliding the shoulders over (as openUpperBodies does for a few
  * centimetres), keeps the spine and arms their length at the larger
- * angles a lean back takes.
+ * angles a lean takes.
  */
 function leanUpperBody(
   skeleton: PartnerSkeleton,
   lean: UpperBodyLean,
 ): PartnerSkeleton {
-  const degrees = Math.hypot(lean.forward, lean.right);
-  if (degrees === 0) return skeleton;
-  // Tipping the top of the spine towards `towards` (horizontal) turns it
-  // about up x towards, by the right-hand rule.
-  const towards = add(
-    scale(headingVector(skeleton.chestFacing), lean.forward),
-    scale(headingVector(skeleton.chestFacing + 90), lean.right),
-  );
-  const axis = normalize(vec(-towards.y, towards.x, 0));
-  if (!axis) return skeleton;
-  const radians = (degrees * Math.PI) / 180;
-  const pivot = skeleton.joints.hips;
-  const about = (point: Point3D) =>
-    add(pivot, rotateAbout(sub(point, pivot), axis, radians));
+  if (lean.forward === 0 && lean.right === 0) return skeleton;
   const joints = { ...skeleton.joints };
-  for (const name of LEANING) joints[name] = about(joints[name]);
+  let fingertips = { ...skeleton.fingertips };
+  let palms = { ...skeleton.palms };
+  // Tips the given joints (and the hands, which go with the arms) about
+  // `pivot` by `degrees` towards `towards` (horizontal): about
+  // up x towards, by the right-hand rule.
+  const tip = (
+    names: readonly JointName[],
+    pivot: Point3D,
+    towards: Point3D,
+    degrees: number,
+  ) => {
+    const axis = normalize(vec(-towards.y, towards.x, 0));
+    if (!axis || degrees === 0) return;
+    const radians = (degrees * Math.PI) / 180;
+    const about = (point: Point3D) =>
+      add(pivot, rotateAbout(sub(point, pivot), axis, radians));
+    for (const name of names) joints[name] = about(joints[name]);
+    fingertips = {
+      left: about(fingertips.left),
+      right: about(fingertips.right),
+    };
+    palms = {
+      left: rotateAbout(palms.left, axis, radians),
+      right: rotateAbout(palms.right, axis, radians),
+    };
+  };
+  const side = headingVector(skeleton.chestFacing + 90);
+  const sway = lean.right;
+  tip(ABOVE_WAIST, joints.spine, side, sway * SWAY_WAIST_SHARE);
+  tip(ABOVE_RIBS, joints.chest, side, sway * (1 - SWAY_WAIST_SHARE));
+  tip(LEANING, joints.hips, headingVector(skeleton.chestFacing), lean.forward);
   return {
     ...skeleton,
     joints,
     lean: { forward: lean.forward, right: lean.right },
-    fingertips: {
-      left: about(skeleton.fingertips.left),
-      right: about(skeleton.fingertips.right),
-    },
-    palms: {
-      left: rotateAbout(skeleton.palms.left, axis, radians),
-      right: rotateAbout(skeleton.palms.right, axis, radians),
-    },
+    fingertips,
+    palms,
   };
 }
 

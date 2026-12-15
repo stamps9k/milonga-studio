@@ -1,15 +1,9 @@
 import * as THREE from "three";
 
 import type { BodyProportions } from "../body/proportions.mts";
-import { headFrame } from "../body/skeleton.mts";
+import { headFrame, SWAY_WAIST_SHARE } from "../body/skeleton.mts";
 import type { PartnerSkeleton } from "../body/skeleton.mts";
-import {
-  add,
-  headingVector,
-  scale,
-  twoBoneJoint,
-  vec,
-} from "../body/vector3.mts";
+import { headingVector, twoBoneJoint, vec } from "../body/vector3.mts";
 import type { Point3D } from "../body/vector3.mts";
 import type { Foot, Partner } from "../dance/step.mts";
 import { toThree } from "./scene3d.mts";
@@ -379,27 +373,29 @@ export class CharacterRig {
       );
     }
 
-    // The lean: the whole spine tipped from just above the pelvis, as
-    // the skeleton tips everything above its hips (leanUpperBody), about
-    // the horizontal axis at right angles to the way it leans.
+    // The lean, as the skeleton draws it (leanUpperBody): the sideways
+    // part (sway) bent at the waist, the spine bone, and through the
+    // ribs, the chest bone, shared as SWAY_WAIST_SHARE says; then the forward part tipping the
+    // whole spine from just above the pelvis. Each about the horizontal
+    // axis at right angles to the way it leans.
     const { forward: ahead, right: aside } = skeleton.lean;
-    const leanDegrees = Math.hypot(ahead, aside);
-    if (leanDegrees > 0) {
-      const towards = add(
-        scale(headingVector(skeleton.chestFacing), ahead),
-        scale(headingVector(skeleton.chestFacing + 90), aside),
-      );
+    const tip = (bone: THREE.Object3D, towards: Point3D, degrees: number) => {
+      if (degrees === 0) return;
       const axis = new THREE.Vector3(
         ...toThree(vec(-towards.y, towards.x, 0)),
       ).normalize();
       turnWorld(
-        this.spine,
+        bone,
         new THREE.Quaternion().setFromAxisAngle(
           axis,
-          (leanDegrees * Math.PI) / 180,
+          (degrees * Math.PI) / 180,
         ),
       );
-    }
+    };
+    const side = headingVector(skeleton.chestFacing + 90);
+    tip(this.spine, side, aside * SWAY_WAIST_SHARE);
+    tip(this.chest, side, aside * (1 - SWAY_WAIST_SHARE));
+    tip(this.spine, headingVector(skeleton.chestFacing), ahead);
 
     // The head: from where the chest turn and the lean have carried it
     // (looking the way the chest faces, along the neck) to the way the

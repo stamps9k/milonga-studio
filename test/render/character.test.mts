@@ -5,7 +5,10 @@ import * as THREE from "three";
 import { stancePose } from "../../src/libs/dance/authoring.mts";
 import type { Pose } from "../../src/libs/dance/pose.mts";
 import { DEFAULT_PROPORTIONS } from "../../src/libs/body/proportions.mts";
-import { solveSkeleton } from "../../src/libs/body/skeleton.mts";
+import {
+  solveSkeleton,
+  SWAY_WAIST_SHARE,
+} from "../../src/libs/body/skeleton.mts";
 import type { Point3D } from "../../src/libs/body/vector3.mts";
 import { CharacterRig } from "../../src/libs/render/character.mts";
 import { toThree } from "../../src/libs/render/scene3d.mts";
@@ -262,7 +265,7 @@ test("CharacterRig: the top of the spine turns with the skeleton's chest", () =>
   assert.ok(Math.abs(difference - 30) < 1e-6, `turned ${difference} degrees`);
 });
 
-test("CharacterRig: the spine tips back from just above the pelvis with the skeleton's lean", () => {
+test("CharacterRig: the spine tips back from just above the pelvis with the skeleton's lean, and a sway bends spine and chest", () => {
   const pose = stancePose("closed", { lead: "right", follow: "left" });
   const skeleton = solveSkeleton(pose).lead;
   const spine = (lean: { forward: number; right: number }) => {
@@ -272,7 +275,7 @@ test("CharacterRig: the spine tips back from just above the pelvis with the skel
   };
   // The lead faces the line of dance (+y on the floor, -Z in Three.js).
   // Leaning back 20 degrees tips the spine 20 degrees from vertical,
-  // towards +Z, behind him; leaning right 20 degrees tips it towards +X.
+  // towards +Z, behind him.
   const upright = spine({ forward: 0, right: 0 });
   const back = spine({ forward: -20, right: 0 });
   const right = spine({ forward: 0, right: 20 });
@@ -284,7 +287,9 @@ test("CharacterRig: the spine tips back from just above the pelvis with the skel
     `back tilts ${tilt(back)} degrees`,
   );
   assert.ok(back.z > 0 && Math.abs(back.x) < 1e-9);
-  assert.ok(Math.abs(tilt(right) - 20) < 1e-6);
+  // A sway right of 20 degrees bends the spine bone 10 degrees (the
+  // waist's share) and the chest bone above it the rest.
+  assert.ok(Math.abs(tilt(right) - 20 * SWAY_WAIST_SHARE) < 1e-6);
   assert.ok(right.x > 0 && Math.abs(right.z) < 1e-9);
 });
 

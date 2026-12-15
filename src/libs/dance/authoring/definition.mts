@@ -237,9 +237,10 @@ export interface MoveOptions {
    *  Only on a step that takes weight; default: none. */
   chest?: Turn;
   /** How far the upper body leans from upright at the end of this step,
-   *  from the hips, in degrees (DanceStep.lean): `forward` towards the
-   *  way the chest faces (negative leans back), `right` to its right
-   *  (negative leans left). `{ "forward": -10 }` leans back 10°. Changes
+   *  in degrees (DanceStep.lean): `forward` tips it from the hips towards
+   *  the way the chest faces (negative leans back), and `right` sways it
+   *  to the chest's right (negative: left), bending at the waist and
+   *  ribs. `{ "forward": -10 }` leans back 10°. Changes
    *  steadily over the step and goes back upright on the next step that
    *  leaves it out. At most MAX_LEAN (30°) either way on each. Only on a
    *  step that takes weight, or an unweighted "in place" step that holds
