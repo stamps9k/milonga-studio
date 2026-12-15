@@ -67,40 +67,40 @@ function connection(actual: Pose, expected: Pose) {
 // The resolved endpoint: exactly closed hold, so closed-start figures join
 // with no gap. Pin all four feet, not just an equivalent closed stance or
 // rounded expectEnd.
-const originalEnd: Pose = {
+const closedEnd: Pose = {
   lead: {
     left: {
-      position: { x: -0.6290000000000002, y: 0.4169999999999995 },
+      position: { x: -0.5034819443608074, y: 0.6777751566666487 },
       weight: 0,
     },
     right: {
-      position: { x: -0.6290000000000003, y: 0.21699999999999936 },
+      position: { x: -0.6145959909647288, y: 0.5114812342061383 },
       weight: 1,
     },
-    orientation: 90,
+    orientation: 123.75,
     rise: 0,
   },
   follow: {
     left: {
-      position: { x: -0.229, y: 0.117 },
+      position: { x: -0.3375651693500579, y: 0.20610617977303958 },
       weight: 1,
     },
     right: {
-      position: { x: -0.229, y: 0.317 },
+      position: { x: -0.22645112274613738, y: 0.37240010223354886 },
       weight: 0,
     },
-    orientation: 270,
+    orientation: 303.75,
     rise: 0,
   },
 };
 
-test("Open Natural Turn: original entry/exit poses and count-2 landings are preserved", () => {
+test("Open Natural Turn: entry/exit poses and count-2 landings are pinned", () => {
   connection(
     natural.startPose,
     stancePose("promenade apart", { lead: "left", follow: "right" }),
   );
-  connection(natural.endPose, originalEnd);
-  connection(poseAtBeat(natural, 3), originalEnd);
+  connection(natural.endPose, closedEnd);
+  connection(poseAtBeat(natural, 3), closedEnd);
   // The count-2 outer feet don't step again: they come to rest where the
   // figure ends (put down short and carried there by their swivel on 3).
   for (const partner of ["lead", "follow"] as const) {
@@ -133,7 +133,7 @@ test("Open Natural Turn: total turn, foot order, counts and flat rise remain", (
     );
     assert.deepEqual(
       steps.map((s) => s.orientation),
-      partner === "lead" ? [320, 60, 90] : [255, 240, 270],
+      partner === "lead" ? [342.5, 93.75, 123.75] : [277.5, 273.75, 303.75],
     );
     assert.deepEqual(
       steps.map((s) => s.rise),
@@ -263,9 +263,9 @@ test("Open Natural Turn: the whole figure clears full thigh/shin capsules", () =
 // the passing foot along travel, and complete the body turn on the next count.
 test("Open Natural Turn: inner leg passes beneath close hips before the main body turn", () => {
   const p = poseAtBeat(natural, 1);
-  close(footHeading(p.lead, "right"), 270);
-  close(p.lead.orientation, 320);
-  close(footHeading(p.follow, "left"), 270);
+  close(footHeading(p.lead, "right"), 292.5);
+  close(p.lead.orientation, 342.5);
+  close(footHeading(p.follow, "left"), 292.5);
   // Contact is closest during the passage, before either foot finishes landing.
   // Check both the near-contact channel and that the pelvis rods never overlap.
   let nearest = Infinity;
@@ -303,16 +303,16 @@ test("Open Natural Turn: the inner feet step deeper than the accepted clearance 
     -0.1792893218813452 - rest.lead.right.position.x,
     0.1732988685696799 - rest.follow.left.position.x,
   ];
-  // Hers about 15 cm. His about 23 cm: his count-1 foot lands 8.5 cm
-  // further across his body, so his heel doesn't sweep over her right as
+  // Hers about 14 cm. His about 26 cm: his count-1 foot lands further
+  // across his body, so his heel doesn't sweep over her right as
   // he turns on the ball of that foot on count 2 (owner's choice; partner
   // footprints, test/dance/partnerFeet.test.mts).
   for (const [depth, expected] of [
-    [deeper[0], 0.23],
-    [deeper[1], 0.15],
+    [deeper[0], 0.26],
+    [deeper[1], 0.14],
   ])
     assert.ok(Math.abs(depth - expected) < 0.02, `${depth} m deeper`);
-  // The lead passes 33 cm beyond his outer foot; the follow passes hers too.
-  assert.ok(outer.lead.left.position.x - rest.lead.right.position.x > 0.32);
+  // The lead passes about 42 cm beyond his outer foot; the follow passes hers too.
+  assert.ok(outer.lead.left.position.x - rest.lead.right.position.x > 0.4);
   assert.ok(outer.follow.right.position.x - rest.follow.left.position.x > 0.07);
 });

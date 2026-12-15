@@ -48,7 +48,7 @@ test("Outside Change ending in PP joins Open Natural Turn to Weave from Promenad
   assert.ok(out.maxFootGap < 1e-6, `foot gap ${out.maxFootGap}`);
 });
 
-test("Outside Change ending in PP: back, back just past, then into a promenade travelling 1/16 left of his starting facing", () => {
+test("Outside Change ending in PP: back, back just past, then into a promenade travelling 1/32 right of his starting facing", () => {
   const start = outsideChange.startPose;
   // In the lead's starting frame: x to his right, y forward.
   const inStart = (p: { x: number; y: number }) =>
@@ -79,13 +79,13 @@ test("Outside Change ending in PP: back, back just past, then into a promenade t
     -two.lead.orientation,
   );
   assert.ok(side.x > 0.3, "She is on his right");
-  // Count 3: his body ends 1/16 right of his starting facing, so the
-  // promenade (45° left of his facing) travels 1/16 left of it.
+  // Count 3: his body ends 5/32 right of his starting facing, so the
+  // promenade (45° left of his facing) travels 1/32 right of it.
   const end = outsideChange.endPose;
   const turn = (a: number, b: number) => ((((a - b) % 360) + 540) % 360) - 180;
   const turned = turn(end.lead.orientation, start.lead.orientation);
-  assert.ok(Math.abs(turned - 22.5) < 1e-6, `turned ${turned}`);
-  assert.ok(Math.abs(turned - 45 + 22.5) < 1e-6, "travels 1/16 left");
+  assert.ok(Math.abs(turned - 56.25) < 1e-6, `turned ${turned}`);
+  assert.ok(Math.abs(turned - 45 - 11.25) < 1e-6, "travels 1/32 right");
   assert.equal(end.lead.left.weight, 1);
   assert.equal(end.follow.right.weight, 1);
 });

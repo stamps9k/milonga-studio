@@ -3,17 +3,17 @@
   "name": "Open Natural Turn",
   "style": "waltz",
   "time": "3/4",
-  "notes": "Owner's figure: three flat counts from promenade after Promenade Chassé, lead right, left, right, closing into closed hold. The lead's first step is a long stride across the body along the line, crossed on purpose; both inner feet step through deeply with the hips kept close, and the follow collects on a curve into the close. Reviewed by the owner (2026-11-19). His first step lands further across than hers so his heel clears her right as he turns on his ball on count 2 (owner's choice, 2026-12-09), which opens the hips a little.",
+  "notes": "Owner's figure: three flat counts from promenade after Promenade Chassé, closing into closed hold. The lead's first step is a long stride across the body along the line, crossed on purpose; both inner feet step through deeply with the hips kept close, and the follow collects on a curve into the close. Reviewed by the owner (2026-11-19). His first step lands further across than hers so his heel clears her right as he turns on his ball on count 2 (owner's choice, 2026-12-09). Turns 15/32 so the Weave sets off down the floor (owner, 2026-12-15); split with the Outside Change provisional.",
   "start": "promenade apart",
   "steps": [
     {
       "lead": {
         "go": {
-          "right": -0.5142528137307387,
-          "forward": 0.7299109554130626
+          "right": -0.452637852409,
+          "forward": 0.838741492451
         },
         "turn": {
-          "right": "1/72"
+          "right": "11/144"
         },
         "label": "forward and across, starting to turn",
         "path": "around the front",
@@ -29,11 +29,11 @@
       },
       "follow": {
         "go": {
-          "right": 0.3443207380594083,
-          "forward": 0.4285076881975318
+          "right": 0.28035408129,
+          "forward": 0.475292311258
         },
         "turn": {
-          "right": "1/12"
+          "right": "7/48"
         },
         "label": "forward, starting to turn",
         "bodyOffset": {
@@ -51,11 +51,11 @@
     {
       "lead": {
         "go": {
-          "right": -0.21379952148255005,
-          "forward": 0.7237539392734471
+          "right": -0.276368344363,
+          "forward": 0.797805596324
         },
         "turn": {
-          "right": "5/18"
+          "right": "89/288"
         },
         "path": "around the back",
         "label": "side, facing partner",
@@ -67,11 +67,11 @@
       },
       "follow": {
         "go": {
-          "forward": 0.37587411797105674,
-          "right": -0.13162291812170762
+          "forward": 0.301596587447,
+          "right": -0.210185675743
         },
         "turn": {
-          "left": "1/24"
+          "left": "1/96"
         },
         "label": "side, facing partner",
         "path": "around the back",
@@ -104,13 +104,13 @@
   "expectBeats": 3,
   "expectEnd": {
     "stance": "closed",
-    "moved": {
-      "forward": 0.317,
-      "right": -0.629
-    },
+    "leadStandingOn": "R",
     "turned": {
-      "right": "1/4"
+      "right": "11/32"
     },
-    "leadStandingOn": "R"
+    "moved": {
+      "right": -0.559481944361,
+      "forward": 0.594775156667
+    }
   }
 }
