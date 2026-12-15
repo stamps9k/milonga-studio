@@ -222,13 +222,17 @@ export const CONTRA_CHECK_INWARD = 0.14;
 export const CONTRA_CHECK_TURN = 15;
 export const CONTRA_CHECK_LOWERING = 0.08;
 /** The follow's shape at the end of the check, in degrees: her upper
- *  body leaning back and to the left from the hips (PartnerPose.lean),
- *  stretching up and out diagonally rather than bending straight back,
+ *  body leaning back from the hips and swaying strongly to the left
+ *  (PartnerPose.lean), stretching up and out diagonally rather than
+ *  bending straight back,
  *  and her head turned to the left of her chest and tipped back
  *  (PartnerPose.head), looking up and out over her left shoulder. The
  *  shape comes from coaching descriptions and the owner's; the sizes are
  *  provisional judgement calls for the owner's 3D review. */
-export const CONTRA_CHECK_LEAN = { back: 8, left: 8 };
+export const CONTRA_CHECK_LEAN = { back: 8, left: 15 };
+/** The lead's small sway to the left in the check, in degrees, as he
+ *  supports her (owner, 2026-12-15; the size is provisional). */
+export const CONTRA_CHECK_LEAD_SWAY = 5;
 export const CONTRA_CHECK_HEAD = { left: 45, back: 10 };
 
 /** "spin turn finish", measured from where the Underturned Natural Spin
@@ -304,6 +308,7 @@ export function stancePose(
           },
           orientation: 0,
           chestTurn: -CONTRA_CHECK_TURN,
+          lean: { forward: 0, right: -CONTRA_CHECK_LEAD_SWAY },
           rise: -CONTRA_CHECK_LOWERING,
         },
         follow: {

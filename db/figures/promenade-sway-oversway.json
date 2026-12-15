@@ -4,7 +4,7 @@
   "style": "tango",
   "time": "2/4",
   "slow": 1,
-  "notes": "Owner's description: from closed position (after the Closed Promenade), a Promenade Sway and a Change of Sway into the Oversway on two slows, then a whisk on the spot into promenade on four quicks. Names from American-style and round-dance tango; the ending is the owner's class's simplification of the book Oversway's Ending 4 (chassé, whisk, close to PP) without the chassé. He stands on his right through the ending. Provisional: sway, lowering and head sizes, the whisk opening an eighth each way as in the book, and her left moving to the promenade spot on step 5.",
+  "notes": "Owner's description: from closed position (after the Closed Promenade), a Promenade Sway and a Change of Sway into the Oversway on two slows, then a whisk on the spot into promenade on four quicks, he standing on his right. Names from American-style and round-dance tango; the ending is the owner's class's simplification of the book Oversway's Ending 4 without the chassé. Owner: a strong sway into the Oversway on 2, both to the inside of the turn, hips towards each other. Provisional: sway, hip, lowering and head sizes, the whisk opening an eighth each way, her left's spot on step 5.",
   "steps": [
     {
       "length": "S",
@@ -56,13 +56,17 @@
         "rise": -0.08,
         "lean": {
           "forward": 0,
-          "right": 12
+          "right": 15
         },
         "head": {
           "turn": {
             "right": "1/8"
           },
           "tilt": 0
+        },
+        "bodyOffset": {
+          "forward": 0.015,
+          "right": 0
         }
       },
       "follow": {
@@ -73,13 +77,17 @@
         "rise": -0.08,
         "lean": {
           "forward": 0,
-          "right": -12
+          "right": -15
         },
         "head": {
           "turn": {
             "left": "1/8"
           },
           "tilt": 0
+        },
+        "bodyOffset": {
+          "forward": 0.015,
+          "right": 0
         }
       }
     },
