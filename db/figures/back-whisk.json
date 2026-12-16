@@ -34,8 +34,8 @@
       "beat": 2,
       "lead": {
         "go": {
-          "forward": -0.499999999845,
-          "right": 0.200000000039
+          "forward": -0.499974736238,
+          "right": 0.199939008062
         },
         "foot": "R",
         "rise": 0.04,
@@ -44,8 +44,8 @@
       },
       "follow": {
         "go": {
-          "forward": 0.56871653005,
-          "right": -0.34546132618
+          "forward": 0.56869126647,
+          "right": -0.34540033426
         },
         "foot": "L",
         "turn": {
@@ -60,8 +60,8 @@
       "beat": 3,
       "lead": {
         "go": {
-          "forward": -0.211395901702,
-          "right": 0.541904096874
+          "forward": -0.211810447742,
+          "right": 0.54180384278
         },
         "foot": "L",
         "path": "around the back",
@@ -76,8 +76,8 @@
       },
       "follow": {
         "go": {
-          "forward": -0.285837324057,
-          "right": -0.735184988837
+          "forward": -0.286258680422,
+          "right": -0.735251005983
         },
         "foot": "R",
         "turn": {
@@ -99,8 +99,8 @@
   "expectEnd": {
     "stance": "crossed promenade",
     "moved": {
-      "right": 0.299904096874,
-      "forward": -0.499395901702
+      "right": 0.29980384278,
+      "forward": -0.499810447742
     },
     "turned": {
       "right": "1/16"
