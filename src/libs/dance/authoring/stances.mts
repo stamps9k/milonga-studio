@@ -179,6 +179,12 @@ export function isDrawnBack(partner: Partner, foot: Foot): boolean {
  *   forward on a diagonal, and the follow is slightly to his left and
  *   close in front, the slightly open finish the owner dances. See
  *   SPIN_TURN_FINISH. Named by the owner (2026-11-20).
+ * - "wing finish": where the book's Wing ends, so a Reverse Turn can
+ *   start from it with the lead stepping forward outside partner. The
+ *   lead stands on his right with his left closed beside it without
+ *   weight, facing 0; the follow faces him, standing on her left, in
+ *   front of him but to his left of where closed hold puts her, her
+ *   right foot crossed behind her left. See WING_FINISH.
  */
 export type StanceName =
   | "closed"
@@ -186,7 +192,8 @@ export type StanceName =
   | "promenade apart"
   | "tango promenade"
   | "contra check"
-  | "spin turn finish";
+  | "spin turn finish"
+  | "wing finish";
 
 /** In "crossed promenade", how far the crossing foot is behind the
  *  other foot, and how far across it, in metres, measured in the
@@ -255,6 +262,40 @@ export const SPIN_TURN_FINISH = {
   },
 } as const;
 
+/** "wing finish", in metres, with the midpoint of the lead's feet at the
+ *  origin, the lead facing 0 and the follow facing 180. The lead's feet
+ *  are as in closed position (his left closed without weight). The
+ *  follow stands on her left WING_FINISH_LEFT_SHIFT to the left of where
+ *  closed hold puts it, so she is outside partner on his left, as the
+ *  book's Wing ends; the shift is as far as the hold allows (the hold
+ *  check keeps her within 0.2 m of the closed spot). She has walked
+ *  round him from his right, her left crossing in front on the Wing's
+ *  last step, so her free right foot is crossed behind it the way a
+ *  whisk crosses it: CROSS_BEHIND behind her left and CROSS_ACROSS to
+ *  its left. A figure starting here starts with her feet crossed (the
+ *  crossed-feet check carries that in, as from "crossed promenade"), so
+ *  her right foot leaves behind her left. Provisional: drawn from the
+ *  book, which places only her left foot. */
+export const WING_FINISH_LEFT_SHIFT = 0.15;
+const WING_FINISH_FOLLOW_LEFT = {
+  x: STANCE_WIDTH / 2 + HOLD_OFFSET - WING_FINISH_LEFT_SHIFT,
+  y: PARTNER_DISTANCE,
+};
+export const WING_FINISH = {
+  lead: {
+    left: { x: -STANCE_WIDTH / 2, y: 0 },
+    right: { x: STANCE_WIDTH / 2, y: 0 },
+  },
+  follow: {
+    left: WING_FINISH_FOLLOW_LEFT,
+    // Facing 180, her left is +x and behind her is +y.
+    right: {
+      x: WING_FINISH_FOLLOW_LEFT.x + CROSS_ACROSS,
+      y: WING_FINISH_FOLLOW_LEFT.y + CROSS_BEHIND,
+    },
+  },
+} as const;
+
 export const STANCE_NAMES: readonly StanceName[] = [
   "closed",
   "crossed promenade",
@@ -262,6 +303,7 @@ export const STANCE_NAMES: readonly StanceName[] = [
   "tango promenade",
   "contra check",
   "spin turn finish",
+  "wing finish",
 ];
 
 export type ShortFoot = "L" | "R";
@@ -346,6 +388,18 @@ export function stancePose(
           orientation,
           rise: 0,
           bodyOffset: { ...f.body },
+        };
+      };
+      return { lead: partner("lead", 0), follow: partner("follow", 180) };
+    }
+    case "wing finish": {
+      const partner = (who: Partner, orientation: number) => {
+        const f = WING_FINISH[who];
+        return {
+          left: { position: { ...f.left }, weight: weight(who, "left") },
+          right: { position: { ...f.right }, weight: weight(who, "right") },
+          orientation,
+          rise: 0,
         };
       };
       return { lead: partner("lead", 0), follow: partner("follow", 180) };

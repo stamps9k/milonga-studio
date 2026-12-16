@@ -71,7 +71,7 @@ and run `FIGURES_DIR=path/to/folder npm run db:reset`.
 | `name`        | Shown in the library. Must be unique across the figure files.                                                                                                                                                               |
 | `style`       | Free-form tag that groups the library: `"tango"`, `"waltz"`, `"cha-cha"`, …                                                                                                                                                 |
 | `time`        | Time signature: `"3/4"` or `"4/4"`.                                                                                                                                                                                         |
-| `start`       | Starting stance: `"closed"` (the default), `"crossed promenade"`, `"promenade apart"`, `"tango promenade"`, `"contra check"` or `"spin turn finish"`. See "Stances".                                                        |
+| `start`       | Starting stance: `"closed"` (the default), `"crossed promenade"`, `"promenade apart"`, `"tango promenade"`, `"contra check"`, `"spin turn finish"` or `"wing finish"`. See "Stances".                                       |
 | `slow`        | Beats in an S when using `length`. Default 2 (so a Q is 1). Use `1` for tango-style counting.                                                                                                                               |
 | `steps`       | The steps, in time order.                                                                                                                                                                                                   |
 | `expectEnd`   | Optional, but recommended: where the figure should finish. See below.                                                                                                                                                       |
@@ -656,6 +656,13 @@ Argentine tango included, uses the hold described below.
   spin turn rather than designed, so it isn't the book's closed position;
   if the spin turn's ending changes, measure it again (`SPIN_TURN_FINISH`
   in `src/libs/dance/authoring/stances.mts`).
+- **`"wing finish"`**: where the book's Wing ends, outside partner with the
+  follow on the lead's left. The lead stands on his right with his left
+  closed beside it without weight; the follow faces him on her left, 15 cm
+  to his left of where closed hold puts her (as far as the hold allows),
+  her free right foot crossed behind it as in a whisk, having walked round
+  him from his right (`WING_FINISH`). As with `"crossed promenade"`, the
+  feet may start crossed.
 
 `"crossed promenade"` measures from the lead's right foot rather than the
 middle of his feet, so a whisk's ending reads as where that foot went:
@@ -704,7 +711,7 @@ The reset stops, listing every problem with its file and location, if:
 - at any moment, a dancer's left foot is to the right of their right foot, in
   their own frame (the feet are crossed). Crossing is allowed during a step
   marked `"cross": true` and until the feet uncross afterwards, or from the
-  start of a figure that starts in `"crossed promenade"` or `"contra check"`
+  start of a figure that starts in `"crossed promenade"`, `"contra check"` or `"wing finish"`
   until they first uncross. While the feet are crossed, the foot in front must stay in front,
   so they uncross the way they crossed: if the foot that was behind came out
   in front, its leg would have gone through the other leg. To uncross a foot

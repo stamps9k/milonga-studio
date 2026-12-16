@@ -74,6 +74,7 @@ const DEFAULT_STANDING: Record<StanceName, Record<Partner, Foot>> = {
   "tango promenade": { lead: "right", follow: "left" },
   "contra check": { lead: "left", follow: "right" },
   "spin turn finish": { lead: "left", follow: "right" },
+  "wing finish": { lead: "right", follow: "left" },
 };
 
 /** Which foot each partner stands on at the start, worked out from
@@ -711,7 +712,9 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
     name,
     figure,
     resolved.map(({ cross, where }) => ({ cross, where })),
-    start === "crossed promenade" || start === "contra check",
+    start === "crossed promenade" ||
+      start === "contra check" ||
+      start === "wing finish",
     new Set(definition.skipChecks ?? []),
   );
 
