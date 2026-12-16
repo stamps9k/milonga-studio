@@ -1,0 +1,105 @@
+{
+  "$schema": "../figure.schema.json",
+  "name": "Promenade Chassé (from promenade)",
+  "style": "waltz",
+  "time": "3/4",
+  "start": "promenade apart",
+  "notes": "The owner's Promenade Chassé (the American-style figure, staying in promenade) danced from open promenade after Contra Check Recovery (Promenade) instead of from the Whisk's crossed promenade (owner, 2026-12-16). Timing 1, 2 & 3: forward and across, side, close on the half beat with the full lift, side; no turn; ends in promenade apart, as the Promenade Chassé does. The half-beat closes are written as steps to land exactly in that stance. Provisional: step sizes.",
+  "steps": [
+    {
+      "beat": 1,
+      "lead": {
+        "go": {
+          "forward": 0.42093,
+          "right": -0.37448
+        },
+        "foot": "R",
+        "label": "forward and across, in promenade",
+        "cross": true
+      },
+      "follow": {
+        "go": {
+          "forward": 0.39217,
+          "right": 0.37069
+        },
+        "foot": "L",
+        "label": "forward and across, in promenade",
+        "cross": true
+      }
+    },
+    {
+      "beat": 2,
+      "lead": {
+        "go": {
+          "forward": 0.26959,
+          "right": -0.35908
+        },
+        "foot": "L",
+        "rise": 0.06,
+        "label": "side, in promenade",
+        "cross": true
+      },
+      "follow": {
+        "go": {
+          "forward": 0.262529301376,
+          "right": 0.371819789175
+        },
+        "foot": "R",
+        "rise": 0.06,
+        "label": "side, in promenade",
+        "cross": true
+      }
+    },
+    {
+      "beat": 2.5,
+      "lead": {
+        "go": {
+          "forward": 0.131502712434,
+          "right": -0.167442712259
+        },
+        "foot": "R",
+        "rise": 0.1,
+        "label": "close"
+      },
+      "follow": {
+        "go": {
+          "forward": 0.149752712411,
+          "right": 0.18174271224
+        },
+        "foot": "L",
+        "rise": 0.1,
+        "label": "close"
+      }
+    },
+    {
+      "beat": 3,
+      "lead": {
+        "go": {
+          "forward": 0.282842712475,
+          "right": -0.182842712475
+        },
+        "foot": "L",
+        "rise": 0,
+        "label": "side, in promenade"
+      },
+      "follow": {
+        "go": {
+          "forward": 0.279393411099,
+          "right": 0.1806129233
+        },
+        "foot": "R",
+        "rise": 0,
+        "label": "side, in promenade"
+      }
+    }
+  ],
+  "expectBeats": 3,
+  "expectEnd": {
+    "stance": "promenade apart",
+    "moved": {
+      "right": -0.77382614201,
+      "forward": 0.00743169227
+    },
+    "leadStandingOn": "L"
+  }
+}
