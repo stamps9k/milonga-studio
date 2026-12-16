@@ -1,0 +1,240 @@
+{
+  "$schema": "../figure.schema.json",
+  "name": "Natural Turn (from promenade)",
+  "style": "waltz",
+  "time": "3/4",
+  "start": "promenade apart",
+  "notes": "Book Natural Turn (International waltz), all six steps, entered from promenade after Promenade Chassé (from promenade), overturned to 7/8 so he ends a quarter turn anticlockwise from his promenade facing (owner, 2026-12-16; steps 4–6 as the book). Lead forward on his right in promenade, side, close; back on his left, side, close; rise and fall, ending in closed hold. Steps 1–3 are the Open Natural Turn as it turned before the Weave refit (3/8); 4–6 turn 1/2, the extra on 4 and 5. Provisional: step sizes, routes, the turn split. No sway.",
+  "steps": [
+    {
+      "lead": {
+        "go": {
+          "forward": 0.72808,
+          "right": -0.5166
+        },
+        "turn": {
+          "right": "1/72"
+        },
+        "label": "forward in promenade, commencing to turn",
+        "path": "around the front",
+        "pathSetOff": -20,
+        "pointing": {
+          "left": "5/36"
+        },
+        "bodyOffset": {
+          "right": 0.0351,
+          "forward": -0.0202
+        },
+        "cross": true,
+        "footwork": "HT",
+        "rise": 0.02,
+        "riseTiming": "late"
+      },
+      "follow": {
+        "go": {
+          "forward": 0.42308,
+          "right": 0.34882
+        },
+        "turn": {
+          "right": "1/12"
+        },
+        "label": "forward in promenade, commencing to turn",
+        "bodyOffset": {
+          "right": 0.0606,
+          "forward": 0.0132
+        },
+        "path": "around the front",
+        "pathSetOff": 25,
+        "pointing": {
+          "right": "1/24"
+        },
+        "footwork": "TH",
+        "rise": 0.02,
+        "riseTiming": "late"
+      },
+      "beat": 1
+    },
+    {
+      "lead": {
+        "go": {
+          "forward": 0.72415,
+          "right": -0.21331
+        },
+        "turn": {
+          "right": "5/18"
+        },
+        "path": "around the back",
+        "label": "side, turning",
+        "pathSetOff": -100,
+        "bodyOffset": {
+          "forward": -0.0252,
+          "right": 0.0015
+        },
+        "footwork": "T",
+        "rise": 0.04
+      },
+      "follow": {
+        "go": {
+          "forward": 0.37558,
+          "right": -0.13276
+        },
+        "turn": {
+          "left": "1/24"
+        },
+        "label": "side, turning",
+        "path": "around the back",
+        "pathSetOff": 50,
+        "bodyOffset": {
+          "forward": -0.0321,
+          "right": 0.0408
+        },
+        "footwork": "T",
+        "rise": 0.04
+      },
+      "beat": 2
+    },
+    {
+      "lead": {
+        "go": "close",
+        "turn": {
+          "right": "1/12"
+        },
+        "footwork": "TH",
+        "rise": 0,
+        "label": "close",
+        "riseTiming": "late"
+      },
+      "follow": {
+        "go": "close",
+        "turn": {
+          "right": "1/12"
+        },
+        "path": "around the front",
+        "pathSetOff": -70,
+        "footwork": "TH",
+        "rise": 0,
+        "label": "close",
+        "riseTiming": "late"
+      },
+      "beat": 3
+    },
+    {
+      "beat": 4,
+      "lead": {
+        "go": {
+          "forward": -0.24789,
+          "right": -0.32011
+        },
+        "foot": "L",
+        "turn": {
+          "right": "1/12"
+        },
+        "rise": 0.02,
+        "riseTiming": "late",
+        "footwork": "TH",
+        "label": "back, commencing to turn"
+      },
+      "follow": {
+        "go": {
+          "forward": 0.54544,
+          "right": 0.13257
+        },
+        "foot": "R",
+        "turn": {
+          "right": "1/12"
+        },
+        "rise": 0.02,
+        "riseTiming": "late",
+        "footwork": "HT",
+        "label": "forward, commencing to turn"
+      }
+    },
+    {
+      "beat": 5,
+      "lead": {
+        "go": {
+          "forward": -0.40427,
+          "right": -0.60496
+        },
+        "foot": "R",
+        "turn": {
+          "right": "25/72"
+        },
+        "pointing": {
+          "right": 0.06944444444444445
+        },
+        "rise": 0.04,
+        "footwork": "T",
+        "path": "around the front",
+        "pathSetOff": 125,
+        "label": "side, turning",
+        "bodyOffset": {
+          "forward": -0.03
+        }
+      },
+      "follow": {
+        "go": {
+          "forward": 1.1983070832807603,
+          "right": 0.37935660672332033
+        },
+        "foot": "L",
+        "turn": {
+          "right": "25/72"
+        },
+        "pointing": {
+          "right": 0.06944444444444445
+        },
+        "rise": 0.04,
+        "footwork": "T",
+        "path": "around the front",
+        "pathSetOff": -45,
+        "bodyOffset": {
+          "right": 0.039790699037296755,
+          "forward": -0.004086596398382356
+        },
+        "label": "side, turning"
+      }
+    },
+    {
+      "beat": 6,
+      "lead": {
+        "go": "close",
+        "foot": "L",
+        "turn": {
+          "right": "5/72"
+        },
+        "rise": 0,
+        "riseTiming": "late",
+        "footwork": "TH",
+        "path": "around the back",
+        "earlySetOff": false,
+        "label": "close in closed hold"
+      },
+      "follow": {
+        "go": "close",
+        "foot": "R",
+        "turn": {
+          "right": "5/72"
+        },
+        "rise": 0,
+        "riseTiming": "late",
+        "footwork": "TH",
+        "path": "around the back",
+        "earlySetOff": false,
+        "label": "close in closed hold"
+      }
+    }
+  ],
+  "expectBeats": 6,
+  "expectEnd": {
+    "stance": "closed",
+    "leadStandingOn": "L",
+    "turned": {
+      "right": "3/4"
+    },
+    "moved": {
+      "right": -0.676507677704,
+      "forward": 0.843663786736
+    }
+  }
+}
