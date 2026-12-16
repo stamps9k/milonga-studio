@@ -3,41 +3,108 @@
   "name": "Back Whisk",
   "style": "waltz",
   "time": "3/4",
-  "notes": "Standard name (International Style waltz): the Whisk danced backward. Added for the library at the owner's request; not danced in class. The lead goes back on the left, back and side on the right, then crosses the left behind the right into promenade. The opening is split evenly between the partners, as in the owner's Whisk, though standard technique has the follow make most of it. Reviewed by the owner (2026-11-19).",
+  "notes": "Standard name (International Style waltz): the Whisk danced backward. Danced in Waltz Routine 1 after Natural Turn (1–3, from promenade). The lead goes back on the left, back and side on the right, then crosses the left behind the right into promenade; the follow comes round alongside. Book rise and footwork. The book has the lead make no turn and the follow 1/4; the hold check allows at most the lead 1/16 left on 3 with the follow 1/16 on 2 and 1/8 on 3 (owner's choice, 2026-12-16).",
   "steps": [
     {
-      "both": "back",
-      "by": 0.5,
-      "foot": "L",
-      "beat": 1
-    },
-    {
-      "both": { "forward": -0.5, "right": 0.2 },
-      "beat": 2,
-      "label": "back and side"
-    },
-    {
+      "beat": 1,
       "lead": {
-        "go": { "forward": -0.1414213562373095, "right": 0.6121320343559643 },
-        "turn": { "left": "1/8" },
-        "path": "around the back",
-        "cross": true,
-        "label": "cross behind, opening to promenade"
+        "go": {
+          "forward": -0.5,
+          "right": 0
+        },
+        "foot": "L",
+        "rise": 0.02,
+        "riseTiming": "late",
+        "footwork": "TH",
+        "label": "back"
       },
       "follow": {
-        "go": { "forward": -0.1414213562373095, "right": -0.6121320343559643 },
-        "turn": { "right": "1/8" },
+        "go": {
+          "forward": 0.502314542236,
+          "right": -0.006674578947
+        },
+        "foot": "R",
+        "rise": 0.02,
+        "riseTiming": "late",
+        "footwork": "HT",
+        "label": "forward, commencing to turn"
+      }
+    },
+    {
+      "beat": 2,
+      "lead": {
+        "go": {
+          "forward": -0.499999999845,
+          "right": 0.200000000039
+        },
+        "foot": "R",
+        "rise": 0.04,
+        "footwork": "T",
+        "label": "back and side"
+      },
+      "follow": {
+        "go": {
+          "forward": 0.56871653005,
+          "right": -0.34546132618
+        },
+        "foot": "L",
+        "turn": {
+          "right": "1/16"
+        },
+        "rise": 0.04,
+        "footwork": "T",
+        "label": "side, turning"
+      }
+    },
+    {
+      "beat": 3,
+      "lead": {
+        "go": {
+          "forward": -0.211395901702,
+          "right": 0.541904096874
+        },
+        "foot": "L",
         "path": "around the back",
         "cross": true,
-        "label": "cross behind, opening to promenade"
+        "rise": 0,
+        "riseTiming": "late",
+        "footwork": "TH",
+        "label": "cross behind into promenade",
+        "turn": {
+          "left": "1/16"
+        }
       },
-      "beat": 3
+      "follow": {
+        "go": {
+          "forward": -0.285837324057,
+          "right": -0.735184988837
+        },
+        "foot": "R",
+        "turn": {
+          "right": "1/8"
+        },
+        "path": "around the back",
+        "cross": true,
+        "rise": 0,
+        "riseTiming": "late",
+        "footwork": "TH",
+        "label": "cross behind into promenade",
+        "bodyOffset": {
+          "right": -0.04
+        }
+      }
     }
   ],
   "expectBeats": 3,
   "expectEnd": {
     "stance": "crossed promenade",
-    "moved": { "forward": -0.5, "right": 0.3 },
+    "moved": {
+      "right": 0.299904096874,
+      "forward": -0.499395901702
+    },
+    "turned": {
+      "right": "1/16"
+    },
     "leadStandingOn": "L"
   }
 }
