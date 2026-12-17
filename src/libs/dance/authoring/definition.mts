@@ -8,6 +8,7 @@
 import type { Pose } from "../pose.mts";
 import type {
   DanceStep,
+  FigurePositions,
   Partner,
   RiseTiming,
   SwivelPoint,
@@ -453,6 +454,9 @@ export interface AuthoredFigure {
   startPose: Pose;
   endPose: Pose;
   steps: Omit<DanceStep, "id">[];
+  /** See Figure.positions and Figure.turn. */
+  positions: FigurePositions;
+  turn: number;
 }
 
 export const DIRECTION_DEGREES: Record<

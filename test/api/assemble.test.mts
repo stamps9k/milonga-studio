@@ -564,3 +564,28 @@ test("assemble: body offsets survive pose and step assembly; default zero stays 
   for (const step of assemble.assembleFigure(figureId).steps)
     assert.deepEqual(step.bodyOffset, { x: 0.05, y: 0.06 });
 });
+
+test("assembleFigure: named positions and the turn come back, and NULLs are left out", () => {
+  const withAll = insertFigure("Described");
+  db.prepare(
+    "UPDATE figures SET start_position = 'tango promenade', end_position = 'closed', turn_degrees = 270 WHERE id = ?",
+  ).run(withAll);
+  const described = assemble.assembleFigure(withAll);
+  assert.deepEqual(described.positions, {
+    start: "tango promenade",
+    end: "closed",
+  });
+  assert.equal(described.turn, 270);
+
+  const openEnded = insertFigure("Open ended");
+  db.prepare(
+    "UPDATE figures SET start_position = 'promenade apart', turn_degrees = -225 WHERE id = ?",
+  ).run(openEnded);
+  assert.deepEqual(assemble.assembleFigure(openEnded).positions, {
+    start: "promenade apart",
+  });
+
+  const bare = assemble.assembleFigure(insertFigure("Undescribed"));
+  assert.equal("positions" in bare, false);
+  assert.equal("turn" in bare, false);
+});

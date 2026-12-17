@@ -145,6 +145,14 @@ and usable by any renderer.
   unless it adds an explicit consistency check. Seeded figures are written
   with `defineFigure`, which calculates `endPose` by folding the steps and
   checks it against the figure's optional `expectEnd`.
+- `Figure.positions` and `Figure.turn` describe a figure to people (the
+  figure card) and nothing places or checks with them. `defineFigure`
+  records the `start` stance and `expectEnd.stance` (no end where the
+  figure ends in exact foot positions) and the change in the lead's facing,
+  added up step by step (`leadTurnDegrees`) so turns past a half keep their
+  size and direction. This is not `expectEnd.turned`, which turns the end
+  stance's frame: promenade stances face the lead an eighth away from it.
+  Both fields are optional so dances saved before they existed still load.
 - Airborne (`contact: "air"`) steps describe a path for rendering but carry
   no weight and do not move the foot's resting position for the next step.
   `poseAtBeat` animates the foot out along the movement and back; the floor

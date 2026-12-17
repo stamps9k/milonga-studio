@@ -370,6 +370,34 @@ test("the timeline numbers its segments and names the figure under the pointer",
   await page.mouse.up();
 });
 
+test("hovering the active step bar's figure shows the figure card", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "the card follows a mouse pointer");
+  const name = "Natural Promenade Turn and Rock Turn";
+  await addFigure(page, name);
+  const card = page.locator(".figure-card");
+  await expect(card).toHaveCount(0);
+  await page.locator('.active-step [data-cell="figure"]').hover();
+  await expect(card).toBeVisible();
+  await expect(card.locator(".figure-card-name")).toHaveText(name);
+  await expect(card.locator(".figure-card-place")).toHaveText("1 of 1");
+  await expect(card.locator(".figure-card-facts")).toContainText(
+    "Ballroom tango · 2/4 · 7 beats",
+  );
+  await expect(card).toContainText("Tango promenade → Closed");
+  await expect(card).toContainText("3/4 to the right");
+  // The card stays inside the bar.
+  const bar = (await page.locator(".active-step").boundingBox())!;
+  const box = (await card.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(bar.x - 0.5);
+  expect(box.x + box.width).toBeLessThanOrEqual(bar.x + bar.width + 0.5);
+  // A cell that shows all its text gets no tooltip.
+  await page.locator('.active-step [data-cell="beat"]').hover();
+  await expect(page.locator(".active-step-tip")).toHaveCount(0);
+});
+
 test("music footer starts collapsed and reserves a player without shifting the dance", async ({
   page,
   isMobile,

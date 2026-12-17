@@ -218,6 +218,9 @@ interface FigureRow {
   beat_unit: number;
   start_pose_id: number;
   end_pose_id: number;
+  start_position: string | null;
+  end_position: string | null;
+  turn_degrees: number | null;
 }
 
 interface DanceStepRow {
@@ -317,6 +320,15 @@ export function assembleFigure(figureId: number): Figure {
     steps,
     startPose: assemblePose(row.start_pose_id),
     endPose: assemblePose(row.end_pose_id),
+    ...(row.start_position === null
+      ? {}
+      : {
+          positions: {
+            start: row.start_position,
+            ...(row.end_position === null ? {} : { end: row.end_position }),
+          },
+        }),
+    ...(row.turn_degrees === null ? {} : { turn: row.turn_degrees }),
   };
 }
 

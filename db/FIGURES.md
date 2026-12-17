@@ -575,7 +575,9 @@ Either a named stance, moved and turned as a whole (`moved`, `turned` and
 ```
 
 or exact foot positions, for endings that aren't a named stance (an open,
-mid-stride finish), with `facing` optional:
+mid-stride finish), with `facing` optional. The app's figure card names
+the start stance and, from a `stance` ending, the end one; a figure ending
+in exact foot positions shows no named end position:
 
 ```json
 "expectEnd": {
