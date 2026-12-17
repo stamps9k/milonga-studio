@@ -1,0 +1,141 @@
+{
+  "$schema": "../figure.schema.json",
+  "name": "Progressive Chassé to Right (from wing)",
+  "style": "waltz",
+  "time": "3/4",
+  "start": "wing finish",
+  "notes": "Book Progressive Chassé to Right from the Wing's finish (owner, 2026-12-17: matches what they dance; new to them). Count 1 blends from sidecar to closed, as round dancing does ('a forward L starting to shape and turn LF'): his full step forward in CBMP, both turning 1/8. Provisional: that turn (the book has none on 1; 1/4 in all as in the book); her right back and to her right on 1, uncrossing her feet; her left on 2 going back round his toes before crossing. Ends in closed hold, feet apart, ready for a figure with him stepping back.",
+  "steps": [
+    {
+      "beat": 1,
+      "lead": {
+        "foot": "L",
+        "go": {
+          "forward": 0.42,
+          "right": 0.05
+        },
+        "rise": 0.02,
+        "riseTiming": "late",
+        "footwork": "HT",
+        "label": "forward in CBMP, outside partner, starting to turn left",
+        "turn": {
+          "left": "1/8"
+        },
+        "cross": true
+      },
+      "follow": {
+        "foot": "R",
+        "go": {
+          "forward": -0.267,
+          "right": 0.2442
+        },
+        "rise": 0.02,
+        "riseTiming": "late",
+        "footwork": "TH",
+        "label": "back and slightly to her right, starting to turn left",
+        "turn": {
+          "left": "1/8"
+        }
+      }
+    },
+    {
+      "beat": 2,
+      "lead": {
+        "foot": "R",
+        "go": {
+          "forward": 0.0003,
+          "right": 0.6652
+        },
+        "turn": {
+          "left": "1/16"
+        },
+        "rise": 0.04,
+        "footwork": "T",
+        "label": "side"
+      },
+      "follow": {
+        "foot": "L",
+        "go": {
+          "forward": -0.0844,
+          "right": -0.5434
+        },
+        "turn": {
+          "left": "1/8"
+        },
+        "rise": 0.04,
+        "footwork": "T",
+        "label": "side, going back round his left foot",
+        "pointing": {
+          "left": "1/16"
+        },
+        "cross": true,
+        "path": "around the back",
+        "pathSetOff": -164
+      }
+    },
+    {
+      "beat": 2.5,
+      "lead": {
+        "foot": "L",
+        "go": "close",
+        "turn": {
+          "left": "1/16"
+        },
+        "rise": 0.06,
+        "footwork": "T",
+        "label": "closes to the right"
+      },
+      "follow": {
+        "foot": "R",
+        "go": "close",
+        "rise": 0.06,
+        "footwork": "T",
+        "label": "closes to the left",
+        "path": "around the back",
+        "pathSetOff": 60
+      }
+    },
+    {
+      "beat": 3,
+      "lead": {
+        "foot": "R",
+        "go": {
+          "forward": -0.0941,
+          "right": 0.4242
+        },
+        "rise": 0,
+        "riseTiming": "late",
+        "footwork": "TH",
+        "label": "side and slightly back"
+      },
+      "follow": {
+        "foot": "L",
+        "go": {
+          "forward": 0.2248,
+          "right": -0.1185
+        },
+        "rise": 0,
+        "riseTiming": "late",
+        "footwork": "TH",
+        "label": "side and slightly forward"
+      }
+    }
+  ],
+  "expectBeats": 3,
+  "expectEnd": {
+    "feet": {
+      "lead": {
+        "L": [0.5702, 0.2706],
+        "R": [0.6643, 0.8948]
+      },
+      "follow": {
+        "L": [0.3294, 0.8424],
+        "R": [0.1046, 0.5239]
+      }
+    },
+    "facing": {
+      "lead": 270,
+      "follow": 90
+    }
+  }
+}
