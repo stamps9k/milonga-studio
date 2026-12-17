@@ -105,8 +105,8 @@ const insertMovementArcPiece = db.prepare(
   "INSERT INTO movement_arc_pieces (movement_id, piece, curvature, arc_length) VALUES (?, ?, ?, ?)",
 );
 const insertFigure = db.prepare(
-  `INSERT INTO figures (name, style, beats_per_measure, beat_unit, start_pose_id, end_pose_id)
-	 VALUES (?, ?, ?, ?, ?, ?)`,
+  `INSERT INTO figures (name, style, beats_per_measure, beat_unit, start_pose_id, end_pose_id, start_position, end_position, turn_degrees)
+	 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 );
 const insertStep = db.prepare(
   `INSERT INTO dance_steps
@@ -207,6 +207,9 @@ function seedFigure(figure: AuthoredFigure): SeededFigure {
     figure.timeSignature.beatUnit,
     startPoseId,
     endPoseId,
+    figure.positions.start,
+    figure.positions.end ?? null,
+    figure.turn,
   ).lastInsertRowid as number;
 
   figure.steps.forEach((step, index) => {

@@ -19,10 +19,11 @@ import {
 } from "../heading.mts";
 import { footHeading, HEAD_NEUTRAL, UPRIGHT } from "../pose.mts";
 import { bodyPosition } from "../weight.mts";
-import type { Point2D } from "../pose.mts";
+import type { Point2D, Pose } from "../pose.mts";
 import type {
   DanceStep,
   Figure,
+  FigurePositions,
   Foot,
   Partner,
   TimeSignature,
@@ -755,6 +756,51 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
     startPose,
     endPose,
     steps,
+    ...figureSummary(definition, start, startPose, steps),
+  };
+}
+
+/**
+ * How far the lead turns over `steps`, in degrees, positive to the right:
+ * the change in his facing from each of his steps to the next, each taken
+ * the nearest way round, added up. Adding step by step keeps whole and
+ * part turns beyond a half (a 5/8 turn reads 225, not -135), as long as
+ * no single step turns more than half a turn.
+ */
+export function leadTurnDegrees(
+  steps: readonly Pick<DanceStep, "partner" | "orientation">[],
+  startOrientation: number,
+): number {
+  let facing = startOrientation;
+  let total = 0;
+  for (const step of steps) {
+    if (step.partner !== "lead") continue;
+    total += ((((step.orientation - facing) % 360) + 540) % 360) - 180;
+    facing = step.orientation;
+  }
+  return Number(total.toFixed(6));
+}
+
+/**
+ * The figure's named start and end positions and the lead's turn, for
+ * describing it to people (Figure.positions, Figure.turn). An `expectEnd`
+ * with a stance names the end position (the checks have just verified
+ * it); a figure ending in exact foot positions has no named end. The turn
+ * is the change in the lead's facing (leadTurnDegrees), the way a dancer
+ * judges a turn, rather than `expectEnd.turned`, which turns the end
+ * stance's frame: a promenade stance faces the lead an eighth away from
+ * that frame, so the two differ for figures starting or ending in one.
+ */
+function figureSummary(
+  definition: FigureDefinition,
+  start: StanceName,
+  startPose: Pose,
+  steps: readonly Pick<DanceStep, "partner" | "orientation">[],
+): { positions: FigurePositions; turn: number } {
+  const end = definition.expectEnd;
+  return {
+    positions: end && "stance" in end ? { start, end: end.stance } : { start },
+    turn: leadTurnDegrees(steps, startPose.lead.orientation),
   };
 }
 

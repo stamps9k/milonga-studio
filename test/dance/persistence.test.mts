@@ -348,3 +348,63 @@ test("persistence: every authored catalogue figure survives the validation bound
     dance.sequence.entries.length,
   );
 });
+
+test("persistence: a figure's named positions and turn survive a round trip and may be absent", () => {
+  const dance = sampleDance();
+  const [first] = dance.sequence.entries;
+  const described = {
+    ...dance,
+    sequence: {
+      ...dance.sequence,
+      entries: [
+        {
+          ...first,
+          figure: {
+            ...first.figure,
+            positions: { start: "tango promenade", end: "closed" },
+            turn: 270,
+          },
+        },
+      ],
+    },
+  };
+  const parsed = parseDanceJSON(JSON.stringify(described));
+  assert.deepEqual(parsed.sequence.entries[0].figure.positions, {
+    start: "tango promenade",
+    end: "closed",
+  });
+  assert.equal(parsed.sequence.entries[0].figure.turn, 270);
+
+  const undescribed: Partial<(typeof described.sequence.entries)[0]["figure"]> =
+    { ...described.sequence.entries[0].figure };
+  delete undescribed.positions;
+  delete undescribed.turn;
+  const older = parseDanceJSON(
+    JSON.stringify({
+      ...described,
+      sequence: {
+        ...described.sequence,
+        entries: [{ ...described.sequence.entries[0], figure: undescribed }],
+      },
+    }),
+  );
+  assert.equal("positions" in older.sequence.entries[0].figure, false);
+  assert.equal("turn" in older.sequence.entries[0].figure, false);
+
+  assert.throws(() =>
+    parseDanceJSON(
+      JSON.stringify({
+        ...described,
+        sequence: {
+          ...described.sequence,
+          entries: [
+            {
+              ...described.sequence.entries[0],
+              figure: { ...described.sequence.entries[0].figure, turn: "¾" },
+            },
+          ],
+        },
+      }),
+    ),
+  );
+});

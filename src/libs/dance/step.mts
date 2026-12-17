@@ -296,4 +296,23 @@ export interface Figure {
    *  stored explicitly so a Sequence can check figure-to-figure
    *  compatibility without re-deriving it every time. */
   endPose: Pose;
+
+  /** The named positions the figure starts and ends in, as its
+   *  definition names them ("closed", "tango promenade", ...). `end` is
+   *  left out where the figure ends in a position that isn't a named
+   *  stance (written as exact foot positions). Descriptive only, for
+   *  people reading about the figure: placing and chaining figures uses
+   *  the poses. Left out for figures saved before it was recorded. */
+  positions?: FigurePositions;
+  /** How far the lead's facing turns over the whole figure, in degrees,
+   *  positive to the right (clockwise), added up step by step so a figure
+   *  that turns 3/4 right reads 270, not -90. Descriptive only, like
+   *  `positions`; left out for figures saved before it was recorded. */
+  turn?: number;
+}
+
+/** See Figure.positions. */
+export interface FigurePositions {
+  start: string;
+  end?: string;
 }

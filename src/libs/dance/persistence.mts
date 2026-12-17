@@ -1,6 +1,7 @@
 import { stepOverlapError } from "./overlap.mts";
 import type { Dance } from "./dance.mts";
 import type {
+  FigurePositions,
   ArcPiece,
   Figure,
   DanceStep,
@@ -330,6 +331,22 @@ function figure(value: unknown, path: string, version: number): Figure {
     steps,
     startPose: pose(row.startPose, `${path}.startPose`),
     endPose: pose(row.endPose, `${path}.endPose`),
+    // Descriptive fields, absent from dances saved before they existed.
+    ...(row.positions === undefined
+      ? {}
+      : { positions: positions(row.positions, `${path}.positions`) }),
+    ...(row.turn === undefined
+      ? {}
+      : { turn: number(row.turn, `${path}.turn`, -36000, 36000) }),
+  };
+}
+function positions(value: unknown, path: string): FigurePositions {
+  const row = record(value, path);
+  return {
+    start: text(row.start, `${path}.start`, 100),
+    ...(row.end === undefined
+      ? {}
+      : { end: text(row.end, `${path}.end`, 100) }),
   };
 }
 function sequence(value: unknown, version: number): Sequence {

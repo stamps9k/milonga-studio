@@ -154,7 +154,13 @@ CREATE TABLE figures (
 	beats_per_measure INTEGER NOT NULL,
 	beat_unit         INTEGER NOT NULL, -- e.g. 4 for quarter-note beats
 	start_pose_id     INTEGER NOT NULL REFERENCES poses(id),
-	end_pose_id       INTEGER NOT NULL REFERENCES poses(id)
+	end_pose_id       INTEGER NOT NULL REFERENCES poses(id),
+	-- Descriptive only (Figure.positions, Figure.turn): the named stances
+	-- the figure starts and ends in (end NULL when it ends in exact foot
+	-- positions) and the lead's turn in degrees, positive to the right.
+	start_position    TEXT,
+	end_position      TEXT,
+	turn_degrees      REAL
 );
 
 CREATE TABLE dance_steps (
