@@ -182,9 +182,9 @@ export function isDrawnBack(partner: Partner, foot: Foot): boolean {
  * - "wing finish": where the book's Wing ends, so a Reverse Turn can
  *   start from it with the lead stepping forward outside partner. The
  *   lead stands on his right with his left closed beside it without
- *   weight, facing 0; the follow faces him, standing on her left, in
- *   front of him but to his left of where closed hold puts her, her
- *   right foot crossed behind her left. See WING_FINISH.
+ *   weight, facing 0; the follow faces him outside partner on his left,
+ *   standing on her left just outside his left foot, her right foot
+ *   crossed behind her left. See WING_FINISH.
  */
 export type StanceName =
   | "closed"
@@ -264,22 +264,30 @@ export const SPIN_TURN_FINISH = {
 
 /** "wing finish", in metres, with the midpoint of the lead's feet at the
  *  origin, the lead facing 0 and the follow facing 180. The lead's feet
- *  are as in closed position (his left closed without weight). The
- *  follow stands on her left WING_FINISH_LEFT_SHIFT to the left of where
- *  closed hold puts it, so she is outside partner on his left, as the
- *  book's Wing ends; the shift is as far as the hold allows (the hold
- *  check keeps her within 0.2 m of the closed spot). She has walked
- *  round him from his right, her left crossing in front on the Wing's
- *  last step, so her free right foot is crossed behind it the way a
- *  whisk crosses it: CROSS_BEHIND behind her left and CROSS_ACROSS to
- *  its left. A figure starting here starts with her feet crossed (the
- *  crossed-feet check carries that in, as from "crossed promenade"), so
- *  her right foot leaves behind her left. Provisional: drawn from the
- *  book, which places only her left foot. */
-export const WING_FINISH_LEFT_SHIFT = 0.15;
+ *  are as in closed position (his left closed without weight): as the
+ *  book has it and the owner dances it, he doesn't move his left leg out
+ *  of her way. The follow stands on her left outside partner on his left,
+ *  as the book's Wing ends: her left foot just outside his left foot,
+ *  WING_FINISH_OUTSIDE to his left of it (a footprint's width plus a 3 cm
+ *  gap), and WING_FINISH_DEPTH in front of his feet (15 cm ahead of his
+ *  toes). The owner picked that depth from three drawn (2026-12-17); she
+ *  steps across rather than deep into the couple, which keeps her within
+ *  reach of his right arm (level with his toes, it can't reach round her).
+ *  The hold check needs the row that ends here to name the "outside
+ *  partner, left" hold (checks.mts), since she is about 44 cm from where
+ *  closed hold puts her. She has walked round him from his right, her
+ *  left crossing in front on the Wing's last step, so her free right foot
+ *  is crossed behind it the way a whisk crosses it: CROSS_BEHIND behind
+ *  her left and CROSS_ACROSS to its left. A figure starting here starts
+ *  with her feet crossed (the crossed-feet check carries that in, as from
+ *  "crossed promenade"), so her right foot leaves behind her left.
+ *  Provisional: the 3 cm gap and the right foot's spot (the book places
+ *  only her left foot). */
+export const WING_FINISH_OUTSIDE = 0.12;
+export const WING_FINISH_DEPTH = 0.28;
 const WING_FINISH_FOLLOW_LEFT = {
-  x: STANCE_WIDTH / 2 + HOLD_OFFSET - WING_FINISH_LEFT_SHIFT,
-  y: PARTNER_DISTANCE,
+  x: -STANCE_WIDTH / 2 - WING_FINISH_OUTSIDE,
+  y: WING_FINISH_DEPTH,
 };
 export const WING_FINISH = {
   lead: {

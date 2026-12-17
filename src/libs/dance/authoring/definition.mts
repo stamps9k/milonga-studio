@@ -140,6 +140,11 @@ export const TURN_CENTRES: readonly TurnCentre[] = [
  *   front to back outside a pivot (CLOSER_HOLD_SHARES: three quarters
  *   and half the hold's distance), where the follow comes in close as
  *   she crosses in front of the lead.
+ * - "outside partner, left": the follow facing him outside partner on
+ *   his left, where the "wing finish" stance puts her (her standing left
+ *   foot just outside his left, 15 cm ahead of his toes): about 44 cm
+ *   from where closed hold puts her, so closed hold's tolerance can't
+ *   accept it. The book's Wing ends here.
  * - "transition": a moment between two holds within one beat, such as
  *   stepping onto the promenade spot just before swivelling into
  *   promenade. Instead of a hold of its own, it must lie between the holds
@@ -154,6 +159,7 @@ export type RowHold =
   | "pivot"
   | "closed, mid"
   | "closed, near"
+  | "outside partner, left"
   | "transition";
 export const ROW_HOLDS: readonly RowHold[] = [
   "opposed promenade",
@@ -161,6 +167,7 @@ export const ROW_HOLDS: readonly RowHold[] = [
   "pivot",
   "closed, mid",
   "closed, near",
+  "outside partner, left",
   "transition",
 ];
 

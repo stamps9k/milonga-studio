@@ -650,6 +650,10 @@ the owner before building more on top of them.
   the lead as he turns: the hold isn't a fixed frame in real dancing, and
   at the ordinary distance she would have to travel round him. Two fixed
   levels rather than a free distance, as the owner suggested.
+  `"outside partner, left"` puts her facing him outside partner on his
+  left, where the `"wing finish"` stance does (`WING_FINISH`): about 44 cm
+  from where closed hold puts her, too far for closed hold's tolerance.
+  The book's Wing ends there.
   `"transition"` has no hold of its own: it marks a moment between two
   holds within one beat (stepping onto the promenade spot before
   swivelling). Its end must lie between the holds checked at the rows
