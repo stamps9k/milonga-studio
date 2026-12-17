@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import AppDialog from "./AppDialog";
 
 import { assessSequenceJoins } from "../libs/dance/join.mts";
@@ -7,24 +7,51 @@ import { describeJoin } from "./joinIssues.mts";
 
 interface SequenceProps {
   entries: SequenceEntry[];
-  activeFigureId?: string | null;
+  /** Index into `entries` of the figure playing at the current beat (the
+   *  same figure the timeline's segment bar highlights), or null. */
+  currentEntry?: number | null;
   loading?: boolean;
   error?: string | null;
+  /** Called with an entry's index when its chip is clicked, to jump
+   *  playback to the start of that figure. Without it the chips are
+   *  plain labels. */
+  onSelect?: (index: number) => void;
   /** Called with an entry's index when its remove button is pressed. */
   onRemove?: (index: number) => void;
 }
 
 const Sequence = ({
   entries,
-  activeFigureId,
+  currentEntry = null,
   loading,
   error,
+  onSelect,
   onRemove,
 }: SequenceProps) => {
   const [expanded, setExpanded] = useState(false);
   // A warning sits before any figure that doesn't follow on cleanly from
   // the one before it, with the reasons in its tooltip.
   const joins = useMemo(() => assessSequenceJoins(entries), [entries]);
+  const stripRef = useRef<HTMLDivElement>(null);
+
+  // Keep the playing figure's chip in view as playback moves into it. Only
+  // the strip scrolls (not the page, as scrollIntoView could), and only
+  // when the chip is partly or wholly outside the strip's visible width.
+  useEffect(() => {
+    const strip = stripRef.current;
+    if (!strip || currentEntry === null) return;
+    const chip = strip.querySelector<HTMLElement>(
+      `[data-entry-index="${currentEntry}"]`,
+    );
+    if (!chip) return;
+    const stripBox = strip.getBoundingClientRect();
+    const chipBox = chip.getBoundingClientRect();
+    if (chipBox.left < stripBox.left) {
+      strip.scrollLeft -= stripBox.left - chipBox.left + 8;
+    } else if (chipBox.right > stripBox.right) {
+      strip.scrollLeft += chipBox.right - stripBox.right + 8;
+    }
+  }, [currentEntry]);
 
   return (
     <div className="sequence-panel card p-3">
@@ -55,6 +82,31 @@ const Sequence = ({
           opacity: 0;
           pointer-events: none;
           transition: opacity 0.12s ease-in-out;
+        }
+        /* The figure playing now, styled like the timeline's current
+           segment. Bootstrap fades disabled buttons; the current chip
+           stays at full strength so it stands out. */
+        .seq-chip.current {
+          background-color: var(--amber-dim);
+          border-color: var(--amber-subtle, rgba(226, 165, 77, 0.35));
+          color: var(--amber);
+          font-weight: 600;
+          opacity: 1;
+        }
+        /* Clickable chips keep the quiet look of the label chips (Bootstrap's
+           outline-light hover would flood them white) and brighten
+           slightly on hover, like the timeline's segments. */
+        .seq-chip-select:not(.current) {
+          color: var(--bs-secondary-color, #999);
+          border-color: rgba(255, 255, 255, 0.25);
+        }
+        .seq-chip-select:not(.current):hover {
+          background-color: rgba(255, 255, 255, 0.12);
+          color: var(--bs-body-color, #ddd);
+        }
+        .seq-chip-select.current:hover {
+          background-color: var(--amber-dim);
+          color: var(--amber);
         }
         .seq-item:hover .seq-remove,
         .seq-remove:focus-visible {
@@ -97,6 +149,7 @@ const Sequence = ({
           this scroll container. */}
       {/* eslint-disable jsx-a11y/no-noninteractive-tabindex -- This labeled scroll region needs focus for native keyboard scrolling. */}
       <div
+        ref={stripRef}
         className="sequence-strip d-flex align-items-center flex-nowrap overflow-auto pt-2 pe-2 pb-2"
         style={{ minWidth: 0, maxWidth: "100%" }}
         role="region"
@@ -122,16 +175,29 @@ const Sequence = ({
                   ⚠
                 </span>
               )}
-              <span className="seq-item">
-                <span
-                  className={
-                    "btn btn-outline-light seq-chip disabled" +
-                    (entry.figure.id === activeFigureId
-                      ? " bg-amber-dim text-amber fw-bold"
-                      : "")
-                  }>
-                  {entry.figure.name}
-                </span>
+              <span className="seq-item" data-entry-index={index}>
+                {onSelect ? (
+                  <button
+                    type="button"
+                    className={
+                      "btn btn-outline-light seq-chip seq-chip-select" +
+                      (index === currentEntry ? " current" : "")
+                    }
+                    aria-current={index === currentEntry ? "step" : undefined}
+                    title={`Jump to the start of ${entry.figure.name}`}
+                    onClick={() => onSelect(index)}>
+                    {entry.figure.name}
+                  </button>
+                ) : (
+                  <span
+                    className={
+                      "btn btn-outline-light seq-chip disabled" +
+                      (index === currentEntry ? " current" : "")
+                    }
+                    aria-current={index === currentEntry ? "step" : undefined}>
+                    {entry.figure.name}
+                  </span>
+                )}
                 {onRemove && (
                   <button
                     type="button"
