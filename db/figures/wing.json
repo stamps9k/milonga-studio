@@ -1,0 +1,104 @@
+{
+  "$schema": "../figure.schema.json",
+  "name": "Wing",
+  "style": "waltz",
+  "time": "3/4",
+  "start": "crossed promenade",
+  "notes": "Standard name (International Style waltz). Danced in Waltz Routine 1 after the Back Whisk, ending in \"wing finish\" (her left foot just outside his, 15 cm ahead of his toes, chosen by the owner). Owner (2026-12-17): as they dance it the lead doesn't turn, so he ends facing where he faced at the start of the Back Whisk; the book turns him about 1/4 left. Here he turns back the Back Whisk's 1/16 on 2–3, and she turns 3/32 left on each of 2 and 3. Provisional: that split, her hips 5 cm back on 2, and his rise held through 2–3 and lowered at the end of 3.",
+  "steps": [
+    {
+      "beat": 1,
+      "lead": {
+        "go": {
+          "forward": 0.19068,
+          "right": -0.20646
+        },
+        "foot": "R",
+        "cross": true,
+        "rise": 0.02,
+        "riseTiming": "late",
+        "footwork": "H",
+        "label": "forward and across in promenade"
+      },
+      "follow": {
+        "go": {
+          "forward": 0.153993430201,
+          "right": 0.196390056307
+        },
+        "foot": "L",
+        "cross": true,
+        "rise": 0.02,
+        "riseTiming": "late",
+        "footwork": "HT",
+        "label": "forward and across in promenade"
+      }
+    },
+    {
+      "beat": 2,
+      "lead": {
+        "go": "close",
+        "foot": "L",
+        "weight": false,
+        "duration": 2,
+        "turn": {
+          "right": "1/16"
+        },
+        "rise": 0,
+        "label": "left foot closes to the right without weight, lowering at the end of 3",
+        "riseTiming": "late",
+        "path": "around the back",
+        "pathSetOff": -90
+      },
+      "follow": {
+        "go": {
+          "forward": 0.856638645183,
+          "right": 0.621528644615
+        },
+        "foot": "R",
+        "turn": {
+          "left": "3/32"
+        },
+        "rise": 0.04,
+        "footwork": "T",
+        "label": "forward, preparing to step outside partner",
+        "path": "around the back",
+        "pathSetOff": 90,
+        "bodyOffset": {
+          "forward": -0.05
+        }
+      },
+      "hold": "outside partner, left"
+    },
+    {
+      "beat": 3,
+      "follow": {
+        "go": {
+          "forward": 0.403590823218,
+          "right": 0.466073466503
+        },
+        "foot": "L",
+        "turn": {
+          "left": "3/32"
+        },
+        "rise": 0,
+        "riseTiming": "late",
+        "footwork": "TH",
+        "label": "forward and across, ending outside partner on his left",
+        "cross": true
+      },
+      "hold": "outside partner, left"
+    }
+  ],
+  "expectBeats": 3,
+  "expectEnd": {
+    "stance": "wing finish",
+    "leadStandingOn": "R",
+    "turned": {
+      "left": "1/16"
+    },
+    "moved": {
+      "right": -0.373596293583,
+      "forward": -0.04969483148
+    }
+  }
+}
