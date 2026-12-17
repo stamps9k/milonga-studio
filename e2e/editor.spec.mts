@@ -307,7 +307,7 @@ test("playback, seek, tempo and metronome controls remain usable", async ({
   await page.getByRole("switch", { name: "Metronome", exact: true }).uncheck();
 });
 
-test("the sequence strip highlights the figure playing now, repeats included", async ({
+test("the sequence strip highlights the figure playing now and jumps to a clicked figure", async ({
   page,
 }) => {
   await addFigure(page);
@@ -321,6 +321,19 @@ test("the sequence strip highlights the figure playing now, repeats included", a
   await page.locator(".timeline-segment").nth(1).click();
   await expect(chips.nth(1)).toHaveAttribute("aria-current", "step");
   await expect(chips.nth(0)).not.toHaveAttribute("aria-current", "step");
+  // Clicking a chip jumps to the start of its figure.
+  const time = await page.locator(".timeline-time").textContent();
+  const total = time!.split("/")[1].trim();
+  await chips.nth(0).click();
+  await expect(page.locator(".timeline-time")).toHaveText(`0.0 / ${total}`);
+  await expect(chips.nth(0)).toHaveAttribute("aria-current", "step");
+  await page.locator(".form-range").fill("0");
+  await chips.nth(1).click();
+  await expect(chips.nth(1)).toHaveAttribute("aria-current", "step");
+  await expect(page.locator(".timeline-segment").nth(1)).toHaveAttribute(
+    "aria-current",
+    "step",
+  );
 });
 
 test("music footer starts collapsed and reserves a player without shifting the dance", async ({

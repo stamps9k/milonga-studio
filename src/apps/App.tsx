@@ -476,6 +476,9 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                     <Sequence
                       entries={entries}
                       currentEntry={currentSegment}
+                      onSelect={(index) =>
+                        seekPlayback(timelineSegments[index].startBeat)
+                      }
                       loading={loading}
                       error={error}
                       onRemove={removeFigure}

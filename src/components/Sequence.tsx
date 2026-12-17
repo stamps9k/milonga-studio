@@ -12,6 +12,10 @@ interface SequenceProps {
   currentEntry?: number | null;
   loading?: boolean;
   error?: string | null;
+  /** Called with an entry's index when its chip is clicked, to jump
+   *  playback to the start of that figure. Without it the chips are
+   *  plain labels. */
+  onSelect?: (index: number) => void;
   /** Called with an entry's index when its remove button is pressed. */
   onRemove?: (index: number) => void;
 }
@@ -21,6 +25,7 @@ const Sequence = ({
   currentEntry = null,
   loading,
   error,
+  onSelect,
   onRemove,
 }: SequenceProps) => {
   const [expanded, setExpanded] = useState(false);
@@ -87,6 +92,21 @@ const Sequence = ({
           color: var(--amber);
           font-weight: 600;
           opacity: 1;
+        }
+        /* Clickable chips keep the quiet look of the label chips (Bootstrap's
+           outline-light hover would flood them white) and brighten
+           slightly on hover, like the timeline's segments. */
+        .seq-chip-select:not(.current) {
+          color: var(--bs-secondary-color, #999);
+          border-color: rgba(255, 255, 255, 0.25);
+        }
+        .seq-chip-select:not(.current):hover {
+          background-color: rgba(255, 255, 255, 0.12);
+          color: var(--bs-body-color, #ddd);
+        }
+        .seq-chip-select.current:hover {
+          background-color: var(--amber-dim);
+          color: var(--amber);
         }
         .seq-item:hover .seq-remove,
         .seq-remove:focus-visible {
@@ -156,14 +176,28 @@ const Sequence = ({
                 </span>
               )}
               <span className="seq-item" data-entry-index={index}>
-                <span
-                  className={
-                    "btn btn-outline-light seq-chip disabled" +
-                    (index === currentEntry ? " current" : "")
-                  }
-                  aria-current={index === currentEntry ? "step" : undefined}>
-                  {entry.figure.name}
-                </span>
+                {onSelect ? (
+                  <button
+                    type="button"
+                    className={
+                      "btn btn-outline-light seq-chip seq-chip-select" +
+                      (index === currentEntry ? " current" : "")
+                    }
+                    aria-current={index === currentEntry ? "step" : undefined}
+                    title={`Jump to the start of ${entry.figure.name}`}
+                    onClick={() => onSelect(index)}>
+                    {entry.figure.name}
+                  </button>
+                ) : (
+                  <span
+                    className={
+                      "btn btn-outline-light seq-chip disabled" +
+                      (index === currentEntry ? " current" : "")
+                    }
+                    aria-current={index === currentEntry ? "step" : undefined}>
+                    {entry.figure.name}
+                  </span>
+                )}
                 {onRemove && (
                   <button
                     type="button"
