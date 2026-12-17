@@ -336,6 +336,40 @@ test("the sequence strip highlights the figure playing now and jumps to a clicke
   );
 });
 
+test("the timeline numbers its segments and names the figure under the pointer", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "the floating label follows a mouse pointer");
+  await addFigure(page, "Walking Step and Collect");
+  await addFigure(page, "Side Step and Collect");
+  const segments = page.locator(".timeline-segment");
+  await expect(segments.locator(".timeline-segment-number")).toHaveText([
+    "1",
+    "2",
+  ]);
+  const label = page.locator(".timeline-label");
+  await expect(label).toHaveCount(0);
+  await segments.nth(1).hover();
+  await expect(label).toContainText("2 · Side Step and Collect");
+  await expect(label).toContainText("beats");
+  // The label stays inside the track.
+  const track = (await page.locator(".timeline-track").boundingBox())!;
+  const box = (await label.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(track.x - 0.5);
+  expect(box.x + box.width).toBeLessThanOrEqual(track.x + track.width + 0.5);
+  await page.mouse.move(0, 0);
+  await expect(label).toHaveCount(0);
+  // Dragging the scrubber names the figure under the thumb.
+  const scrubber = (await page.locator(".form-range").boundingBox())!;
+  const y = scrubber.y + scrubber.height / 2;
+  await page.mouse.move(scrubber.x + 8, y);
+  await page.mouse.down();
+  await page.mouse.move(scrubber.x + 10, y);
+  await expect(label).toContainText("1 · Walking Step and Collect");
+  await page.mouse.up();
+});
+
 test("music footer starts collapsed and reserves a player without shifting the dance", async ({
   page,
   isMobile,
@@ -486,6 +520,22 @@ test("responsive library, long sequences, dialogs and 3D controls fit the screen
       page
         .locator(".sequence-strip")
         .evaluate((element) => element.scrollWidth > element.clientWidth),
+    )
+    .toBe(true);
+  // However narrow its segment, each figure's number shows whole: a
+  // segment too narrow for the name shows the number alone.
+  await expect
+    .poll(() =>
+      page.locator(".timeline-segment").evaluateAll((elements) =>
+        elements.every((segment) => {
+          const number = segment.querySelector(".timeline-segment-number")!;
+          const outer = segment.getBoundingClientRect();
+          const inner = number.getBoundingClientRect();
+          return (
+            inner.left >= outer.left - 0.5 && inner.right <= outer.right + 0.5
+          );
+        }),
+      ),
     )
     .toBe(true);
   if (isMobile)
