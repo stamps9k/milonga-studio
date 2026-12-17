@@ -4,36 +4,37 @@
   "style": "waltz",
   "time": "3/4",
   "start": "wing finish",
-  "notes": "Book Progressive Chassé to Right from the Wing's finish (owner, 2026-12-17: matches what they dance; the figure is new to them). Book turns: lead 1/8 between 1 and 2 and 1/8 between 2 and 3 (1/4 in all); follow 1/4 between 1 and 2, body turning less, then a slight body turn. Provisional: both start turning on count 1 (1/16) so the turn brings her in front of him from his left; his short first step, so her side step passes his toes; her right foot stepping back and across behind her left on count 1, uncrossing them. Ends in closed hold, feet apart, ready for a figure with him stepping back.",
+  "notes": "Book Progressive Chassé to Right from the Wing's finish (owner, 2026-12-17: matches what they dance; new to them). Count 1 blends from sidecar to closed, as round dancing does ('a forward L starting to shape and turn LF'): his full step forward in CBMP, both turning 1/8. Provisional: that turn (the book has none on 1; 1/4 in all as in the book); her right back and to her right on 1, uncrossing her feet; her left on 2 going back round his toes before crossing. Ends in closed hold, feet apart, ready for a figure with him stepping back.",
   "steps": [
     {
       "beat": 1,
       "lead": {
         "foot": "L",
         "go": {
-          "forward": 0.1242,
-          "right": 0.1169
+          "forward": 0.42,
+          "right": 0.05
         },
         "rise": 0.02,
         "riseTiming": "late",
         "footwork": "HT",
-        "label": "forward, outside partner, starting to turn left",
+        "label": "forward in CBMP, outside partner, starting to turn left",
         "turn": {
-          "left": "1/16"
-        }
+          "left": "1/8"
+        },
+        "cross": true
       },
       "follow": {
         "foot": "R",
         "go": {
-          "forward": -0.0524,
-          "right": 0.1796
+          "forward": -0.267,
+          "right": 0.2442
         },
         "rise": 0.02,
         "riseTiming": "late",
         "footwork": "TH",
-        "label": "back, starting to turn left",
+        "label": "back and slightly to her right, starting to turn left",
         "turn": {
-          "left": "1/16"
+          "left": "1/8"
         }
       }
     },
@@ -42,11 +43,11 @@
       "lead": {
         "foot": "R",
         "go": {
-          "forward": 0.0002,
-          "right": 0.5154
+          "forward": 0.0003,
+          "right": 0.6652
         },
         "turn": {
-          "left": "1/8"
+          "left": "1/16"
         },
         "rise": 0.04,
         "footwork": "T",
@@ -55,18 +56,21 @@
       "follow": {
         "foot": "L",
         "go": {
-          "forward": 0.0005,
-          "right": -0.4165
+          "forward": -0.0844,
+          "right": -0.5434
         },
         "turn": {
           "left": "1/8"
         },
         "rise": 0.04,
         "footwork": "T",
-        "label": "side",
+        "label": "side, going back round his left foot",
         "pointing": {
           "left": "1/16"
-        }
+        },
+        "cross": true,
+        "path": "around the back",
+        "pathSetOff": -164
       }
     },
     {
@@ -87,9 +91,8 @@
         "rise": 0.06,
         "footwork": "T",
         "label": "closes to the left",
-        "turn": {
-          "left": "1/16"
-        }
+        "path": "around the back",
+        "pathSetOff": 60
       }
     },
     {
@@ -97,8 +100,8 @@
       "lead": {
         "foot": "R",
         "go": {
-          "forward": -0.1015,
-          "right": 0.4361
+          "forward": -0.0941,
+          "right": 0.4242
         },
         "rise": 0,
         "riseTiming": "late",
@@ -108,8 +111,8 @@
       "follow": {
         "foot": "L",
         "go": {
-          "forward": 0.1237,
-          "right": -0.1535
+          "forward": 0.2248,
+          "right": -0.1185
         },
         "rise": 0,
         "riseTiming": "late",
@@ -122,12 +125,12 @@
   "expectEnd": {
     "feet": {
       "lead": {
-        "L": [0.5761, -0.0026],
-        "R": [0.6776, 0.6335]
+        "L": [0.5702, 0.2706],
+        "R": [0.6643, 0.8948]
       },
       "follow": {
-        "L": [0.2887, 0.5924],
-        "R": [0.165, 0.2389]
+        "L": [0.3294, 0.8424],
+        "R": [0.1046, 0.5239]
       }
     },
     "facing": {
