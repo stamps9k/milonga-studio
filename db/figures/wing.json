@@ -4,7 +4,7 @@
   "style": "waltz",
   "time": "3/4",
   "start": "crossed promenade",
-  "notes": "Standard name (International Style waltz). Danced in Waltz Routine 1 after the Back Whisk, ending in \"wing finish\". Owner (2026-12-17): as they dance it the lead doesn't turn, so he ends facing where he faced at the start of the Back Whisk; the book turns him about 1/4 left. Here he turns back the Back Whisk's 1/16 on 2–3, and she turns 3/32 left on each of 2 and 3. Provisional: that turn split, and his rise held through 2–3 and lowered at the end of 3 (one step can't rise and lower). Open: what follows the Wing (Reverse Turn assumed).",
+  "notes": "Standard name (International Style waltz). Danced in Waltz Routine 1 after the Back Whisk, ending in \"wing finish\" (her left foot just outside his, 15 cm ahead of his toes, chosen by the owner). Owner (2026-12-17): as they dance it the lead doesn't turn, so he ends facing where he faced at the start of the Back Whisk; the book turns him about 1/4 left. Here he turns back the Back Whisk's 1/16 on 2–3, and she turns 3/32 left on each of 2 and 3. Provisional: that split, her hips 5 cm back on 2, and his rise held through 2–3 and lowered at the end of 3.",
   "steps": [
     {
       "beat": 1,
@@ -51,8 +51,8 @@
       },
       "follow": {
         "go": {
-          "forward": 0.561269159523,
-          "right": 0.629069661796
+          "forward": 0.856638645183,
+          "right": 0.621528644615
         },
         "foot": "R",
         "turn": {
@@ -62,15 +62,19 @@
         "footwork": "T",
         "label": "forward, preparing to step outside partner",
         "path": "around the back",
-        "pathSetOff": 90
-      }
+        "pathSetOff": 90,
+        "bodyOffset": {
+          "forward": -0.05
+        }
+      },
+      "hold": "outside partner, left"
     },
     {
       "beat": 3,
       "follow": {
         "go": {
-          "forward": 0.153810506839,
-          "right": 0.308245099182
+          "forward": 0.403590823218,
+          "right": 0.466073466503
         },
         "foot": "L",
         "turn": {
@@ -81,7 +85,8 @@
         "footwork": "TH",
         "label": "forward and across, ending outside partner on his left",
         "cross": true
-      }
+      },
+      "hold": "outside partner, left"
     }
   ],
   "expectBeats": 3,
