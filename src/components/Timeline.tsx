@@ -1,3 +1,15 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+
+import {
+  SEGMENT_PADDING,
+  beatAtOffset,
+  labelLeft,
+  nameStart,
+  segmentContent,
+  segmentIndexAtBeat,
+  type SegmentContent,
+} from "./timelineLabels.mts";
+
 /** One figure's stretch of the timeline, for the segment bar under the
  *  scrubber. */
 export interface TimelineSegment {
@@ -23,6 +35,17 @@ function formatBeats(value: number): string {
   return value.toFixed(1);
 }
 
+/** Measures text in the segment bar's font. One canvas serves every
+ *  timeline; measuring needs no layout, so it is cheap to redo on resize. */
+let measureContext: CanvasRenderingContext2D | null | undefined;
+function textWidth(text: string, font: string): number {
+  if (measureContext === undefined)
+    measureContext = document.createElement("canvas").getContext("2d");
+  if (!measureContext) return 0;
+  measureContext.font = font;
+  return measureContext.measureText(text).width;
+}
+
 const Timeline = ({
   beat,
   segments = [],
@@ -34,6 +57,96 @@ const Timeline = ({
   onStepBy,
 }: TimelineProps) => {
   const disabled = totalBeats <= 0;
+  const trackRef = useRef<HTMLDivElement>(null);
+  const segmentsRef = useRef<HTMLDivElement>(null);
+  const labelRef = useRef<HTMLDivElement>(null);
+  // The beat under the pointer while it is over the scrubber or the
+  // segment bar, and whether the scrubber's thumb is being dragged.
+  const [hoverBeat, setHoverBeat] = useState<number | null>(null);
+  const [dragging, setDragging] = useState(false);
+  // The segment bar's width and font, for choosing what each segment
+  // shows; kept up to date as the bar resizes.
+  const [bar, setBar] = useState<{ width: number; font: string }>({
+    width: 0,
+    font: "",
+  });
+
+  // A drag can end with the pointer away from the scrubber, where its
+  // pointerup doesn't reach the input, so listen on the window too.
+  useEffect(() => {
+    if (!dragging) return;
+    const stop = () => setDragging(false);
+    window.addEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
+    return () => {
+      window.removeEventListener("pointerup", stop);
+      window.removeEventListener("pointercancel", stop);
+    };
+  }, [dragging]);
+
+  const hasSegments = totalBeats > 0 && segments.length > 0;
+  useEffect(() => {
+    const element = segmentsRef.current;
+    if (!element) return;
+    const update = () => {
+      const style = getComputedStyle(element);
+      setBar({
+        width: element.clientWidth,
+        font: `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
+      });
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [hasSegments]);
+
+  // Each segment's width follows from its share of the beats (the bar has
+  // no gaps), so what it shows is decided from measured text rather than
+  // left to text-overflow, which would cut "12 Whisk" down to "1…".
+  const contents = useMemo<SegmentContent[]>(
+    () =>
+      segments.map((segment, index) =>
+        bar.width > 0 && totalBeats > 0
+          ? segmentContent(
+              (bar.width * (segment.endBeat - segment.startBeat)) / totalBeats,
+              textWidth(String(index + 1), bar.font),
+              textWidth(nameStart(segment.label), bar.font),
+            )
+          : "number and name",
+      ),
+    [segments, bar, totalBeats],
+  );
+
+  // The figure named in the floating label: the one under the thumb while
+  // dragging, else the one under the pointer.
+  const labelBeat = dragging ? beat : hoverBeat;
+  const labelIndex =
+    hasSegments && labelBeat !== null
+      ? segmentIndexAtBeat(segments, labelBeat)
+      : null;
+  const labelSegment = labelIndex === null ? null : segments[labelIndex];
+
+  // Centre the label over its beat, kept inside the track. Set directly on
+  // the element after it is measured, so it never renders at a stale spot.
+  useLayoutEffect(() => {
+    const label = labelRef.current;
+    const track = trackRef.current;
+    const segmentBar = segmentsRef.current;
+    if (!label || !track || !segmentBar || labelBeat === null) return;
+    const barOffset =
+      segmentBar.getBoundingClientRect().left -
+      track.getBoundingClientRect().left;
+    const x = barOffset + (labelBeat / totalBeats) * segmentBar.clientWidth;
+    label.style.left = `${labelLeft(x, label.offsetWidth, track.clientWidth)}px`;
+  });
+
+  const pointerBeat = (clientX: number): number | null => {
+    const segmentBar = segmentsRef.current;
+    if (!segmentBar || totalBeats <= 0) return null;
+    const box = segmentBar.getBoundingClientRect();
+    return beatAtOffset(clientX - box.left, box.width, totalBeats);
+  };
 
   return (
     <div className="studio-timeline d-flex align-items-center gap-3">
@@ -52,12 +165,19 @@ const Timeline = ({
              truncate while the range input remains usable at every beat. */
           overflow: hidden;
         }
+        /* A segment shows its number, then as much of its name as fits
+           (see timelineLabels.mts). Narrow segments show the number
+           alone, centred; where even that doesn't fit it is aligned
+           right so its left digits are the ones cut off. */
         .timeline-segment {
+          display: flex;
+          align-items: center;
+          gap: ${SEGMENT_PADDING}px;
           min-width: 0;
-          /* Padding and flex gaps impose a minimum width per figure. Use
-             painted spacing instead, so even a dense bar fits its scrubber. */
-          padding: 0;
-          text-indent: 0.25rem;
+          /* Padding and flex gaps between segments would impose a minimum
+             width per figure. Use painted spacing instead, so even a dense
+             bar fits its scrubber. */
+          padding: 0 0 0 ${SEGMENT_PADDING}px;
           box-shadow: inset -2px 0 var(--bs-body-bg, #14161c);
           border: none;
           border-radius: 3px;
@@ -67,9 +187,25 @@ const Timeline = ({
           line-height: 1.25rem;
           white-space: nowrap;
           overflow: hidden;
-          text-overflow: ellipsis;
           text-align: left;
           cursor: pointer;
+        }
+        .timeline-segment.number-only {
+          justify-content: center;
+          padding: 0 2px 0 0;
+        }
+        .timeline-segment.number-clipped {
+          justify-content: flex-end;
+          padding: 0 2px 0 0;
+        }
+        .timeline-segment-number {
+          flex-shrink: 0;
+          font-variant-numeric: tabular-nums;
+        }
+        .timeline-segment-name {
+          min-width: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
         .timeline-segment:hover {
           background-color: rgba(255, 255, 255, 0.12);
@@ -78,6 +214,31 @@ const Timeline = ({
           background-color: var(--amber-dim);
           color: var(--amber);
           font-weight: 600;
+        }
+        /* The floating figure label above the scrubber. Positioned by
+           script (left), above the track; it never takes pointer events,
+           so it can't steal the hover from the bar beneath it. */
+        .timeline-label {
+          position: absolute;
+          bottom: 100%;
+          margin-bottom: 0.375rem;
+          z-index: 5;
+          padding: 0.25rem 0.5625rem;
+          border: 1px solid var(--amber-subtle, rgba(226, 165, 77, 0.35));
+          border-radius: 6px;
+          background-color: var(--bs-tertiary-bg, #262932);
+          font-size: 0.75rem;
+          line-height: 1.35;
+          white-space: nowrap;
+          pointer-events: none;
+        }
+        .timeline-label-name {
+          color: var(--amber);
+          font-weight: 600;
+        }
+        .timeline-label-beats {
+          color: var(--bs-secondary-color, #999);
+          font-size: 0.6875rem;
         }
       `}</style>
       <button
@@ -122,8 +283,15 @@ const Timeline = ({
       {/* Flex items otherwise keep their min-content width: a long segment
           bar would widen the page even though the sequence strip scrolls. */}
       <div
+        ref={trackRef}
         className="timeline-track flex-fill mx-2 d-flex flex-column"
-        style={{ minWidth: 0 }}>
+        style={{ minWidth: 0, position: "relative" }}
+        onPointerMove={(event) =>
+          setHoverBeat(
+            event.pointerType === "mouse" ? pointerBeat(event.clientX) : null,
+          )
+        }
+        onPointerLeave={() => setHoverBeat(null)}>
         <input
           type="range"
           className="form-range"
@@ -133,12 +301,13 @@ const Timeline = ({
           value={beat}
           disabled={disabled}
           onChange={(event) => onSeek(Number(event.target.value))}
+          onPointerDown={() => setDragging(true)}
         />
-        {/* One segment per figure, sized by its length in beats. The
-            figure playing now is highlighted; clicking a segment jumps
-            to the start of that figure. */}
-        {totalBeats > 0 && segments.length > 0 && (
-          <div className="timeline-segments">
+        {/* One segment per figure, sized by its length in beats and
+            numbered from 1. The figure playing now is highlighted;
+            clicking a segment jumps to the start of that figure. */}
+        {hasSegments && (
+          <div className="timeline-segments" ref={segmentsRef}>
             {segments.map((segment, index) =>
               segment.endBeat > segment.startBeat ? (
                 <button
@@ -146,19 +315,44 @@ const Timeline = ({
                   type="button"
                   className={
                     "timeline-segment" +
-                    (index === currentSegment ? " current" : "")
+                    (index === currentSegment ? " current" : "") +
+                    (contents[index] === "number and name"
+                      ? ""
+                      : contents[index] === "number"
+                        ? " number-only"
+                        : " number-clipped")
                   }
                   style={{
                     flexGrow: segment.endBeat - segment.startBeat,
                     flexBasis: 0,
                   }}
-                  title={`${segment.label} (beats ${formatBeats(segment.startBeat)}–${formatBeats(segment.endBeat)})`}
+                  aria-label={`${index + 1}. ${segment.label} (beats ${formatBeats(segment.startBeat)}–${formatBeats(segment.endBeat)})`}
                   aria-current={index === currentSegment ? "step" : undefined}
                   onClick={() => onSeek(segment.startBeat)}>
-                  {segment.label}
+                  <span className="timeline-segment-number">{index + 1}</span>
+                  {contents[index] === "number and name" && (
+                    <span className="timeline-segment-name">
+                      {segment.label}
+                    </span>
+                  )}
                 </button>
               ) : null,
             )}
+          </div>
+        )}
+        {/* The full name of the figure under the pointer, or under the
+            thumb while dragging, floating above the scrubber. It is
+            decoration for pointer users: the segments' accessible names
+            already carry the same text. */}
+        {labelSegment && labelIndex !== null && (
+          <div className="timeline-label" ref={labelRef} aria-hidden="true">
+            <div className="timeline-label-name">
+              {labelIndex + 1} · {labelSegment.label}
+            </div>
+            <div className="timeline-label-beats">
+              beats {formatBeats(labelSegment.startBeat)}–
+              {formatBeats(labelSegment.endBeat)}
+            </div>
           </div>
         )}
       </div>
