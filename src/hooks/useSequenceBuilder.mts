@@ -7,10 +7,6 @@ import type { SequenceEntry } from "../libs/dance/sequence.mts";
 
 interface UseSequenceBuilderResult {
   entries: SequenceEntry[];
-  /** Figure id of the entry most recently added -- used to highlight the
-   *  matching item in the step library and sequence strip. Null until
-   *  the first figure is added. */
-  activeFigureId: string | null;
   addFigure: (figureId: string) => Promise<void>;
   /** Removes the entry at `index`; the entries after it are re-placed so
    *  the sequence stays continuous (see removeEntry in chain.mts). */
@@ -36,7 +32,6 @@ export function useSequenceBuilder(
   initialEntries: SequenceEntry[] = [],
 ): UseSequenceBuilderResult {
   const [entries, setEntries] = useState<SequenceEntry[]>(initialEntries);
-  const [activeFigureId, setActiveFigureId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -51,7 +46,6 @@ export function useSequenceBuilder(
           ...previousEntries,
           placeEntry(figure, previousEntries[previousEntries.length - 1]),
         ]);
-        setActiveFigureId(figure.id);
       },
       setLoading,
       setError,
@@ -62,19 +56,8 @@ export function useSequenceBuilder(
     setEntries((previousEntries) => removeEntry(previousEntries, index));
   }, []);
 
-  // The highlight follows the most recently added figure. If that figure
-  // has since been removed from the sequence, highlight the last
-  // remaining entry instead (or nothing). Derived on read rather than
-  // stored, so removing a figure needs no second state update.
-  const highlightedFigureId =
-    activeFigureId !== null &&
-    entries.some((entry) => entry.figure.id === activeFigureId)
-      ? activeFigureId
-      : (entries[entries.length - 1]?.figure.id ?? null);
-
   return {
     entries,
-    activeFigureId: highlightedFigureId,
     addFigure,
     removeFigure,
     loading,

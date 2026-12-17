@@ -62,7 +62,7 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
   const [original, setOriginal] = useState(() => initialDance ?? emptyDance());
   const [name, setName] = useState(original.name);
   const [notes, setNotes] = useState(original.notes ?? "");
-  const { entries, activeFigureId, addFigure, removeFigure, loading, error } =
+  const { entries, addFigure, removeFigure, loading, error } =
     useSequenceBuilder(original.sequence.entries);
   const totalBeats = sequenceDurationBeats(entries);
   const [clickDivision, setClickDivision] = useState<ClickDivision>("beat");
@@ -475,7 +475,7 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                     </div>
                     <Sequence
                       entries={entries}
-                      activeFigureId={activeFigureId}
+                      currentEntry={currentSegment}
                       loading={loading}
                       error={error}
                       onRemove={removeFigure}
