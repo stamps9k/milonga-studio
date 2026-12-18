@@ -395,7 +395,9 @@ test("seed: every sample sequence joins cleanly at every figure boundary", () =>
 });
 
 test("seed: intermediate body placement survives the figure/database/API round trip", () => {
-  const source = FIGURE_FILES.find((f) => f.name === "Closed Promenade")!;
+  const source = FIGURE_FILES.find(
+    (f) => f.name === "Closed Promenade (book)",
+  )!;
   const stored = figures.find((f) => f.name === source.name)!;
   assert.ok(source.steps.some((s) => s.bodyOffset));
   assert.deepEqual(

@@ -1,0 +1,98 @@
+{
+  "$schema": "../figure.schema.json",
+  "name": "Two Walks and Progressive Link",
+  "style": "tango",
+  "syllabus": ["JDSF"],
+  "time": "2/4",
+  "slow": 1,
+  "notes": "The owner's class (JDSF) version of the book figure (see Two Walks and Progressive Link (book)). Owner's description: the turn comes on step 3, the promenade is much closer to closed than the book's, and it travels at 90° to the walks. He turns 1/12 left on the first quick; she turns 1/12 right into the narrow tango promenade on the second, with the chests turned in. Provisional: the amounts (the owner's choice from pictures), step sizes, and her step 3 going straight back rather than in CBMP. 2/4: a slow is one beat.",
+  "steps": [
+    {
+      "lead": {
+        "go": "forward",
+        "by": 0.46,
+        "label": "walk forward"
+      },
+      "follow": {
+        "go": "back",
+        "by": 0.61,
+        "label": "walk back"
+      },
+      "length": "S"
+    },
+    {
+      "lead": {
+        "go": {
+          "forward": 1.04,
+          "right": 0.02
+        },
+        "label": "walk forward"
+      },
+      "follow": {
+        "go": "back",
+        "by": 1.03,
+        "label": "walk back"
+      },
+      "length": "S"
+    },
+    {
+      "length": "Q",
+      "lead": {
+        "go": {
+          "forward": 1,
+          "right": 0.1
+        },
+        "label": "forward in CBMP, turning 1/12 left",
+        "turn": {
+          "left": "1/12"
+        },
+        "cross": true
+      },
+      "follow": {
+        "go": {
+          "forward": -0.9265063509,
+          "right": 0.0383974596
+        },
+        "path": "around the front",
+        "pathSetOff": 170,
+        "label": "back in CBMP"
+      }
+    },
+    {
+      "length": "Q",
+      "lead": {
+        "go": {
+          "forward": 0.4130127019,
+          "right": 0.3460769515
+        },
+        "label": "side and slightly back, small step, into promenade",
+        "chest": {
+          "right": "5/144"
+        }
+      },
+      "follow": {
+        "go": {
+          "forward": -0.5707179677,
+          "right": -0.1132050808
+        },
+        "turn": {
+          "right": "1/12"
+        },
+        "label": "side and slightly back, turning to promenade",
+        "path": "auto",
+        "chest": {
+          "left": "5/144"
+        }
+      }
+    }
+  ],
+  "expectBeats": 3,
+  "expectEnd": {
+    "stance": "narrow tango promenade",
+    "moved": {
+      "forward": 1.5307179677,
+      "right": 0.2132050808
+    },
+    "leadStandingOn": "R"
+  }
+}
