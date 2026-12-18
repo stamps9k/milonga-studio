@@ -168,6 +168,11 @@ export function isDrawnBack(partner: Partner, foot: Foot): boolean {
  *   Each stands on the inside foot (the lead's right, the follow's
  *   left); his left is where it would be in closed position and her
  *   right is still in front of it. See tangoPromenadePose.
+ * - "narrow tango promenade": the same tango promenade closer to closed
+ *   position, as the owner's class (JDSF) dances it: the hips 120° apart
+ *   rather than 90°, and the chests turned further in to 145°. Same
+ *   frame and default weights. See NARROW_TANGO_PROMENADE_HALF_ANGLE and
+ *   NARROW_TANGO_PROMENADE_CHEST_TURN.
  * - "contra check": the full checked position in the original closed
  *   frame, lead LF / follow RF weighted, with the chests turned 15° left
  *   from square hips (contra body movement), 8 cm lowering, and the
@@ -191,6 +196,7 @@ export type StanceName =
   | "crossed promenade"
   | "promenade apart"
   | "tango promenade"
+  | "narrow tango promenade"
   | "contra check"
   | "spin turn finish"
   | "wing finish";
@@ -309,6 +315,7 @@ export const STANCE_NAMES: readonly StanceName[] = [
   "crossed promenade",
   "promenade apart",
   "tango promenade",
+  "narrow tango promenade",
   "contra check",
   "spin turn finish",
   "wing finish",
@@ -336,7 +343,14 @@ export function stancePose(
     case "promenade apart":
       return promenadeApartPose(weight, shape);
     case "tango promenade":
-      return tangoPromenadePose(weight, shape);
+      return tangoPromenadePose(weight, shape, 45);
+    case "narrow tango promenade":
+      return tangoPromenadePose(
+        weight,
+        shape,
+        NARROW_TANGO_PROMENADE_HALF_ANGLE,
+        NARROW_TANGO_PROMENADE_CHEST_TURN,
+      );
     case "contra check":
       // A full CBMP check. The hips and feet stay square to the line
       // and the chests turn 15° left from the hips (contra body
@@ -570,6 +584,37 @@ function promenadeApartPose(
 }
 
 /**
+ * In "narrow tango promenade", how far each partner's hips and feet are
+ * turned from the line of travel, degrees: 60, so the hips are 120°
+ * apart against the book's 90°, nearer to closed position. The owner's
+ * class follows the JDSF (WDSF) technique and dances the tango
+ * promenade "much closer to closed" than the book. Provisional: the
+ * owner's choice (2026-12-18), to be judged on the 3D models; the JDSF
+ * technique book hasn't been checked.
+ */
+export const NARROW_TANGO_PROMENADE_HALF_ANGLE = 60;
+
+/**
+ * In "narrow tango promenade", how far each chest turns further in
+ * towards the partner than the hips, degrees (`chestTurn`: the lead's to
+ * the right, the follow's to the left): 12.5, so the chests are 145°
+ * apart. The upper bodies close more than the hips and legs, which keep
+ * enough of a V for the inside legs to step through. Provisional, the
+ * owner's choice with NARROW_TANGO_PROMENADE_HALF_ANGLE.
+ */
+export const NARROW_TANGO_PROMENADE_CHEST_TURN = 12.5;
+
+/**
+ * In "narrow tango promenade", how much further in front of his left
+ * foot her right foot is than in closed position, metres: 6 cm. Her
+ * foot points 60° off his there (in closed position they are parallel),
+ * so at the closed position's spot the two footprints would overlap by
+ * about 2 cm; 6 cm further leaves about 3.5 cm between them.
+ * Provisional.
+ */
+export const NARROW_TANGO_PROMENADE_FOLLOW_CLEARANCE = 0.06;
+
+/**
  * "tango promenade", in the same frame as the waltz promenades (the
  * lead faces 315 and the follow 225, and the line of travel runs
  * towards -x), measured from the lead's right foot, the one he stands
@@ -593,16 +638,32 @@ function promenadeApartPose(
  * compact closed distance: at 0.35 the inside legs (his right, her left)
  * touch as the hips open into the V. The weights come from `weight`,
  * normally on the inside feet.
+ *
+ * `halfAngle` is how far each partner's hips and feet are turned from
+ * the line of travel (towards 270): 45 for "tango promenade" (him 315,
+ * her 225, the book's V), NARROW_TANGO_PROMENADE_HALF_ANGLE for "narrow
+ * tango promenade", and `chestInward` turns the chests further towards
+ * each other than that (`chestTurn`).
+ * Whatever the V, her left foot stays where it is in the line's frame,
+ * his left keeps its place in his own facing, and her right stays in
+ * front of his left as in closed position (in his facing; a little
+ * further in the narrow V, NARROW_TANGO_PROMENADE_FOLLOW_CLEARANCE).
  */
 function tangoPromenadePose(
   weight: (partner: Partner, foot: Foot) => number,
   shape: HoldShape,
+  halfAngle: number,
+  chestInward = 0,
 ): Pose {
-  // In the lead's facing (315): `right` across and `ahead` forward.
+  // A V nearer closed turns him from the book's facing (315) about the
+  // right foot he stands on, and her the other way.
+  const leadFacing = 270 + halfAngle;
+  const followFacing = 270 - halfAngle;
+  // In the lead's facing: `right` across and `ahead` forward.
   const inLeadFrame = (right: number, ahead: number) =>
     addPoints(
-      scalePoint(headingToUnitVector(315 + 90), right),
-      scalePoint(headingToUnitVector(315), ahead),
+      scalePoint(headingToUnitVector(leadFacing + 90), right),
+      scalePoint(headingToUnitVector(leadFacing), ahead),
     );
   const leadRight = { x: 0, y: 0 };
   // His left foot as in closed position: STANCE_WIDTH to his left, his
@@ -616,19 +677,29 @@ function tangoPromenadePose(
         weight: weight("lead", "left"),
       },
       right: { position: leadRight, weight: weight("lead", "right") },
-      orientation: 315,
+      orientation: leadFacing,
+      ...(chestInward ? { chestTurn: chestInward } : {}),
       rise: 0,
     },
     follow: {
       left: { position: followLeft, weight: weight("follow", "left") },
       right: {
+        // In front of his left foot as in closed position, in his facing;
+        // in the narrower V a little further, so her angled foot clears
+        // his.
         position: addPoints(
           leadLeft,
-          inLeadFrame(shape.offset, shape.distance - 2 * shape.drawBack),
+          inLeadFrame(
+            shape.offset,
+            shape.distance -
+              2 * shape.drawBack +
+              (halfAngle === 45 ? 0 : NARROW_TANGO_PROMENADE_FOLLOW_CLEARANCE),
+          ),
         ),
         weight: weight("follow", "right"),
       },
-      orientation: 225,
+      orientation: followFacing,
+      ...(chestInward ? { chestTurn: -chestInward } : {}),
       rise: 0,
     },
   };

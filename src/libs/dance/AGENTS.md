@@ -632,6 +632,19 @@ the owner before building more on top of them.
   stays as in closed position (`STANCE_WIDTH` to his left, his right
   drawn back) and her right is still in front of it, where her first
   quick put it. Its default starting weight is on the inside feet.
+- The "narrow tango promenade" stance is the tango promenade nearer closed
+  position, as the owner's class (JDSF) dances it: hips and feet
+  `NARROW_TANGO_PROMENADE_HALF_ANGLE` (60°) each side of the line of
+  travel instead of 45°, and the chests turned
+  `NARROW_TANGO_PROMENADE_CHEST_TURN` (12.5°) further in, so the upper
+  bodies close more than the hips while the inside legs still have room
+  to step through. Her right foot is
+  `NARROW_TANGO_PROMENADE_FOLLOW_CLEARANCE` (6 cm) further in front of his
+  left than in closed position, where her angled foot would overlap his.
+  The amounts are the owner's choice from pictures, not figures from the
+  JDSF book (not yet checked). `checkHold` has its own "narrow promenade"
+  reference for it, taken from the stance's chests and feet, and ranks
+  passing holds by facing first, so the book's V isn't mistaken for it.
 - The "contra check" stance is the owner's Contra Check ending and its
   recoveries' start, in the closed frame: lead LF / follow RF
   `CONTRA_CHECK_ADVANCE` (50 cm) forward/back and `CONTRA_CHECK_INWARD`
