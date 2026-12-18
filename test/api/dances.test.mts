@@ -67,7 +67,12 @@ test("GET /api/figures: lists lightweight summaries sorted by name, with string 
   assert.deepEqual(names, [...names].sort());
   for (const figure of figures) {
     // Summaries only -- never the steps or poses.
-    assert.deepEqual(Object.keys(figure).sort(), ["id", "name", "style"]);
+    assert.deepEqual(
+      Object.keys(figure)
+        .filter((key) => key !== "syllabus")
+        .sort(),
+      ["id", "name", "style"],
+    );
     assert.equal(typeof figure.id, "string");
   }
 });
@@ -134,6 +139,33 @@ test("GET /api/dances: each dance carries its figures' style for grouping", asyn
   for (const dance of dances) {
     assert.ok(!["mixed", "other"].includes(dance.style), dance.name);
   }
+});
+
+test("GET /api/dances: a dance carries the syllabus its figures share", async () => {
+  const { body } = await get("/api/dances");
+  const dances = body.message as { name: string; syllabus?: string[] }[];
+  const syllabus = (name: string) =>
+    dances.find((dance) => dance.name === name)?.syllabus;
+  assert.deepEqual(syllabus("Tango Routine 1"), ["ISTD"]);
+  // No waltz figure records a syllabus yet, so the routine has none.
+  assert.equal(syllabus("Waltz Routine 1"), undefined);
+});
+
+test("GET /api/figures: a figure's syllabus comes with its summary and in full", async () => {
+  const { body } = await get("/api/figures");
+  const figures = body.message as {
+    id: string;
+    name: string;
+    syllabus?: string[];
+  }[];
+  const backCorte = figures.find((figure) => figure.name === "Back Corté");
+  assert.deepEqual(backCorte?.syllabus, ["ISTD"]);
+  assert.deepEqual(
+    (assembleFigure(Number(backCorte?.id)) as { syllabus?: string[] }).syllabus,
+    ["ISTD"],
+  );
+  const whisk = figures.find((figure) => figure.name === "Whisk");
+  assert.equal(whisk?.syllabus, undefined);
 });
 
 test("GET /api/dances: ids are strings, like every other endpoint", async () => {

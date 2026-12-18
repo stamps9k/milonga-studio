@@ -332,6 +332,9 @@ function figure(value: unknown, path: string, version: number): Figure {
     startPose: pose(row.startPose, `${path}.startPose`),
     endPose: pose(row.endPose, `${path}.endPose`),
     // Descriptive fields, absent from dances saved before they existed.
+    ...(row.syllabus === undefined
+      ? {}
+      : { syllabus: syllabus(row.syllabus, `${path}.syllabus`) }),
     ...(row.positions === undefined
       ? {}
       : { positions: positions(row.positions, `${path}.positions`) }),
@@ -339,6 +342,10 @@ function figure(value: unknown, path: string, version: number): Figure {
       ? {}
       : { turn: number(row.turn, `${path}.turn`, -36000, 36000) }),
   };
+}
+function syllabus(value: unknown, path: string): string[] {
+  if (!Array.isArray(value) || value.length > 10) invalid(path);
+  return value.map((name, index) => text(name, `${path}[${index}]`, 100));
 }
 function positions(value: unknown, path: string): FigurePositions {
   const row = record(value, path);

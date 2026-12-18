@@ -44,4 +44,8 @@ export interface DanceSummary {
    *  "mixed" when the figures span several styles, or "other" for a
    *  dance with no figures. Derived when listing, not stored. */
   style: string;
+  /** The syllabuses all its figures follow (Figure.syllabus), for the
+   *  same grouping; left out when any figure has none recorded or they
+   *  share none. Derived when listing, not stored. */
+  syllabus?: string[];
 }

@@ -424,6 +424,9 @@ export interface FigureDefinition {
   name: string;
   /** Free-form style tag, as used in the library (tango, waltz, ...). */
   style: string;
+  /** Which syllabuses' version of the dance this is (Figure.syllabus),
+   *  such as ["ISTD"], or ["ISTD", "JDSF"] where they agree. */
+  syllabus?: string[];
   /** Time signature, such as "3/4" or "4/4". */
   time: `${number}/${number}`;
   /** Starting stance. Default "closed". */
@@ -450,6 +453,8 @@ export interface FigureDefinition {
 export interface AuthoredFigure {
   name: string;
   style: string;
+  /** See Figure.syllabus; empty where none is recorded. */
+  syllabus: string[];
   timeSignature: TimeSignature;
   startPose: Pose;
   endPose: Pose;

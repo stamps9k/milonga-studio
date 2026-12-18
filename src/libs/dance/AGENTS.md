@@ -145,6 +145,13 @@ and usable by any renderer.
   unless it adds an explicit consistency check. Seeded figures are written
   with `defineFigure`, which calculates `endPose` by folding the steps and
   checks it against the figure's optional `expectEnd`.
+- `Figure.syllabus` records which technique books' version of a dance a
+  figure follows (ISTD, JDSF, ...), so two versions of one figure can live
+  side by side. Like `style` it only organizes the library (grouped by
+  style and syllabus) and the preset list (a dance's syllabus is the one
+  all its figures share); no placing, timing or check reads it, and every
+  rule keyed on the style applies to all its syllabuses alike. Optional,
+  so figures with none recorded and older saved dances still load.
 - `Figure.positions` and `Figure.turn` describe a figure to people (the
   figure card) and nothing places or checks with them. `defineFigure`
   records the `start` stance and `expectEnd.stance` (no end where the

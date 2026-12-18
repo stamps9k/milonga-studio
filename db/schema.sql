@@ -163,6 +163,17 @@ CREATE TABLE figures (
 	turn_degrees      REAL
 );
 
+-- Which syllabuses' (technique books') version of its dance a figure
+-- follows (Figure.syllabus): one row per syllabus, none where no
+-- syllabus is recorded. An organizing tag like figures.style.
+CREATE TABLE figure_syllabuses (
+	figure_id INTEGER NOT NULL REFERENCES figures(id) ON DELETE CASCADE,
+	ordinal   INTEGER NOT NULL, -- position within Figure.syllabus
+	syllabus  TEXT    NOT NULL CHECK (length(syllabus) > 0),
+	PRIMARY KEY (figure_id, ordinal),
+	UNIQUE (figure_id, syllabus)
+);
+
 CREATE TABLE dance_steps (
 	id          INTEGER PRIMARY KEY,
 	figure_id   INTEGER NOT NULL REFERENCES figures(id) ON DELETE CASCADE,

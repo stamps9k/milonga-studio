@@ -408,3 +408,28 @@ test("persistence: a figure's named positions and turn survive a round trip and 
     ),
   );
 });
+
+test("persistence: a figure's syllabus survives a round trip and may be absent", () => {
+  const dance = sampleDance();
+  const [first] = dance.sequence.entries;
+  const withFigure = (figure: unknown) =>
+    JSON.stringify({
+      ...dance,
+      sequence: { ...dance.sequence, entries: [{ ...first, figure }] },
+    });
+
+  const parsed = parseDanceJSON(
+    withFigure({ ...first.figure, syllabus: ["ISTD", "JDSF"] }),
+  );
+  assert.deepEqual(parsed.sequence.entries[0].figure.syllabus, [
+    "ISTD",
+    "JDSF",
+  ]);
+
+  const older = parseDanceJSON(withFigure(first.figure));
+  assert.equal("syllabus" in older.sequence.entries[0].figure, false);
+
+  assert.throws(() =>
+    parseDanceJSON(withFigure({ ...first.figure, syllabus: "ISTD" })),
+  );
+});

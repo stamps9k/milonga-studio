@@ -1,6 +1,7 @@
 {
   "name": "Natural Twist Turn",
   "style": "tango",
+  "syllabus": ["ISTD"],
   "time": "2/4",
   "slow": 1,
   "start": "tango promenade",

@@ -752,6 +752,7 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
   return {
     name,
     style: definition.style,
+    syllabus: definition.syllabus ?? [],
     timeSignature,
     startPose,
     endPose,
