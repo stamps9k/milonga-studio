@@ -644,13 +644,14 @@ Argentine tango included, uses the hold described below.
   10 cm behind it along the line; her right is still in front of his left, as
   in closed position, where the link's first quick put it. By default each
   partner stands on the inside foot (the lead's right, the follow's left).
-- **`"narrow tango promenade"`**: the same tango promenade with a narrower V,
-  as the JDSF technique the owner's class follows dances it: each chest is 30°
-  from the line of travel rather than 45° (the lead faces 300°, the follow
-  240°), so the chests are 60° apart and the couple faces further down the
-  line. The feet are placed the same way (his left 20 cm to his left in his
-  own facing, her left 40 cm across the line and 10 cm behind) and the default
-  weights are the same. The hold check knows this V as "narrow promenade".
+- **`"narrow tango promenade"`**: the tango promenade nearer closed position,
+  as the JDSF technique the owner's class follows dances it. The hips and feet
+  are 60° each side of the line of travel instead of 45° (the lead faces 330°,
+  the follow 210°, so the hips are 120° apart), and the chests turn a further
+  12.5° in towards each other (145° apart). The lead's feet and her left are
+  placed as in `"tango promenade"`; her right is in front of his left as in
+  closed position, 6 cm further so the feet clear. The default weights are the
+  same. The hold check knows this position as "narrow promenade".
 
 - **`"contra check"`**: where Contra Check ends and its recoveries start.
   From closed hold, the lead's left foot is 50 cm forward and 14 cm inward,

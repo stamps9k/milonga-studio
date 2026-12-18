@@ -53,14 +53,12 @@ import type { HoldKind } from "./stances.mts";
  *   In the standard hold the promenade stances put the weighted feet
  *   0.40 to 0.68 in front in that frame (tango promenade, promenade
  *   apart, crossed promenade), so the middle of that range is used.
- * - narrow promenade (tango hold only): the narrower V of "narrow tango
- *   promenade" (her facing minus his 360 - 2 *
- *   NARROW_TANGO_PROMENADE_HALF_ANGLE), with
- *   her where that stance puts her, measured between the middles of
- *   each partner's two feet (so it doesn't favour either foot's weight),
- *   in his facing. Its V is at the edge of the promenade's facing
- *   tolerance, so it has its own reference rather than leaning on that
- *   one.
+ * - narrow promenade (tango hold only): "narrow tango promenade", closer
+ *   to closed than the book's V (see NARROW_TANGO_PROMENADE_HALF_ANGLE),
+ *   with her facing and spot taken from that stance's chests and the
+ *   middles of each partner's two feet (so it doesn't favour either
+ *   foot's weight), in his chest's facing. It has its own reference as
+ *   its V is too far from the promenade's for that one's tolerance.
  */
 function midpoint(a: Point2D, b: Point2D): Point2D {
   return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
@@ -99,7 +97,7 @@ function holdPositions(hold: HoldKind): {
           {
             name: "narrow promenade",
             facing: normalizeDegrees(
-              narrow.follow.orientation - narrow.lead.orientation,
+              chestFacing(narrow.follow) - chestFacing(narrow.lead),
             ),
             frame: 0,
             at: rotatePoint(
@@ -110,7 +108,7 @@ function holdPositions(hold: HoldKind): {
                 ),
                 midpoint(narrow.lead.left.position, narrow.lead.right.position),
               ),
-              -narrow.lead.orientation,
+              -chestFacing(narrow.lead),
             ),
           },
         ]

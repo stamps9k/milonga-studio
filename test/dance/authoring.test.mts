@@ -783,12 +783,14 @@ test("tango promenade: inside feet standing, his left as in closed, her right st
   assert.equal(steps[0].foot, "left");
 });
 
-test("narrow tango promenade: the tango promenade's feet with each chest 30° from the line, and in hold", () => {
-  // The same feet as "tango promenade" in the tango hold, but the lead
-  // faces 300 and the follow 240: 60° between the chests rather than
-  // 90°. His left is still STANCE_WIDTH to his left and the draw-back
-  // ahead, in his own facing, and her left 0.38 across the line and 0.1
-  // back along it.
+test("narrow tango promenade: nearer closed than the book's, hips 120° apart and chests 145°, and in hold", () => {
+  // In the tango hold: the lead's hips face 330 and the follow's 210
+  // (60° each side of the line of travel), and the chests turn 12.5° in
+  // towards each other. His left is STANCE_WIDTH to his left and the
+  // draw-back ahead, in his own facing; her left 0.38 across the line and
+  // 0.1 back along it; her right in front of his left as in closed
+  // position (0.1 to his right, 0.35 less both draw-backs ahead) plus the
+  // 6 cm that clears his foot.
   const { startPose, steps } = figure(
     [{ lead: "in place", follow: "in place", length: "S" }],
     {
@@ -798,16 +800,23 @@ test("narrow tango promenade: the tango promenade's feet with each chest 30° fr
       skipChecks: ["crossed feet", "own feet", "partner spacing"],
     },
   );
-  const left = headingToUnitVector(300 - 90);
-  const ahead = headingToUnitVector(300);
+  const left = headingToUnitVector(330 - 90);
+  const ahead = headingToUnitVector(330);
+  const leadLeft = {
+    x: 0.2 * left.x + 0.08 * ahead.x,
+    y: 0.2 * left.y + 0.08 * ahead.y,
+  };
   pointClose(startPose.lead.right.position, [0, 0]);
-  pointClose(startPose.lead.left.position, [
-    0.2 * left.x + 0.08 * ahead.x,
-    0.2 * left.y + 0.08 * ahead.y,
-  ]);
+  pointClose(startPose.lead.left.position, [leadLeft.x, leadLeft.y]);
   pointClose(startPose.follow.left.position, [0.1, 0.38]);
-  assert.equal(startPose.lead.orientation, 300);
-  assert.equal(startPose.follow.orientation, 240);
+  pointClose(startPose.follow.right.position, [
+    leadLeft.x - 0.1 * left.x + 0.25 * ahead.x,
+    leadLeft.y - 0.1 * left.y + 0.25 * ahead.y,
+  ]);
+  assert.equal(startPose.lead.orientation, 330);
+  assert.equal(startPose.follow.orientation, 210);
+  assert.equal(startPose.lead.chestTurn, 12.5);
+  assert.equal(startPose.follow.chestTurn, -12.5);
   assert.equal(startPose.lead.right.weight, 1);
   assert.equal(startPose.follow.left.weight, 1);
   // The weight change ends in the narrow V, which the hold check (not
