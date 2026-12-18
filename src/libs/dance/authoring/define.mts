@@ -73,6 +73,7 @@ const DEFAULT_STANDING: Record<StanceName, Record<Partner, Foot>> = {
   "crossed promenade": { lead: "left", follow: "right" },
   "promenade apart": { lead: "left", follow: "right" },
   "tango promenade": { lead: "right", follow: "left" },
+  "narrow tango promenade": { lead: "right", follow: "left" },
   "contra check": { lead: "left", follow: "right" },
   "spin turn finish": { lead: "left", follow: "right" },
   "wing finish": { lead: "right", follow: "left" },

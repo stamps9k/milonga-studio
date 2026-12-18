@@ -53,7 +53,19 @@ import type { HoldKind } from "./stances.mts";
  *   In the standard hold the promenade stances put the weighted feet
  *   0.40 to 0.68 in front in that frame (tango promenade, promenade
  *   apart, crossed promenade), so the middle of that range is used.
+ * - narrow promenade (tango hold only): the narrower V of "narrow tango
+ *   promenade" (her facing minus his 360 - 2 *
+ *   NARROW_TANGO_PROMENADE_HALF_ANGLE), with
+ *   her where that stance puts her, measured between the middles of
+ *   each partner's two feet (so it doesn't favour either foot's weight),
+ *   in his facing. Its V is at the edge of the promenade's facing
+ *   tolerance, so it has its own reference rather than leaning on that
+ *   one.
  */
+function midpoint(a: Point2D, b: Point2D): Point2D {
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+}
+
 function holdPositions(hold: HoldKind): {
   name: string;
   /** The follow's facing minus the lead's, degrees. */
@@ -63,6 +75,11 @@ function holdPositions(hold: HoldKind): {
   at: Point2D;
 }[] {
   const { offset, distance, promenadeDistance } = HOLD_SHAPES[hold];
+  const narrow = stancePose(
+    "narrow tango promenade",
+    { lead: "right", follow: "left" },
+    hold,
+  );
   return [
     {
       name: "closed hold",
@@ -76,6 +93,28 @@ function holdPositions(hold: HoldKind): {
       frame: 45,
       at: { x: offset, y: promenadeDistance + 0.15 },
     },
+    // Only ballroom tango has the narrow tango promenade.
+    ...(hold === "tango"
+      ? [
+          {
+            name: "narrow promenade",
+            facing: normalizeDegrees(
+              narrow.follow.orientation - narrow.lead.orientation,
+            ),
+            frame: 0,
+            at: rotatePoint(
+              subPoints(
+                midpoint(
+                  narrow.follow.left.position,
+                  narrow.follow.right.position,
+                ),
+                midpoint(narrow.lead.left.position, narrow.lead.right.position),
+              ),
+              -narrow.lead.orientation,
+            ),
+          },
+        ]
+      : []),
   ];
 }
 
@@ -251,7 +290,9 @@ export function checkHold(
           turnedBy <= HOLD_FACING_TOLERANCE + 1e-9 &&
           distance <= HOLD_TOLERANCE + 1e-9,
       )
-      .sort((a, b) => a.distance - b.distance);
+      // The closest facing first: the book's promenade V passes for the
+      // narrow promenade too (60° and 90° are within the tolerance).
+      .sort((a, b) => a.turnedBy - b.turnedBy || a.distance - b.distance);
     if (passing.length > 0) {
       ended.set(row, passing[0].reference);
       continue;

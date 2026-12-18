@@ -783,6 +783,38 @@ test("tango promenade: inside feet standing, his left as in closed, her right st
   assert.equal(steps[0].foot, "left");
 });
 
+test("narrow tango promenade: the tango promenade's feet with each chest 30° from the line, and in hold", () => {
+  // The same feet as "tango promenade" in the tango hold, but the lead
+  // faces 300 and the follow 240: 60° between the chests rather than
+  // 90°. His left is still STANCE_WIDTH to his left and the draw-back
+  // ahead, in his own facing, and her left 0.38 across the line and 0.1
+  // back along it.
+  const { startPose, steps } = figure(
+    [{ lead: "in place", follow: "in place", length: "S" }],
+    {
+      start: "narrow tango promenade",
+      style: "tango",
+      slow: 1,
+      skipChecks: ["crossed feet", "own feet", "partner spacing"],
+    },
+  );
+  const left = headingToUnitVector(300 - 90);
+  const ahead = headingToUnitVector(300);
+  pointClose(startPose.lead.right.position, [0, 0]);
+  pointClose(startPose.lead.left.position, [
+    0.2 * left.x + 0.08 * ahead.x,
+    0.2 * left.y + 0.08 * ahead.y,
+  ]);
+  pointClose(startPose.follow.left.position, [0.1, 0.38]);
+  assert.equal(startPose.lead.orientation, 300);
+  assert.equal(startPose.follow.orientation, 240);
+  assert.equal(startPose.lead.right.weight, 1);
+  assert.equal(startPose.follow.left.weight, 1);
+  // The weight change ends in the narrow V, which the hold check (not
+  // skipped here) accepts as a promenade.
+  assert.equal(steps.length, 2);
+});
+
 test("crossed promenade: a figure starting in it follows a whisk with no gap", () => {
   const whisk = figure(WHISK_STEPS, { time: "3/4" });
   const after = figure(
