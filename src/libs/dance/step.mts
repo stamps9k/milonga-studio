@@ -275,6 +275,8 @@ export interface FigureSummary {
   id: string;
   name: string;
   style: string;
+  /** See Figure.syllabus. */
+  syllabus?: string[];
 }
 
 export interface Figure {
@@ -284,6 +286,13 @@ export interface Figure {
    *  'blues', ...). Purely an organizing/filtering tag — every field above
    *  is shared across styles, nothing here is style-specific. */
   style: string;
+  /** The syllabuses (technique books) whose version of the dance this
+   *  figure follows, such as ["ISTD"] or ["JDSF"], or both where the two
+   *  agree. Groups the library within a style ("Tango (ISTD)"), so two
+   *  versions of one figure don't sit side by side unlabelled. Like
+   *  `style`, an organizing tag only: no rule reads it. Left out where no
+   *  syllabus has been recorded (and for figures saved before it was). */
+  syllabus?: string[];
   timeSignature: TimeSignature;
   /** Both partners' steps, ordered by time. */
   steps: DanceStep[];

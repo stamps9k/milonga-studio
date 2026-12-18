@@ -108,6 +108,9 @@ const insertFigure = db.prepare(
   `INSERT INTO figures (name, style, beats_per_measure, beat_unit, start_pose_id, end_pose_id, start_position, end_position, turn_degrees)
 	 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 );
+const insertFigureSyllabus = db.prepare(
+  "INSERT INTO figure_syllabuses (figure_id, ordinal, syllabus) VALUES (?, ?, ?)",
+);
 const insertStep = db.prepare(
   `INSERT INTO dance_steps
 	 (figure_id, step_index, partner, foot, movement_id, contact, weight, weight_timing, orientation, foot_direction, twist, swivel, standing_swivel, body_arc, steady_body, early_set_off, chest_turn, lean_forward, lean_right, head_turn, head_tilt, rise, rise_timing, footwork, beat, duration, label, body_offset_x, body_offset_y)
@@ -211,6 +214,9 @@ function seedFigure(figure: AuthoredFigure): SeededFigure {
     figure.positions.end ?? null,
     figure.turn,
   ).lastInsertRowid as number;
+  figure.syllabus.forEach((syllabus, ordinal) =>
+    insertFigureSyllabus.run(figureId, ordinal, syllabus),
+  );
 
   figure.steps.forEach((step, index) => {
     // Straight movements (including zero-distance ones), or arcs from

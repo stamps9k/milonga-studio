@@ -373,6 +373,7 @@ export function parseFigureDefinition(
     "$schema",
     "name",
     "style",
+    "syllabus",
     "time",
     "start",
     "slow",
@@ -384,6 +385,18 @@ export function parseFigureDefinition(
   ]);
   checkString("name", value.name, true);
   checkString("style", value.style, true);
+  if (value.syllabus !== undefined) {
+    if (!Array.isArray(value.syllabus) || value.syllabus.length === 0) {
+      problem("syllabus", 'should be a non-empty list, such as ["ISTD"]');
+    } else {
+      value.syllabus.forEach((name: unknown, index: number) =>
+        checkString(`syllabus[${index}]`, name, true),
+      );
+      if (new Set(value.syllabus).size !== value.syllabus.length) {
+        problem("syllabus", "names a syllabus twice");
+      }
+    }
+  }
   if (value.time === undefined) problem("time", "is required");
   else if (typeof value.time !== "string" || !/^\d+\/\d+$/.test(value.time)) {
     problem("time", 'should look like "3/4" or "4/4"');

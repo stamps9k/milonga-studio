@@ -70,19 +70,22 @@ const StepLibrary = ({
     return fits;
   }, [details, sequenceEnd]);
 
-  // Grouped by style (tango/waltz/blues/...) -- the only categorical
-  // field the data model actually has for figures -- with groups and the
-  // figures in them in alphabetical order.
+  // Grouped by style (tango/waltz/blues/...) and, within a style, by
+  // syllabus ("Tango (ISTD)"), with groups and the figures in them in
+  // alphabetical order.
   const groups = useMemo(() => {
-    // The search matches a figure's name or its style, case-insensitively,
-    // so typing a dance ("waltz") lists every figure of that dance even
-    // when none has the word in its name.
+    // The search matches a figure's name, style or syllabus,
+    // case-insensitively, so typing a dance ("waltz") lists every figure
+    // of that dance even when none has the word in its name.
     const needle = query.trim().toLowerCase();
     const filtered = figures.filter(
       (figure) =>
         (!needle ||
           figure.name.toLowerCase().includes(needle) ||
-          figure.style.toLowerCase().includes(needle)) &&
+          figure.style.toLowerCase().includes(needle) ||
+          figure.syllabus?.some((syllabus) =>
+            syllabus.toLowerCase().includes(needle),
+          )) &&
         !(hideMisfits && fitById.get(figure.id)?.fits === false),
     );
 

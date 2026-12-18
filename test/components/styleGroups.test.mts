@@ -33,6 +33,26 @@ test("groupByStyle: groups by style, groups and names in alphabetical order", ()
   );
 });
 
+test("groupByStyle: splits a style by syllabus, listing shared figures in each", () => {
+  const items = [
+    { name: "Closed Promenade", style: "tango", syllabus: ["JDSF"] },
+    { name: "Closed Promenade (book)", style: "tango", syllabus: ["ISTD"] },
+    { name: "Back Corté", style: "tango", syllabus: ["ISTD", "JDSF"] },
+    { name: "Whisk", style: "waltz" },
+  ];
+  assert.deepEqual(
+    groupByStyle(items).map(([group, figures]) => [
+      group,
+      figures.map((item) => item.name),
+    ]),
+    [
+      ["tango (ISTD)", ["Back Corté", "Closed Promenade (book)"]],
+      ["tango (JDSF)", ["Back Corté", "Closed Promenade"]],
+      ["waltz", ["Whisk"]],
+    ],
+  );
+});
+
 test("groupByStyle: ignores accents when sorting names", () => {
   const [[, group]] = groupByStyle([
     { name: "Promenade Walk", style: "waltz" },

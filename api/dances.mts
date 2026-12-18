@@ -5,6 +5,7 @@ import {
   assembleFigure,
   assembleSequence,
   assembleDance,
+  figureSyllabus,
 } from "./assemble.mts";
 import type { FigureSummary } from "../src/libs/dance/step.mts";
 import type { DanceSummary } from "../src/libs/dance/dance.mts";
@@ -55,11 +56,15 @@ dance_routes.get("/api/figures", (req: Request, res: Response) => {
     // Ids are stringified here to match Figure.id's convention elsewhere
     // (see assembleFigure) -- callers shouldn't see numeric ids from one
     // endpoint and string ids from another.
-    const figures: FigureSummary[] = rows.map((row) => ({
-      id: String(row.id),
-      name: row.name,
-      style: row.style,
-    }));
+    const figures: FigureSummary[] = rows.map((row) => {
+      const syllabus = figureSyllabus(row.id);
+      return {
+        id: String(row.id),
+        name: row.name,
+        style: row.style,
+        ...(syllabus.length > 0 ? { syllabus } : {}),
+      };
+    });
     res.json({ success: true, message: figures });
   } catch (err) {
     sendApiError(req, res, err);
@@ -96,6 +101,7 @@ dance_routes.get("/api/sequences/:id", (req: Request, res: Response) => {
 
 interface DanceSummaryRow {
   id: number;
+  sequenceId: number;
   name: string;
   tempo: number;
   updatedAt: string;
@@ -103,11 +109,32 @@ interface DanceSummaryRow {
   styles: string | null;
 }
 
+const sequenceFigureIdsStmt = db.prepare(
+  "SELECT DISTINCT figure_id FROM sequence_entries WHERE sequence_id = ?",
+);
+
+/** The syllabuses every figure of a sequence follows (see
+ *  DanceSummary.syllabus): empty if any figure has none recorded, or the
+ *  figures share none, or the sequence is empty. */
+function sharedSyllabus(sequenceId: number): string[] {
+  const ids = (
+    sequenceFigureIdsStmt.all(sequenceId) as { figure_id: number }[]
+  ).map((row) => row.figure_id);
+  if (ids.length === 0) return [];
+  let shared = figureSyllabus(ids[0]);
+  for (const id of ids.slice(1)) {
+    const own = new Set(figureSyllabus(id));
+    shared = shared.filter((syllabus) => own.has(syllabus));
+  }
+  return shared;
+}
+
 dance_routes.get("/api/dances", (req: Request, res: Response) => {
   try {
     const rows = db
       .prepare(
-        `SELECT d.id, d.name, d.tempo, d.updated_at AS updatedAt,
+        `SELECT d.id, d.sequence_id AS sequenceId, d.name, d.tempo,
+           d.updated_at AS updatedAt,
            (SELECT GROUP_CONCAT(DISTINCT f.style)
               FROM sequence_entries se JOIN figures f ON f.id = se.figure_id
              WHERE se.sequence_id = d.sequence_id) AS styles
@@ -118,19 +145,23 @@ dance_routes.get("/api/dances", (req: Request, res: Response) => {
     // string everywhere else, so a client listing dances and then
     // opening one shouldn't see the id change type between endpoints.
     // A dance's style is its figures' style; see DanceSummary.style.
-    const dances: DanceSummary[] = rows.map(({ styles, ...row }) => {
-      const distinct = styles ? styles.split(",") : [];
-      return {
-        ...row,
-        id: String(row.id),
-        style:
-          distinct.length === 1
-            ? distinct[0]
-            : distinct.length === 0
-              ? "other"
-              : "mixed",
-      };
-    });
+    const dances: DanceSummary[] = rows.map(
+      ({ styles, sequenceId, ...row }) => {
+        const distinct = styles ? styles.split(",") : [];
+        const syllabus = sharedSyllabus(sequenceId);
+        return {
+          ...row,
+          id: String(row.id),
+          ...(syllabus.length > 0 ? { syllabus } : {}),
+          style:
+            distinct.length === 1
+              ? distinct[0]
+              : distinct.length === 0
+                ? "other"
+                : "mixed",
+        };
+      },
+    );
     res.json({ success: true, message: dances });
   } catch (err) {
     sendApiError(req, res, err);

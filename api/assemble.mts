@@ -260,6 +260,18 @@ const figureStepsStmt = db.prepare(
 	 FROM dance_steps WHERE figure_id = ? ORDER BY step_index`,
 );
 
+const figureSyllabusStmt = db.prepare(
+  "SELECT syllabus FROM figure_syllabuses WHERE figure_id = ? ORDER BY ordinal",
+);
+
+/** A figure's syllabuses (Figure.syllabus) in their written order;
+ *  empty where none is recorded. */
+export function figureSyllabus(figureId: number): string[] {
+  return (figureSyllabusStmt.all(figureId) as { syllabus: string }[]).map(
+    (row) => row.syllabus,
+  );
+}
+
 export function assembleFigure(figureId: number): Figure {
   const row = figureStmt.get(figureId) as FigureRow | undefined;
   if (!row) {
@@ -312,10 +324,12 @@ export function assembleFigure(figureId: number): Figure {
     beatUnit: row.beat_unit,
   };
 
+  const syllabus = figureSyllabus(row.id);
   return {
     id: String(row.id),
     name: row.name,
     style: row.style,
+    ...(syllabus.length > 0 ? { syllabus } : {}),
     timeSignature,
     steps,
     startPose: assemblePose(row.start_pose_id),

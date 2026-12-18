@@ -48,6 +48,7 @@ const WITH_STANCE_END = {
   $schema: "../figure.schema.json",
   name: "Everything",
   style: "test",
+  syllabus: ["ISTD", "JDSF"],
   time: "4/4",
   start: "closed",
   slow: 1,
