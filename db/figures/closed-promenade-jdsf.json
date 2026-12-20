@@ -5,7 +5,7 @@
   "syllabus": ["JDSF"],
   "time": "2/4",
   "slow": 1,
-  "notes": "The owner's class (JDSF) version of the book figure (see Closed Promenade (book)), from the narrow tango promenade that the JDSF link ends in. As the book's, travelling along the same line with the feet pointing down it, but he stays turned 1/12 further left than in the book and she turns 1/6 left into closed position instead of 1/4. Provisional: step sizes as the book version's and the routes on step 3. 2/4: a slow is one beat.",
+  "notes": "The owner's class (JDSF) version of the book figure (see Closed Promenade (book)), from the narrow tango promenade that the JDSF link ends in. As the book's, travelling along the same line with the feet pointing down it; on step 3 he turns 1/12 right back to the way he faced at the start of the link (owner, so the Back Corté goes straight back) and she turns 1/12 left into closed position instead of 1/4. Provisional: step sizes as the book version's and the routes on step 3. 2/4: a slow is one beat.",
   "start": "narrow tango promenade",
   "steps": [
     {
@@ -48,8 +48,8 @@
         },
         "cross": true,
         "bodyOffset": {
-          "forward": -0.0158,
-          "right": -0.0797
+          "forward": -0.0358,
+          "right": -0.0397
         },
         "pointing": {
           "left": "1/6"
@@ -74,19 +74,23 @@
       "length": "Q",
       "lead": {
         "go": {
-          "forward": 0.4505505474,
-          "right": -0.6446377735
+          "forward": 0.5853132786,
+          "right": -0.5864700065
         },
         "label": "side and slightly forward",
-        "path": "auto"
+        "turn": {
+          "right": "1/12"
+        },
+        "path": "around the back",
+        "pathSetOff": -90
       },
       "follow": {
         "go": {
-          "forward": 0.6344075759,
-          "right": 0.6636544736
+          "forward": 0.48370916,
+          "right": 0.6451311717
         },
         "turn": {
-          "left": "1/6"
+          "left": "1/12"
         },
         "label": "side and slightly back, turning to closed position",
         "path": "around the back",
@@ -104,8 +108,8 @@
       },
       "follow": {
         "go": {
-          "forward": -0.2450971006,
-          "right": 0.1861282471
+          "forward": -0.1511611652,
+          "right": 0.1255545635
         }
       }
     }
@@ -114,11 +118,8 @@
   "expectEnd": {
     "stance": "closed",
     "moved": {
-      "forward": 0.0232283169,
-      "right": -1.3169454214
-    },
-    "turned": {
-      "left": "1/12"
+      "forward": 0.1136611653,
+      "right": -1.3405545635
     },
     "leadStandingOn": "R"
   }
