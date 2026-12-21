@@ -1,6 +1,6 @@
 {
   "$schema": "../figure.schema.json",
-  "name": "Two Walks and Progressive Link",
+  "name": "Two Walks and Progressive Link (book)",
   "style": "tango",
   "syllabus": ["ISTD"],
   "time": "2/4",

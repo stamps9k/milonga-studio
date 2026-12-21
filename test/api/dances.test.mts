@@ -141,12 +141,14 @@ test("GET /api/dances: each dance carries its figures' style for grouping", asyn
   }
 });
 
-test("GET /api/dances: a dance carries the syllabus its figures share", async () => {
+test("GET /api/dances: a dance whose figures share no syllabus carries none", async () => {
   const { body } = await get("/api/dances");
   const dances = body.message as { name: string; syllabus?: string[] }[];
   const syllabus = (name: string) =>
     dances.find((dance) => dance.name === name)?.syllabus;
-  assert.deepEqual(syllabus("Tango Routine 1"), ["ISTD"]);
+  // Tango Routine 1 opens with JDSF figures and goes on with ISTD ones,
+  // so its figures share no syllabus.
+  assert.equal(syllabus("Tango Routine 1"), undefined);
   // No waltz figure records a syllabus yet, so the routine has none.
   assert.equal(syllabus("Waltz Routine 1"), undefined);
 });

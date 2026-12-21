@@ -1,0 +1,126 @@
+{
+  "$schema": "../figure.schema.json",
+  "name": "Closed Promenade",
+  "style": "tango",
+  "syllabus": ["JDSF"],
+  "time": "2/4",
+  "slow": 1,
+  "notes": "The owner's class (JDSF) version of the book figure (see Closed Promenade (book)), from the narrow tango promenade that the JDSF link ends in. As the book's, travelling along the same line with the feet pointing down it; on step 3 he turns 1/12 right back to the way he faced at the start of the link (owner, so the Back Corté goes straight back) and she turns 1/12 left into closed position instead of 1/4. Provisional: step sizes as the book version's and the routes on step 3. 2/4: a slow is one beat.",
+  "start": "narrow tango promenade",
+  "steps": [
+    {
+      "length": "S",
+      "label": "side, in promenade",
+      "lead": {
+        "go": {
+          "forward": 0.1880384758,
+          "right": -0.3842562584
+        },
+        "bodyOffset": {
+          "forward": 0.0861,
+          "right": 0.0964
+        },
+        "pointing": {
+          "left": "1/6"
+        }
+      },
+      "follow": {
+        "go": {
+          "forward": -0.032653718,
+          "right": 0.3518653348
+        },
+        "bodyOffset": {
+          "forward": 0.0788,
+          "right": -0.0743
+        },
+        "pointing": {
+          "right": "1/6"
+        }
+      }
+    },
+    {
+      "length": "Q",
+      "label": "forward and across",
+      "lead": {
+        "go": {
+          "forward": 0.6774278579,
+          "right": -0.9483394684
+        },
+        "cross": true,
+        "bodyOffset": {
+          "forward": -0.0358,
+          "right": -0.0397
+        },
+        "pointing": {
+          "left": "1/6"
+        }
+      },
+      "follow": {
+        "go": {
+          "forward": 0.6505977309,
+          "right": 0.9118683252
+        },
+        "cross": true,
+        "bodyOffset": {
+          "forward": -0.0629,
+          "right": 0.0658
+        },
+        "pointing": {
+          "right": "1/6"
+        }
+      }
+    },
+    {
+      "length": "Q",
+      "lead": {
+        "go": {
+          "forward": 0.5853132786,
+          "right": -0.5864700065
+        },
+        "label": "side and slightly forward",
+        "turn": {
+          "right": "1/12"
+        },
+        "path": "around the back",
+        "pathSetOff": -90
+      },
+      "follow": {
+        "go": {
+          "forward": 0.48370916,
+          "right": 0.6451311717
+        },
+        "turn": {
+          "left": "1/12"
+        },
+        "label": "side and slightly back, turning to closed position",
+        "path": "around the back",
+        "pathSetOff": 65
+      }
+    },
+    {
+      "length": "S",
+      "label": "close",
+      "lead": {
+        "go": {
+          "forward": -0.0388388347,
+          "right": -0.0805545635
+        }
+      },
+      "follow": {
+        "go": {
+          "forward": -0.1511611652,
+          "right": 0.1255545635
+        }
+      }
+    }
+  ],
+  "expectBeats": 3,
+  "expectEnd": {
+    "stance": "closed",
+    "moved": {
+      "forward": 0.1136611653,
+      "right": -1.3405545635
+    },
+    "leadStandingOn": "R"
+  }
+}
