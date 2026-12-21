@@ -639,7 +639,7 @@ the owner before building more on top of them.
   `NARROW_TANGO_PROMENADE_CHEST_TURN` (12.5°) further in, so the upper
   bodies close more than the hips while the inside legs still have room
   to step through. Her right foot is
-  `NARROW_TANGO_PROMENADE_FOLLOW_CLEARANCE` (6 cm) further in front of his
+  `NARROW_TANGO_PROMENADE_FOLLOW_CLEARANCE` (8 cm) further in front of his
   left than in closed position, where her angled foot would overlap his.
   The amounts are the owner's choice from pictures, not figures from the
   JDSF book (not yet checked). `checkHold` has its own "narrow promenade"

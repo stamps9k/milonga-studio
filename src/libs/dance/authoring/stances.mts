@@ -606,13 +606,15 @@ export const NARROW_TANGO_PROMENADE_CHEST_TURN = 12.5;
 
 /**
  * In "narrow tango promenade", how much further in front of his left
- * foot her right foot is than in closed position, metres: 6 cm. Her
+ * foot her right foot is than in closed position, metres: 8 cm. Her
  * foot points 60° off his there (in closed position they are parallel),
  * so at the closed position's spot the two footprints would overlap by
- * about 2 cm; 6 cm further leaves about 3.5 cm between them.
- * Provisional.
+ * about 2 cm. 8 cm further leaves room for the two feet to be placed
+ * there together as both partners turn into the promenade (the JDSF
+ * Five Step's last step); at 6 cm they passed within the 5 mm the
+ * partner-footprint check allows. Provisional.
  */
-export const NARROW_TANGO_PROMENADE_FOLLOW_CLEARANCE = 0.06;
+export const NARROW_TANGO_PROMENADE_FOLLOW_CLEARANCE = 0.08;
 
 /**
  * "tango promenade", in the same frame as the waltz promenades (the

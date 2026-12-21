@@ -50,8 +50,8 @@
       },
       "follow": {
         "go": {
-          "forward": -0.9265063509,
-          "right": 0.0383974596
+          "forward": -0.943826859,
+          "right": 0.0483974596
         },
         "path": "around the front",
         "pathSetOff": 170,
