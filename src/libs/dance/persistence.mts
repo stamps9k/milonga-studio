@@ -273,6 +273,11 @@ function step(value: unknown, path: string, version: number): DanceStep {
     ...bodyArc(row.bodyArc, `${path}.bodyArc`, version),
     ...steadyBody(row.steadyBody, `${path}.steadyBody`, version),
     ...earlySetOff(row.earlySetOff, `${path}.earlySetOff`, version),
+    ...(row.smooth === undefined
+      ? {}
+      : row.smooth === true
+        ? { smooth: true as const }
+        : invalid(`${path}.smooth`)),
     ...chestTurn(row.chestTurn, `${path}.chestTurn`),
     ...lean(row.lean, `${path}.lean`),
     ...head(row.head, `${path}.head`),

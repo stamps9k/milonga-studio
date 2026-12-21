@@ -180,6 +180,10 @@
       "type": "boolean",
       "description": "false: the foot waits for this step's own count to set off. Default (true): a foot released by the step before (which gave all the weight to the other foot) sets off during the last quarter of that step, drawing in or coming through as the weight arrives. Only on a step that moves the foot on the floor."
     },
+    "smooth": {
+      "type": "boolean",
+      "description": "true: the step moves evenly through its whole count (foot, weight, body and turn), not staccato, whatever the viewer's tango timing. Smooth steps one after another join into one continuous movement: a twist turn's twist, and the partner's steps round it. Only matters in tango."
+    },
     "chest": {
       "$ref": "#/definitions/turn",
       "description": "How far the chest, shoulders and hold are turned from the hips at the end of the step, as a turn ({ \"right\": \"1/4\" }), at most a quarter either way. Changes steadily over the step and goes back to none on the next step that leaves it out. For one partner only, on a step with the foot on the floor, with or without weight: the follow walking forward round the lead in a twist turn with her chest towards him, or both opening into a promenade as the free foot is placed."
@@ -290,6 +294,7 @@
             "bodyArc": { "$ref": "#/definitions/bodyArc" },
             "steadyBody": { "$ref": "#/definitions/steadyBody" },
             "earlySetOff": { "$ref": "#/definitions/earlySetOff" },
+            "smooth": { "$ref": "#/definitions/smooth" },
             "settle": { "$ref": "#/definitions/settle" },
             "chest": { "$ref": "#/definitions/chest" },
             "lean": { "$ref": "#/definitions/lean" },
@@ -421,6 +426,7 @@
         "bodyArc": { "$ref": "#/definitions/bodyArc" },
         "steadyBody": { "$ref": "#/definitions/steadyBody" },
         "earlySetOff": { "$ref": "#/definitions/earlySetOff" },
+        "smooth": { "$ref": "#/definitions/smooth" },
         "settle": { "$ref": "#/definitions/settle" }
       }
     },

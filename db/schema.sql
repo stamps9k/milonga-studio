@@ -192,6 +192,7 @@ CREATE TABLE dance_steps (
 	body_arc    INTEGER CHECK (body_arc IN (0, 1)), -- NULL: the body arcs with up to 1/8 of the step's turn; 1: with all of it; 0: straight (DanceStep.bodyArc)
 	steady_body INTEGER NOT NULL DEFAULT 1 CHECK (steady_body IN (0, 1)), -- 1: the body ignores the stepping foot's detour from a straight line; 0: it follows the weighted feet (DanceStep.steadyBody false)
 	early_set_off INTEGER NOT NULL DEFAULT 1 CHECK (early_set_off IN (0, 1)), -- 1: a foot released by the step before sets off during its last quarter; 0: it waits for this step's count (DanceStep.earlySetOff false)
+	smooth      INTEGER NOT NULL DEFAULT 0 CHECK (smooth IN (0, 1)), -- 1: the step moves evenly through its whole count, not staccato (DanceStep.smooth); only matters in tango
 	chest_turn  REAL    NOT NULL DEFAULT 0 CHECK (chest_turn BETWEEN -90 AND 90), -- degrees the upper body is turned from the hips at the end of the step (DanceStep.chestTurn); 0 = square
 	lean_forward REAL   NOT NULL DEFAULT 0 CHECK (lean_forward BETWEEN -30 AND 30), -- degrees the upper body leans forward from the hips at the end of the step, negative back (DanceStep.lean); 0 = upright
 	lean_right  REAL    NOT NULL DEFAULT 0 CHECK (lean_right BETWEEN -30 AND 30), -- degrees it leans to its right, negative left (DanceStep.lean); 0 = upright

@@ -30,6 +30,7 @@ import {
   DEFAULT_TANGO_TIMING,
   otherFootTravelling,
   standingShare,
+  stepTimingStyle,
   stepTurnProgress,
   standingSwivelPoint,
   standingSwivelShift,
@@ -444,7 +445,7 @@ export function stepPassings(
         heading: headingAt(partner, foot, beat),
       };
     const progress = stepTurnProgress(
-      figure.style,
+      stepTimingStyle(figure.style, under),
       beat - startOf(under),
       under.duration,
       timing,

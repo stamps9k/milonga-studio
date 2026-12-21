@@ -2069,3 +2069,25 @@ test("hold: opposed promenade is explicit and uses the ordinary distance/facing 
     /nearest is opposed promenade/,
   );
 });
+
+test("smooth: kept on the steps it marks, and must be true or false", () => {
+  const { steps } = figure([
+    { both: "forward", by: 0.5, smooth: true, length: "Q" },
+    {
+      lead: { go: "side right", by: 0.4, smooth: true },
+      follow: { go: "side left", by: 0.4 },
+      length: "Q",
+    },
+  ]);
+  assert.deepEqual(
+    steps.map((step) => step.smooth),
+    [true, true, true, undefined],
+  );
+  assert.match(
+    problemsOf({
+      ...VALID_FILE,
+      steps: [{ both: "forward", by: 0.3, beat: 1, smooth: "yes" }],
+    }),
+    /steps\[0\]\.smooth: should be true or false/,
+  );
+});

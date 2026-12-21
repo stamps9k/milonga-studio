@@ -47,6 +47,7 @@ export {
   stepPhases,
   stepActionShare,
   stepBodyProgress,
+  stepTimingStyle,
   stepTurnProgress,
   DEFAULT_TANGO_TIMING,
   tangoTimingKey,

@@ -282,7 +282,11 @@ the owner before building more on top of them.
   the figures are checked only at the defaults. Landings, end
   poses and joins are unchanged. With the body arrived and the back foot
   held until the next step, long strides lower the hips more than in
-  other styles. Argentine tango keeps even timing.
+  other styles. Argentine tango keeps even timing. A step marked
+  `smooth` (`stepTimingStyle`) is timed evenly instead, whatever the
+  viewer's settings, so a run of them reads as one continuous movement:
+  the owner wants the Natural Twist Turn's twist, and her steps round
+  it, completely smooth.
 - A released foot sets off early (provisional, owner's choice of
   timing): when a step moves a foot that the dancer's step just before
   released (it took all the weight onto the other foot), the foot starts

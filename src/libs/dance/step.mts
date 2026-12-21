@@ -193,6 +193,16 @@ export interface DanceStep {
    *  other. Only where the step moves the foot on the floor. */
   earlySetOff?: false;
 
+  /** true when the step moves evenly through its whole count, as every
+   *  step does outside ballroom tango: its foot, weight, body and turn
+   *  all progress steadily from the start of the count to its end. Left
+   *  out, a tango step is staccato (stepActionShare in fold/timing): it
+   *  acts over the first part of its count and then holds, timed by the
+   *  viewer's TangoTiming. Smooth steps one after another join into one
+   *  continuous movement, for a twist turn's twist and the partner
+   *  walking round it. Changes nothing outside tango. */
+  smooth?: true;
+
   /** How far the chest, shoulders and hold are turned from the hips at
    *  the end of this step, in degrees clockwise (negative anticlockwise),
    *  at most 90 either way. `orientation` stays the way the hips and

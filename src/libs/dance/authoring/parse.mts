@@ -174,6 +174,7 @@ export function parseFigureDefinition(
     "bodyArc",
     "steadyBody",
     "earlySetOff",
+    "smooth",
     "settle",
   ] as const;
   function checkMoveOptions(
@@ -258,6 +259,7 @@ export function parseFigureDefinition(
     checkBoolean(`${path}bodyArc`, object.bodyArc);
     checkBoolean(`${path}steadyBody`, object.steadyBody);
     checkBoolean(`${path}earlySetOff`, object.earlySetOff);
+    checkBoolean(`${path}smooth`, object.smooth);
     checkBoolean(`${path}settle`, object.settle);
   }
 

@@ -146,6 +146,18 @@ test("persistence: a version 4 dance keeps each foot waiting for its count", () 
     false,
   );
 });
+test("persistence: a smooth step stays smooth; one without it is left out", () => {
+  const dance = sampleDance();
+  Object.assign(dance.sequence.entries[0].figure.steps[0], { smooth: true });
+  assert.equal(
+    parseDance(dance).sequence.entries[0].figure.steps[0].smooth,
+    true,
+  );
+  assert.equal(
+    "smooth" in parseDance(sampleDance()).sequence.entries[0].figure.steps[0],
+    false,
+  );
+});
 test("persistence: derived poses are recomputed from saved placement, not trusted from input", () => {
   const dance = sampleDance();
   dance.sequence.entries[0].transform = {
@@ -264,6 +276,14 @@ test("persistence: validates movements, weights, poses and timing before rendere
       (dance) => {
         Object.assign(dance.sequence.entries[0].figure.steps[0], {
           earlySetOff: "no",
+        });
+      },
+    ],
+    [
+      "smooth",
+      (dance) => {
+        Object.assign(dance.sequence.entries[0].figure.steps[0], {
+          smooth: false,
         });
       },
     ],
