@@ -52,6 +52,7 @@ import {
   standingSwivelShift,
   stepActionShare,
   stepBodyProgress,
+  stepTimingStyle,
   stepTurnProgress,
   DEFAULT_TANGO_TIMING,
   tangoTimingKey,
@@ -250,7 +251,8 @@ function swivelSupport(
   const startOf = (step: DanceStep) => step.beat - 1;
   // A step's action can end before its count does (stepActionShare).
   const actionOf = (step: DanceStep) =>
-    step.duration * stepActionShare(figure.style, step.duration, timing);
+    step.duration *
+    stepActionShare(stepTimingStyle(figure.style, step), step.duration, timing);
   const endOf = (step: DanceStep) => step.beat - 1 + actionOf(step);
   // The time from the start of the step that puts the foot down to when
   // it next sets off: the foot's weight leaves the middle and comes back
@@ -580,13 +582,13 @@ function foldPoseAtBeat(
     // action (turnProgress); the rest of the body may settle a little
     // longer (stepBodyProgress).
     const turnProgress = stepTurnProgress(
-      figure.style,
+      stepTimingStyle(figure.style, step),
       localBeat - stepStart,
       step.duration,
       timing,
     );
     const progress = stepBodyProgress(
-      figure.style,
+      stepTimingStyle(figure.style, step),
       localBeat - stepStart,
       step.duration,
       timing,
@@ -1016,7 +1018,11 @@ function footTravel(
     // Where the step's action takes only part of its count
     // (stepActionShare), its foot's timing shrinks towards the step's
     // start by the same share, early set-off and lead included.
-    const share = stepActionShare(figure.style, step.duration, timing);
+    const share = stepActionShare(
+      stepTimingStyle(figure.style, step),
+      step.duration,
+      timing,
+    );
     const start = step.beat - 1;
     const act = (beat: number) => start + (beat - start) * share;
     travel.set(step, {

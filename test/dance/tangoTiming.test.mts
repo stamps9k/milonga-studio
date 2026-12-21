@@ -154,3 +154,25 @@ test("poseAtBeat: other tango timings are the viewer's choice, and don't disturb
   close(poseAtBeat(figure, 0.5).lead.orientation, 90);
   close(footTravelSpans(figure)[0].to, 0.5);
 });
+
+test("poseAtBeat: a smooth tango step moves evenly through its count, whatever the viewer's timing", () => {
+  const plain = sideAndClose("tango");
+  const figure: Figure = {
+    ...plain,
+    steps: plain.steps.map((step, index) =>
+      index === 0 ? { ...step, smooth: true as const } : step,
+    ),
+  };
+  const sharp = { slowShare: 0.5, softArrival: 0, softTurn: 0 };
+  for (const options of [{}, { tangoTiming: sharp }]) {
+    const half = poseAtBeat(figure, 0.5, options).lead;
+    close(half.left.position.x, 0.05);
+    close(half.left.weight, 0.5);
+    close(half.orientation, 45);
+    // Still turning, at the same rate, until the count ends.
+    close(poseAtBeat(figure, 0.75, options).lead.orientation, 67.5);
+    close(footTravelSpans(figure, options.tangoTiming)[0].to, 1);
+  }
+  // The step after it, not smooth, keeps the staccato.
+  close(footTravelSpans(figure)[1].to, 1.375);
+});

@@ -246,6 +246,7 @@ export function movesOfRow(row: StepRow, where: string): ResolvedMove[] {
     bodyArc: row.bodyArc,
     steadyBody: row.steadyBody,
     earlySetOff: row.earlySetOff,
+    smooth: row.smooth,
   };
   const pathFor = (partner: Partner): CurvedPath | undefined =>
     typeof row.path === "object" ? row.path[partner] : row.path;
@@ -735,6 +736,7 @@ export function applyMove(
     ...(head.turn !== 0 || head.tilt !== 0 ? { head } : {}),
     ...(move.steadyBody === false ? { steadyBody: false as const } : {}),
     ...(move.earlySetOff === false ? { earlySetOff: false as const } : {}),
+    ...(move.smooth === true ? { smooth: true as const } : {}),
     rise: move.rise ?? 0,
     ...(move.bodyOffset
       ? {

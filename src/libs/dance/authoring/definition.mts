@@ -227,6 +227,11 @@ export interface MoveOptions {
    *  before sets off during the last quarter of that step. Only on a step
    *  that moves the foot on the floor. */
   earlySetOff?: boolean;
+  /** true: the step moves evenly through its whole count, not staccato
+   *  (DanceStep.smooth): for a twist turn's twist, and the partner's
+   *  steps round it, to read as one continuous turn. Only in tango, where
+   *  steps are otherwise staccato. */
+  smooth?: boolean;
   /** true on an "in place" step that takes weight, without a turn of its
    *  own: as the weight comes onto the foot, it may ease to where a
    *  swivel still to come needs it, so the swivel carries it onto its

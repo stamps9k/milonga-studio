@@ -109,6 +109,22 @@ export function stepActionShare(
   return Math.min(1, (even * duration + (1 - even) * staccato) / duration);
 }
 
+/**
+ * The style whose timing `step` follows: a smooth step (DanceStep.smooth)
+ * is timed as outside ballroom tango, evenly through its count and
+ * whatever the viewer's TangoTiming, so smooth steps in a row carry on
+ * from one to the next without the staccato's stop and hold.
+ */
+export function stepTimingStyle(
+  style: string,
+  step: Pick<DanceStep, "smooth">,
+): string {
+  return step.smooth ? EVEN_TIMING_STYLE : style;
+}
+
+/** Any style other than "tango" times steps evenly (stepActionShare). */
+const EVEN_TIMING_STYLE = "even";
+
 /** The fixed part and the per-beat part of a tango step's action time,
  *  in beats (stepActionShare). */
 const TANGO_ACTION_BASE = 1 / 4;
