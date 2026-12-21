@@ -407,10 +407,10 @@ travel one way while the upper body stays with the partner: the follow
 walking forward round the lead in a twist turn with her chest towards him.
 It's written like `turn`, at most a quarter either way, and gives the turn at
 the end of the step; it changes steadily over the step, and over the next
-step that leaves it out the chest comes back square to the hips. It needs a
-step that takes weight, or an `"in place"` step without weight, which holds
-the body where it is (a check held through its counts), and goes inside a
-partner object, not on a row. The
+step that leaves it out the chest comes back square to the hips. It can go on
+any step with the foot on the floor, with or without weight (the upper body
+shapes into a promenade as the free foot is placed to the side), and goes
+inside a partner object, not on a row. The
 hold check and the 3D view take the hold with the upper bodies, and a figure
 must end with every chest turned as the stance it ends in has it, since the
 next figure starts from that stance. Stances are square to the hips unless
@@ -435,9 +435,9 @@ back), and `right` is sway, bending the upper body to the chest's right
 stay square over the legs. Each is at most 30 either way; a strong sway (the
 Oversway, the follow in a contra check) is about 15. Like `"chest"` it
 gives the lean at the end of the step, changes steadily over it, comes back
-upright over the next step that leaves it out, goes on a step that takes
-weight or an `"in place"` step without weight, and sits inside a partner
-object. A figure must end leaning as the stance it ends in does (every stance
+upright over the next step that leaves it out, and sits inside a partner
+object; unlike the chest it needs a step that takes weight or an `"in place"`
+step without weight, which holds the body. A figure must end leaning as the stance it ends in does (every stance
 is upright). The follow leaning back as she steps into a check, then holding
 it:
 
@@ -459,8 +459,7 @@ it:
 `"head"` turns the head from the chest and tips it on the neck: `turn` is
 written like `turn` (`{ "left": "1/8" }` looks an eighth to the left), at
 most a quarter either way, and `tilt` is in degrees forward (negative tips it
-back), at most 30 either way. It follows the same rules as `"chest"` and
-`"lean"`: the shape at the end of the step, changing steadily over it, back to
+back), at most 30 either way. It follows the same rules as `"lean"`: the shape at the end of the step, changing steadily over it, back to
 neutral over the next step that leaves it out, on a step that takes weight or
 an `"in place"` step without weight, inside a partner object, and ending as
 the end stance has it (every stance has the head neutral unless it says

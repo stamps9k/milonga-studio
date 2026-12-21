@@ -242,7 +242,9 @@ export interface MoveOptions {
    *  body stays with the partner while the hips and feet travel another
    *  way, as the follow walking forward round the lead in a twist turn
    *  with her chest towards him. At most a quarter turn either way.
-   *  Only on a step that takes weight; default: none. */
+   *  On any step with the foot on the floor, with or without weight
+   *  (the upper body shapes into a promenade as the free foot is
+   *  placed); default: none. */
   chest?: Turn;
   /** How far the upper body leans from upright at the end of this step,
    *  in degrees (DanceStep.lean): `forward` tips it from the hips towards

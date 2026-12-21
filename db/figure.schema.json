@@ -182,7 +182,7 @@
     },
     "chest": {
       "$ref": "#/definitions/turn",
-      "description": "How far the chest, shoulders and hold are turned from the hips at the end of the step, as a turn ({ \"right\": \"1/4\" }), at most a quarter either way. Changes steadily over the step and goes back to none on the next step that leaves it out. For one partner only, on a step that takes weight: the follow walking forward round the lead in a twist turn with her chest towards him."
+      "description": "How far the chest, shoulders and hold are turned from the hips at the end of the step, as a turn ({ \"right\": \"1/4\" }), at most a quarter either way. Changes steadily over the step and goes back to none on the next step that leaves it out. For one partner only, on a step with the foot on the floor, with or without weight: the follow walking forward round the lead in a twist turn with her chest towards him, or both opening into a promenade as the free foot is placed."
     },
     "lean": {
       "type": "object",

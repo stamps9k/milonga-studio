@@ -105,7 +105,7 @@ test("chest: the hold check measures the partners by where their chests face", (
   );
 });
 
-test("chest: refused on a step that takes no weight, beyond a quarter turn, and left turned at the end", () => {
+test("chest: refused on a step in the air, beyond a quarter turn, and left turned at the end", () => {
   const refused = (steps: StepRow[], message: RegExp) =>
     assert.throws(
       () => define(steps),
@@ -118,12 +118,13 @@ test("chest: refused on a step that takes no weight, beyond a quarter turn, and 
           go: "forward",
           by: 0.3,
           weight: false,
+          air: true,
           chest: { right: "1/8" },
         },
         length: "S",
       },
     ],
-    /needs a step that takes weight/,
+    /needs a step with the foot on the floor/,
   );
   refused(
     [
@@ -161,5 +162,28 @@ test("chest: an unweighted in-place step holds the body and can keep the chest t
   const slow = figureDurationBeats(figure) / 3;
   for (const share of [0, 0.5, 1])
     assert.equal(poseAtBeat(figure, slow * (1 + share)).lead.chestTurn, 45);
+  assert.equal(figure.endPose.lead.chestTurn, undefined);
+});
+
+test("chest: a foot placed without weight can turn the chest, as when opening into promenade", () => {
+  // Weight onto the left, then the right placed to the side without weight
+  // as the chest turns an eighth; walking on brings it back square.
+  const figure = define([
+    { lead: { go: "forward", by: 0.3 }, length: "S" },
+    {
+      lead: {
+        go: "side right",
+        by: 0.2,
+        weight: false,
+        chest: { right: "1/8" },
+      },
+      length: "S",
+    },
+    { lead: { go: "forward", by: 0.3 }, length: "S" },
+  ]);
+  const slow = figureDurationBeats(figure) / 3;
+  assert.equal(poseAtBeat(figure, slow).lead.chestTurn, undefined);
+  assert.equal(poseAtBeat(figure, slow * 1.5).lead.chestTurn, 22.5);
+  assert.equal(poseAtBeat(figure, slow * 2).lead.chestTurn, 45);
   assert.equal(figure.endPose.lead.chestTurn, undefined);
 });
