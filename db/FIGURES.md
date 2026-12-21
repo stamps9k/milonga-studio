@@ -649,7 +649,7 @@ Argentine tango included, uses the hold described below.
   the follow 210°, so the hips are 120° apart), and the chests turn a further
   12.5° in towards each other (145° apart). The lead's feet and her left are
   placed as in `"tango promenade"`; her right is in front of his left as in
-  closed position, 6 cm further so the feet clear. The default weights are the
+  closed position, 8 cm further so the feet clear. The default weights are the
   same. The hold check knows this position as "narrow promenade".
 
 - **`"contra check"`**: where Contra Check ends and its recoveries start.

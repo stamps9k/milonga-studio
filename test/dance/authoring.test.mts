@@ -790,7 +790,7 @@ test("narrow tango promenade: nearer closed than the book's, hips 120° apart an
   // draw-back ahead, in his own facing; her left 0.38 across the line and
   // 0.1 back along it; her right in front of his left as in closed
   // position (0.1 to his right, 0.35 less both draw-backs ahead) plus the
-  // 6 cm that clears his foot.
+  // 8 cm that clears his foot.
   const { startPose, steps } = figure(
     [{ lead: "in place", follow: "in place", length: "S" }],
     {
@@ -810,8 +810,8 @@ test("narrow tango promenade: nearer closed than the book's, hips 120° apart an
   pointClose(startPose.lead.left.position, [leadLeft.x, leadLeft.y]);
   pointClose(startPose.follow.left.position, [0.1, 0.38]);
   pointClose(startPose.follow.right.position, [
-    leadLeft.x - 0.1 * left.x + 0.25 * ahead.x,
-    leadLeft.y - 0.1 * left.y + 0.25 * ahead.y,
+    leadLeft.x - 0.1 * left.x + 0.27 * ahead.x,
+    leadLeft.y - 0.1 * left.y + 0.27 * ahead.y,
   ]);
   assert.equal(startPose.lead.orientation, 330);
   assert.equal(startPose.follow.orientation, 210);

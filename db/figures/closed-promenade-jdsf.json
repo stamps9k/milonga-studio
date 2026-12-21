@@ -26,8 +26,8 @@
       },
       "follow": {
         "go": {
-          "forward": -0.032653718,
-          "right": 0.3518653348
+          "forward": -0.022653718,
+          "right": 0.3345448267
         },
         "bodyOffset": {
           "forward": 0.0788,
@@ -87,7 +87,7 @@
       "follow": {
         "go": {
           "forward": 0.48370916,
-          "right": 0.6451311717
+          "right": 0.6451311718
         },
         "turn": {
           "left": "1/12"
