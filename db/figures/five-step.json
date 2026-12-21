@@ -1,6 +1,6 @@
 {
   "$schema": "../figure.schema.json",
-  "name": "Five Step",
+  "name": "Five Step (book)",
   "style": "tango",
   "syllabus": ["ISTD"],
   "time": "2/4",

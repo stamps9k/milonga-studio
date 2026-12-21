@@ -1,0 +1,167 @@
+{
+  "$schema": "../figure.schema.json",
+  "name": "Five Step",
+  "style": "tango",
+  "syllabus": ["JDSF"],
+  "time": "2/4",
+  "slow": 1,
+  "notes": "The owner's class (JDSF) version of Five Step (book): it travels straight up the line of dance with a half turn left done by step 4, then he opens 1/6 right into the narrow tango promenade so the Closed Promenade travels straight back down over it (owner). Owner: she steps outside him on his right; a small sideways drift is allowed on step 1 (the fit drifts slightly right there, ending a little left). Fitted: no turn on 1, 3/8 on 2, the last 1/8 on 4; she is only partly outside on 3 and finishes outside on 4. Provisional: step sizes and routes (fitted by search). 2/4: a slow is one beat.",
+  "steps": [
+    {
+      "length": "Q",
+      "lead": {
+        "go": {
+          "forward": 0.4845,
+          "right": 0.0323
+        },
+        "label": "forward in CBMP"
+      },
+      "follow": {
+        "go": {
+          "forward": -0.4845,
+          "right": 0.0102
+        },
+        "label": "back in CBMP"
+      }
+    },
+    {
+      "length": "Q",
+      "lead": {
+        "go": {
+          "forward": 1.1291990258,
+          "right": -0.0078116524
+        },
+        "label": "side, turning left",
+        "turn": {
+          "left": "3/8"
+        },
+        "path": "around the standing foot",
+        "pointing": {
+          "left": "1/8"
+        }
+      },
+      "follow": {
+        "go": {
+          "forward": -0.6955482936,
+          "right": 0.5049935313
+        },
+        "label": "side, turning left",
+        "turn": {
+          "left": "3/8"
+        },
+        "path": "around the standing foot",
+        "pointing": {
+          "left": "1/8"
+        },
+        "bodyOffset": {
+          "forward": -0.022,
+          "right": 0.1024
+        }
+      }
+    },
+    {
+      "length": "Q",
+      "lead": {
+        "go": {
+          "forward": -0.920335035,
+          "right": 0.403806031
+        },
+        "label": "back in CBMP, partner outside",
+        "cross": true,
+        "bodyOffset": {
+          "right": 0.0267
+        },
+        "pointing": {
+          "left": "1/8"
+        }
+      },
+      "follow": {
+        "go": {
+          "forward": 0.4835261067,
+          "right": -0.6290143825
+        },
+        "label": "forward in CBMP, outside partner",
+        "cross": true,
+        "pointing": {
+          "left": "1/8"
+        },
+        "bodyOffset": {
+          "forward": 0,
+          "right": 0.1505
+        }
+      }
+    },
+    {
+      "length": "Q",
+      "lead": {
+        "go": {
+          "forward": -0.549501608,
+          "right": 0.7460608142
+        },
+        "label": "back, turning left",
+        "turn": {
+          "left": "1/8"
+        }
+      },
+      "follow": {
+        "go": {
+          "forward": 0.6915117092,
+          "right": -0.8637720692
+        },
+        "label": "forward, finishing outside partner",
+        "turn": {
+          "right": "1/24"
+        },
+        "path": "around the front",
+        "pathSetOff": -90,
+        "bodyOffset": {
+          "forward": -0.1261,
+          "right": 0.0274
+        }
+      }
+    },
+    {
+      "length": "S",
+      "lead": {
+        "go": {
+          "forward": -0.3312857922,
+          "right": 0.3136231937
+        },
+        "weight": false,
+        "label": "to the side into promenade, without weight, turning right",
+        "turn": {
+          "right": "1/6"
+        },
+        "chest": {
+          "right": "5/144"
+        }
+      },
+      "follow": {
+        "go": {
+          "forward": -0.0405459821,
+          "right": -0.3034385888
+        },
+        "weight": false,
+        "label": "to the side into promenade, without weight, turning right",
+        "turn": {
+          "right": "1/6"
+        },
+        "chest": {
+          "left": "5/144"
+        }
+      }
+    }
+  ],
+  "expectBeats": 3,
+  "expectEnd": {
+    "stance": "narrow tango promenade",
+    "moved": {
+      "forward": 2.0053,
+      "right": -0.0468
+    },
+    "turned": {
+      "left": "1/4"
+    },
+    "leadStandingOn": "R"
+  }
+}
