@@ -5,7 +5,7 @@
   "time": "2/4",
   "slow": 1,
   "start": "narrow tango promenade",
-  "notes": "The owner's class (JDSF) version of Natural Twist Turn (book). Owner: it starts and ends in the narrow tango promenade with his LF and her RF, turns the book's 3/4 alternative, and the Closed Promenade after it goes at right angles to it. Owner: the twist and her steps round it are smooth, each at one steady turning speed. Both chests stay turned in on step 1 and turn in again at the end. Provisional: his side step turns 15° less than the book and her step 2 15° more; her twist steps are timed to keep her speed even; step sizes fitted by search. 2/4: a slow is one beat.",
+  "notes": "The owner's class (JDSF) version of Natural Twist Turn (book). Owner: it starts and ends in the narrow tango promenade with his LF and her RF, turns the book's 3/4 alternative, and the Closed Promenade after it goes at right angles to it. Owner: smooth from his cross-behind to the end, the twist at one steady speed each; he will judge the slower step into it. Both chests turn in on step 1 and again at the end. Provisional: his side step turns 15° less than the book and her step 2 15° more; her twist steps are timed to keep her speed even; step sizes fitted by search.",
   "steps": [
     {
       "beat": 1,
@@ -110,7 +110,8 @@
           "forward": 0.07090906789184918,
           "right": 0.058285311072068496
         },
-        "pathSetOff": -170
+        "pathSetOff": -170,
+        "smooth": true
       },
       "follow": {
         "go": {
@@ -128,7 +129,8 @@
         "bodyOffset": {
           "forward": -0.016066394343166153,
           "right": 0.09629882838900192
-        }
+        },
+        "smooth": true
       }
     },
     {
