@@ -15,7 +15,11 @@ function close(actual: number, expected: number, epsilon = 1e-9) {
 /** The lead turns right in place on three smooth steps, 30° over a
  *  slow, then 90° and 45° over two quicks (facings 30, 120, 165); the
  *  follow stands. `smooth` false leaves the last step out of the run. */
-function turningFigure(lastSmooth = true): Figure {
+function turningFigure(
+  lastSmooth = true,
+  facings: [number, number, number] = [30, 120, 165],
+  durations: [number, number, number] = [1, 0.5, 0.5],
+): Figure {
   const pose = (orientation: number) => ({
     left: { position: { x: -0.1, y: 0 }, weight: 0.5 },
     right: { position: { x: 0.1, y: 0 }, weight: 0.5 },
@@ -54,11 +58,18 @@ function turningFigure(lastSmooth = true): Figure {
     style: "tango",
     timeSignature: { beatsPerMeasure: 2, beatUnit: 4 },
     startPose: { lead: pose(0), follow },
-    endPose: { lead: pose(165), follow },
+    endPose: { lead: pose(facings[2]), follow },
     steps: [
-      step("1", "left", 1, 1, 30),
-      step("2", "right", 2, 0.5, 120),
-      step("3", "left", 2.5, 0.5, 165, lastSmooth),
+      step("1", "left", 1, durations[0], facings[0]),
+      step("2", "right", 1 + durations[0], durations[1], facings[1]),
+      step(
+        "3",
+        "left",
+        1 + durations[0] + durations[1],
+        durations[2],
+        facings[2],
+        lastSmooth,
+      ),
     ],
   };
 }
@@ -109,4 +120,34 @@ test("smoothTurnCurve: a step outside a run keeps its own timing", () => {
   const single: Figure = { ...figure, steps: [figure.steps[0]] };
   assert.equal(smoothTurnCurve(single, single.steps[0]), undefined);
   close(facing(single, 0.5), 15);
+});
+
+test("smoothTurnCurve: the acceleration is continuous across smooth step boundaries too", () => {
+  // A gradual speed-up, as a twist turn's: 77°, 55° and 63°.
+  const figure = turningFigure(true, [77, 132, 195]);
+  // Change of speed over a small interval either side of each boundary.
+  const acceleration = (beat: number, dt = 1e-3) =>
+    (speed(figure, beat + dt) - speed(figure, beat - dt)) / (2 * dt);
+  for (const boundary of [1, 1.5]) {
+    const before = acceleration(boundary - 4e-3);
+    const after = acceleration(boundary + 4e-3);
+    assert.ok(
+      Math.abs(after - before) < 20,
+      `acceleration jumps from ${before} to ${after} at beat ${boundary}`,
+    );
+  }
+});
+
+test("smoothTurnCurve: where a spline would turn the body back, the run still never does", () => {
+  // A small turn, a big quick one, then a small one again: a spline
+  // through these facings would swing back on the slow steps.
+  const figure = turningFigure(true, [5, 95, 100], [1, 0.25, 1]);
+  close(facing(figure, 1), 5, 1e-9);
+  close(facing(figure, 1.25), 95, 1e-9);
+  let before = facing(figure, 0);
+  for (let beat = 1 / 128; beat <= 2.25 + 1e-9; beat += 1 / 128) {
+    const now = facing(figure, beat);
+    assert.ok(now >= before - 1e-9, `turns back at beat ${beat}`);
+    before = now;
+  }
 });
