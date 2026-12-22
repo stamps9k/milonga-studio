@@ -133,6 +133,10 @@ export const TURN_CENTRES: readonly TurnCentre[] = [
  *   backs diagonal centre while she faces down the line of dance, then he
  *   backs the line of dance while she faces diagonal wall. The ordinary
  *   30° facing tolerance would refuse that.
+ * - "oversway": closed hold with the lead's body turned a quarter to his
+ *   left, away from her (the class Oversway): she stays where closed
+ *   hold puts her, so she is at his right side, facing it. Her own slight
+ *   turn away falls within the usual facing tolerance.
  * - "pivot": closed hold, but with the bodies closer front to back
  *   (PIVOT_DISTANCE_SHARE of the hold's distance), for the rows of a pivot (the Natural
  *   Spin Turn's count 4), where the pivoting feet sit almost side by
@@ -157,6 +161,7 @@ export const TURN_CENTRES: readonly TurnCentre[] = [
 export type RowHold =
   | "opposed promenade"
   | "closed, follow turned 1/8 right"
+  | "oversway"
   | "pivot"
   | "closed, mid"
   | "closed, near"
@@ -165,6 +170,7 @@ export type RowHold =
 export const ROW_HOLDS: readonly RowHold[] = [
   "opposed promenade",
   "closed, follow turned 1/8 right",
+  "oversway",
   "pivot",
   "closed, mid",
   "closed, near",

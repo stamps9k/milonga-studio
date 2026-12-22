@@ -681,6 +681,9 @@ the owner before building more on top of them.
   the hold check expects that hold alone, with the usual tolerances:
   `"opposed promenade"` puts the follow side by side and facing the other
   way, 35 cm to the lead's right and 10 cm ahead in his frame;
+  `"oversway"` is closed hold with his body turned a quarter to his left,
+  away from her, so she is at his right side facing it (the owner's class
+  Oversway; her own slight turn away fits the usual facing tolerance);
   `"closed, follow turned 1/8 right"` keeps closed hold's position with her
   facing 1/8 right of square (provisional: the book's Natural Twist Turn
   charts steps 3 and 4 as "Closed" with her 45° off square).

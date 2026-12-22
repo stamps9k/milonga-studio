@@ -204,34 +204,40 @@ export function checkHold(
           ]
         : named === "closed, follow turned 1/8 right"
           ? [{ ...positions[0], name: named, facing: 225 }]
-          : named === "pivot" ||
-              named === "closed, mid" ||
-              named === "closed, near"
-            ? [
-                {
-                  ...positions[0],
-                  name: named,
-                  at: {
-                    x: offset,
-                    y:
-                      distance *
-                      (named === "pivot"
-                        ? PIVOT_DISTANCE_SHARE
-                        : CLOSER_HOLD_SHARES[named]),
-                  },
-                },
-              ]
-            : pose.lead.bodyOffset || pose.follow.bodyOffset
+          : named === "oversway"
+            ? // Closed hold, seen from his body turned a quarter to his
+              // left (the class Oversway): she is where closed hold puts
+              // her, so in his turned frame at his right side, facing his
+              // right side.
+              [{ ...positions[0], name: named, facing: 270, frame: 90 }]
+            : named === "pivot" ||
+                named === "closed, mid" ||
+                named === "closed, near"
               ? [
-                  ...positions,
                   {
-                    name: "contact promenade",
-                    facing: 270,
-                    frame: 45,
-                    at: { x: offset, y: distance - 0.13 },
+                    ...positions[0],
+                    name: named,
+                    at: {
+                      x: offset,
+                      y:
+                        distance *
+                        (named === "pivot"
+                          ? PIVOT_DISTANCE_SHARE
+                          : CLOSER_HOLD_SHARES[named]),
+                    },
                   },
                 ]
-              : positions;
+              : pose.lead.bodyOffset || pose.follow.bodyOffset
+                ? [
+                    ...positions,
+                    {
+                      name: "contact promenade",
+                      facing: 270,
+                      frame: 45,
+                      at: { x: offset, y: distance - 0.13 },
+                    },
+                  ]
+                : positions;
   /** Smallest angle between two facings, 0-180. */
   const apart = (a: number, b: number) =>
     Math.abs(normalizeDegrees(a - b + 180) - 180);

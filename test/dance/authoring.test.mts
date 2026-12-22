@@ -2070,6 +2070,58 @@ test("hold: opposed promenade is explicit and uses the ordinary distance/facing 
   );
 });
 
+test("hold: oversway is closed hold with the lead turned a quarter left, and only where named", () => {
+  const checks: Partial<FigureDefinition> = {
+    skipChecks: ["crossed feet", "own feet", "partner spacing"],
+  };
+  const row: StepRow = {
+    lead: { go: "in place", foot: "R", weight: false, turn: { left: "1/4" } },
+    follow: { go: "in place", foot: "L", weight: false },
+    hold: "oversway",
+    length: "Q",
+  };
+  assert.doesNotThrow(() => figure([row], checks));
+  // Her slight turn away, within the usual facing tolerance.
+  assert.doesNotThrow(() =>
+    figure(
+      [
+        {
+          ...row,
+          follow: {
+            go: "in place",
+            foot: "L",
+            weight: false,
+            turn: { left: "1/16" },
+          },
+        },
+      ],
+      checks,
+    ),
+  );
+  const unmarked = { ...row };
+  delete unmarked.hold;
+  assert.throws(() => figure([unmarked], checks), /partners aren't in hold/);
+  // Turned the other way, he is a half turn from the oversway's facing.
+  assert.throws(
+    () =>
+      figure(
+        [
+          {
+            ...row,
+            lead: {
+              go: "in place",
+              foot: "R",
+              weight: false,
+              turn: { right: "1/4" },
+            },
+          },
+        ],
+        checks,
+      ),
+    /nearest is oversway/,
+  );
+});
+
 test("smooth: kept on the steps it marks, and must be true or false", () => {
   const { steps } = figure([
     { both: "forward", by: 0.5, smooth: true, length: "Q" },
