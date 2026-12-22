@@ -286,7 +286,11 @@ the owner before building more on top of them.
   `smooth` (`stepTimingStyle`) is timed evenly instead, whatever the
   viewer's settings, so a run of them reads as one continuous movement:
   the owner wants the Natural Twist Turn's twist, and her steps round
-  it, completely smooth.
+  it, completely smooth. A dancer's consecutive smooth steps that turn
+  share one turning curve (`fold/turnRuns.mts`, a monotone cubic through
+  the facing at each step boundary), so the turn accelerates smoothly
+  instead of changing speed at each boundary; the run starts and ends at
+  its first and last steps' own rates (owner's choice).
 - A released foot sets off early (provisional, owner's choice of
   timing): when a step moves a foot that the dancer's step just before
   released (it took all the weight onto the other foot), the foot starts

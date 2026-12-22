@@ -200,7 +200,9 @@ export interface DanceStep {
    *  acts over the first part of its count and then holds, timed by the
    *  viewer's TangoTiming. Smooth steps one after another join into one
    *  continuous movement, for a twist turn's twist and the partner
-   *  walking round it. Changes nothing outside tango. */
+   *  walking round it; their body turn accelerates smoothly between steps
+   *  that turn at different rates (fold/turnRuns). Changes nothing outside
+   *  tango. */
   smooth?: true;
 
   /** How far the chest, shoulders and hold are turned from the hips at

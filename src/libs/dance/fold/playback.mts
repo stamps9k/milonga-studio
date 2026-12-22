@@ -62,6 +62,7 @@ import {
   travellingFootTurn,
   turnsOnTheSpot,
 } from "./timing.mts";
+import { smoothTurnCurve } from "./turnRuns.mts";
 import type { PoseOptions } from "./timing.mts";
 
 interface FollowContext {
@@ -581,12 +582,16 @@ function foldPoseAtBeat(
     // of its count; it then holds. The body's facing keeps to the
     // action (turnProgress); the rest of the body may settle a little
     // longer (stepBodyProgress).
-    const turnProgress = stepTurnProgress(
-      stepTimingStyle(figure.style, step),
-      localBeat - stepStart,
-      step.duration,
-      timing,
-    );
+    // In a run of smooth turning steps the facing follows the run's
+    // curve, so the turning speed changes smoothly across the steps.
+    const turnProgress =
+      smoothTurnCurve(figure, step)?.(localBeat - stepStart) ??
+      stepTurnProgress(
+        stepTimingStyle(figure.style, step),
+        localBeat - stepStart,
+        step.duration,
+        timing,
+      );
     const progress = stepBodyProgress(
       stepTimingStyle(figure.style, step),
       localBeat - stepStart,

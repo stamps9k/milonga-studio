@@ -509,7 +509,10 @@ changes; write the counts as usual. `"smooth": true` on a step makes it
 move evenly through its whole count instead (foot, weight, body and
 turn), whatever the viewer's timing settings, so smooth steps in a row
 join into one continuous movement, as for a twist turn's twist and the
-partner's steps round it:
+partner's steps round it. Where a dancer's smooth steps in a row turn at
+different rates, the body's turn speeds up or slows down gradually across
+them rather than changing at each step; each step still reaches its own
+facing at its end:
 
 ```json
 {
