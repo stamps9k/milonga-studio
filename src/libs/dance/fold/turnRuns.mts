@@ -8,13 +8,16 @@
  * count), so a run of them with different rates, such as a twist turn's
  * slower cross and quicker untwist, turns in a stepped speed: no stops,
  * but an instant change at every boundary. Here the body's facing over
- * the run is a monotone cubic (Fritsch-Butland slopes, a Hermite curve
- * through the facing at every boundary of the run). Every step still
- * reaches the same facing at the same moment, and the facing never
- * turns back or overshoots, but the speed is continuous inside the run.
- * At the run's start and end the speed is the first and last steps' own
- * steady rate, as without the curve, so the run begins and finishes as
- * before; only its inner joins are smoothed (owner's choice).
+ * the run is one cubic curve through the facing at every boundary of the
+ * run: a clamped cubic spline, so both the speed and its rate of change
+ * (the acceleration) are continuous across the boundaries. Every step
+ * still reaches the same facing at the same moment. At the run's start
+ * and end the speed is the first and last steps' own steady rate, as
+ * without the curve, so the run begins and finishes as before; only its
+ * inner joins are smoothed (owner's choice). A spline can overshoot: where
+ * it would turn the body back at any point, the run falls back to
+ * Fritsch-Butland slopes, which never do, keeping the speed continuous
+ * but not the acceleration.
  *
  * Only the body's facing (and the standing foot's swivel with it, which
  * follows the same progress) uses the curve; foot travel, weight and the
@@ -102,17 +105,15 @@ function addRun(
   const h = run.map(({ step }) => step.duration);
   const d = run.map(({ turn }, i) => turn / h[i]);
   const n = run.length;
-  // Slopes at the boundaries, in degrees a beat: each end keeps its
-  // step's steady rate; an inner boundary takes the Fritsch-Butland
-  // weighted harmonic mean of the rates either side (0 where the turn
-  // changes direction), which keeps the curve from overshooting.
-  const m = Array.from({ length: n + 1 }, (_, i) => {
-    if (i === 0) return d[0];
-    if (i === n) return d[n - 1];
-    const [d0, d1, h0, h1] = [d[i - 1], d[i], h[i - 1], h[i]];
-    if (d0 * d1 <= 0) return 0;
-    return (3 * (h0 + h1)) / ((2 * h1 + h0) / d0 + (h1 + 2 * h0) / d1);
-  });
+  // Slopes at the boundaries, in degrees a beat; each end keeps its
+  // step's steady rate.
+  const spline = splineSlopes(h, d);
+  const m = spline.every(
+    (_, i) =>
+      i === n || segmentKeepsTurning(h[i], d[i], spline[i], spline[i + 1]),
+  )
+    ? spline
+    : monotoneSlopes(h, d);
   run.forEach(({ step, turn }, i) => {
     const [m0, m1, hi] = [m[i], m[i + 1], h[i]];
     curves.set(step, (elapsed) => {
@@ -128,4 +129,74 @@ function addRun(
       return turned / turn;
     });
   });
+}
+
+/**
+ * A clamped cubic spline's slopes: the ends at `d[0]` and `d[n - 1]`, and
+ * at each inner boundary the slope that makes the acceleration match on
+ * both sides (the usual tridiagonal system, solved by the Thomas
+ * algorithm). `h` are the steps' lengths in beats, `d` their steady rates.
+ */
+function splineSlopes(h: number[], d: number[]): number[] {
+  const n = h.length;
+  const m = new Array<number>(n + 1).fill(0);
+  m[0] = d[0];
+  m[n] = d[n - 1];
+  if (n < 2) return m;
+  // Rows i = 1..n-1: h[i] m[i-1] + 2(h[i-1] + h[i]) m[i] + h[i-1] m[i+1]
+  //   = 3 (h[i] d[i-1] + h[i-1] d[i]), with m[0] and m[n] known.
+  const size = n - 1;
+  const diag: number[] = [];
+  const rhs: number[] = [];
+  for (let i = 1; i <= size; i++) {
+    diag.push(2 * (h[i - 1] + h[i]));
+    rhs.push(3 * (h[i] * d[i - 1] + h[i - 1] * d[i]));
+  }
+  rhs[0] -= h[1] * m[0];
+  rhs[size - 1] -= h[n - 2] * m[n];
+  const lower = (i: number) => h[i + 1]; // coefficient of m[i] in row i+1
+  const upper = (i: number) => h[i - 1]; // coefficient of m[i+1] in row i
+  for (let k = 1; k < size; k++) {
+    const factor = lower(k) / diag[k - 1];
+    diag[k] -= factor * upper(k);
+    rhs[k] -= factor * rhs[k - 1];
+  }
+  m[size] = rhs[size - 1] / diag[size - 1];
+  for (let k = size - 2; k >= 0; k--)
+    m[k + 1] = (rhs[k] - upper(k + 1) * m[k + 2]) / diag[k];
+  return m;
+}
+
+/** Fritsch-Butland slopes: each inner boundary takes a weighted harmonic
+ *  mean of the rates either side (0 where the turn changes direction),
+ *  so the curve never overshoots. */
+function monotoneSlopes(h: number[], d: number[]): number[] {
+  const n = h.length;
+  return Array.from({ length: n + 1 }, (_, i) => {
+    if (i === 0) return d[0];
+    if (i === n) return d[n - 1];
+    const [d0, d1, h0, h1] = [d[i - 1], d[i], h[i - 1], h[i]];
+    if (d0 * d1 <= 0) return 0;
+    return (3 * (h0 + h1)) / ((2 * h1 + h0) / d0 + (h1 + 2 * h0) / d1);
+  });
+}
+
+/** Whether a Hermite segment of `h` beats with steady rate `d` and end
+ *  slopes `m0`, `m1` turns the same way throughout: its speed is a
+ *  quadratic in time, so check both ends and its turning point. */
+function segmentKeepsTurning(
+  h: number,
+  d: number,
+  m0: number,
+  m1: number,
+): boolean {
+  // Speed at t in [0, 1]: m0 + (6d - 4m0 - 2m1) t + (3m0 + 3m1 - 6d) t^2.
+  const b = 6 * d - 4 * m0 - 2 * m1;
+  const a = 3 * m0 + 3 * m1 - 6 * d;
+  const speeds = [m0, m1];
+  if (a !== 0) {
+    const t = -b / (2 * a);
+    if (t > 0 && t < 1) speeds.push(m0 + b * t + a * t * t);
+  }
+  return speeds.every((speed) => speed * d >= -1e-9);
 }
