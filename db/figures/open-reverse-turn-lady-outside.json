@@ -2,10 +2,10 @@
   "$schema": "../figure.schema.json",
   "name": "Open Reverse Turn, Lady Outside",
   "style": "tango",
-  "syllabus": ["ISTD"],
+  "syllabus": ["ISTD", "JDSF"],
   "time": "2/4",
   "slow": 1,
-  "notes": "Book Open Reverse Turn, Lady Outside, with the closed finish (Q Q S Q Q S, 3/4 turn to the left), as the owner dances it after the Back Corté; the lead-in steps in the owner's video aren't danced. The owner approved the shape from a sketch. The follow pivots on her right on 2 and steps forward in CBMP outside the lead on 3. Provisional: step sizes, the turn split (1/4 on 2, 1/8 on 3, 1/4 on 4, 1/8 on 5, none on the close), foot pointing on 2, the pelvis offsets on 3 and 4, the foot routes, and her left on 4 briefly crossing behind her right as it sets off.",
+  "notes": "Book Open Reverse Turn, Lady Outside, with the closed finish (Q Q S Q Q S, 3/4 turn to the left), as the owner dances it after the Back Corté; the lead-in steps in the owner's video aren't danced. The owner approved the shape from a sketch; the class (JDSF) dances it the same. The follow pivots on her right on 2 and steps forward in CBMP outside the lead on 3. Provisional: step sizes, the turn split (1/4 on 2, 1/8 on 3, 1/4 on 4, 1/8 on 5, none on the close), foot pointing on 2, the pelvis offsets on 3 and 4, the foot routes, and her left on 4 briefly crossing behind her right as it sets off.",
   "steps": [
     {
       "length": "Q",
