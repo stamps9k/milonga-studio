@@ -161,10 +161,11 @@ test("GET /api/figures: a figure's syllabus comes with its summary and in full",
     syllabus?: string[];
   }[];
   const backCorte = figures.find((figure) => figure.name === "Back Corté");
-  assert.deepEqual(backCorte?.syllabus, ["ISTD"]);
+  // Danced the same in both books, so tagged with both, in file order.
+  assert.deepEqual(backCorte?.syllabus, ["ISTD", "JDSF"]);
   assert.deepEqual(
     (assembleFigure(Number(backCorte?.id)) as { syllabus?: string[] }).syllabus,
-    ["ISTD"],
+    ["ISTD", "JDSF"],
   );
   const whisk = figures.find((figure) => figure.name === "Whisk");
   assert.equal(whisk?.syllabus, undefined);
