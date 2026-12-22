@@ -182,7 +182,7 @@
     },
     "smooth": {
       "type": "boolean",
-      "description": "true: the step moves evenly through its whole count (foot, weight, body and turn), not staccato, whatever the viewer's tango timing. Smooth steps one after another join into one continuous movement: a twist turn's twist, and the partner's steps round it. Only matters in tango."
+      "description": "true: the step moves evenly through its whole count (foot, weight, body and turn), not staccato, whatever the viewer's tango timing. Smooth steps one after another join into one continuous movement: a twist turn's twist, and the partner's steps round it; where they turn at different rates, the body's turn speeds up or slows down gradually across them. Only matters in tango."
     },
     "chest": {
       "$ref": "#/definitions/turn",

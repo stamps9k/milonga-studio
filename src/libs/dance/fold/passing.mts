@@ -41,6 +41,7 @@ import {
   turnsOnTheSpot,
   type TangoTiming,
 } from "./timing.mts";
+import { smoothTurnCurve } from "./turnRuns.mts";
 
 /**
  * How close a travelling foot comes to the standing foot as it passes
@@ -444,12 +445,14 @@ export function stepPassings(
         point: restAt(partner, foot, beat),
         heading: headingAt(partner, foot, beat),
       };
-    const progress = stepTurnProgress(
-      stepTimingStyle(figure.style, under),
-      beat - startOf(under),
-      under.duration,
-      timing,
-    );
+    const progress =
+      smoothTurnCurve(figure, under)?.(beat - startOf(under)) ??
+      stepTurnProgress(
+        stepTimingStyle(figure.style, under),
+        beat - startOf(under),
+        under.duration,
+        timing,
+      );
     const bodyBefore = orientationBefore.get(under)!;
     const direction = directionsBefore.get(under)![foot];
     const point = restAt(partner, foot, startOf(under));
