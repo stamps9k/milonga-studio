@@ -205,6 +205,14 @@ export interface DanceStep {
    *  tango. */
   smooth?: true;
 
+  /** true when the stepping foot, which takes no weight, ends pointed: a
+   *  full pointed extension, the heel raised and the foot rolled forward
+   *  about its toe tip by POINTED_FOOT_DEGREES (fold/timing). It points as
+   *  it travels and stays pointed until its next step, which lowers it as
+   *  the weight comes onto it (or as it travels, if that step takes no
+   *  weight either). For an Oversway's extended leg. */
+  pointed?: true;
+
   /** How far the chest, shoulders and hold are turned from the hips at
    *  the end of this step, in degrees clockwise (negative anticlockwise),
    *  at most 90 either way. `orientation` stays the way the hips and

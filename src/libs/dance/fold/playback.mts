@@ -42,6 +42,7 @@ import {
 import {
   figureDurationBeats,
   footPitchAt,
+  POINTED_FOOT_DEGREES,
   risePhase,
   stepPhases,
   bodyArcOffset,
@@ -410,6 +411,24 @@ function foldPoseAtBeat(
     lead: { left: 0, right: 0 },
     follow: { left: 0, right: 0 },
   };
+  // How far each foot is pointed (DanceStep.pointed): from the step that
+  // points it until its next step, which lowers it again.
+  const points: Record<Partner, Record<Foot, number>> = {
+    lead: { left: 0, right: 0 },
+    follow: { left: 0, right: 0 },
+  };
+  /** A foot's point partway through `step` on it: rising to the full
+   *  point as a pointed step's foot travels; lowering as the next step's
+   *  weight comes onto it (as it travels, for a step without weight). */
+  const pointDuring = (
+    step: DanceStep,
+    footProgress: number,
+    weightProgress: number,
+  ): number => {
+    const before = points[step.partner][step.foot];
+    if (step.pointed) return lerp(before, POINTED_FOOT_DEGREES, footProgress);
+    return before * (1 - (step.weight > 0 ? weightProgress : footProgress));
+  };
   // Which way each foot points. A stepping foot turns to the step's
   // footDirection (the body's facing when it has none); the other foot
   // swivels with the body or holds (swivelStandingFoot).
@@ -490,6 +509,7 @@ function foldPoseAtBeat(
           step.movement,
         );
       }
+      points[step.partner][step.foot] = step.pointed ? POINTED_FOOT_DEGREES : 0;
       if (free) {
         directions[step.partner][step.foot] =
           step.footDirection ?? step.orientation;
@@ -681,6 +701,11 @@ function foldPoseAtBeat(
         ),
       });
       pitches[step.partner][step.foot] = footPitchAt(step, footProgress);
+      points[step.partner][step.foot] = pointDuring(
+        step,
+        footProgress,
+        footProgress,
+      );
       continue;
     }
     weights[step.partner][step.foot] = lerp(
@@ -791,6 +816,11 @@ function foldPoseAtBeat(
       tilt: lerp(heads[step.partner].tilt, step.head?.tilt ?? 0, progress),
     };
     pitches[step.partner][step.foot] = footPitchAt(step, footProgress);
+    points[step.partner][step.foot] = pointDuring(
+      step,
+      footProgress,
+      weightProgress,
+    );
   }
 
   // Later-starting supporting actions must not swivel a free foot which
@@ -806,11 +836,13 @@ function foldPoseAtBeat(
     const pointed =
       Math.abs(angleBetweenDegrees(orientations[partner], direction)) > 1e-9;
     const pitch = pitches[partner][foot];
+    const point = points[partner][foot];
     return {
       position: positions[partner][foot],
       weight: weights[partner][foot],
       ...(pointed ? { direction } : {}),
       ...(Math.abs(pitch) > 1e-9 ? { pitch } : {}),
+      ...(point > 1e-9 ? { point } : {}),
     };
   };
   const buildPartnerPose = (partner: Partner): PartnerPose => ({

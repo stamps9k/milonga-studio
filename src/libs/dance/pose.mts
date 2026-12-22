@@ -34,6 +34,10 @@ export interface FootState {
    *  given partway through a step with footwork (DanceStep.footwork);
    *  left out when the foot is flat, which it always is between steps. */
   pitch?: number;
+  /** How far the foot is pointed, in degrees: rolled forward about its
+   *  toe tip, the heel raised (DanceStep.pointed). Left out when it isn't
+   *  pointed. */
+  point?: number;
 }
 
 /**
