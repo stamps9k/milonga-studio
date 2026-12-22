@@ -240,6 +240,7 @@ interface DanceStepRow {
   steady_body: number;
   early_set_off: number;
   smooth: number;
+  pointed: number;
   chest_turn: number;
   lean_forward: number;
   lean_right: number;
@@ -257,7 +258,7 @@ interface DanceStepRow {
 
 const figureStmt = db.prepare("SELECT * FROM figures WHERE id = ?");
 const figureStepsStmt = db.prepare(
-  `SELECT id, partner, foot, movement_id, contact, weight, weight_timing, orientation, foot_direction, twist, swivel, standing_swivel, body_arc, steady_body, early_set_off, smooth, chest_turn, lean_forward, lean_right, head_turn, head_tilt, rise, rise_timing, footwork, beat, duration, label, body_offset_x, body_offset_y
+  `SELECT id, partner, foot, movement_id, contact, weight, weight_timing, orientation, foot_direction, twist, swivel, standing_swivel, body_arc, steady_body, early_set_off, smooth, pointed, chest_turn, lean_forward, lean_right, head_turn, head_tilt, rise, rise_timing, footwork, beat, duration, label, body_offset_x, body_offset_y
 	 FROM dance_steps WHERE figure_id = ? ORDER BY step_index`,
 );
 
@@ -302,6 +303,7 @@ export function assembleFigure(figureId: number): Figure {
     ...(step.steady_body === 0 ? { steadyBody: false as const } : {}),
     ...(step.early_set_off === 0 ? { earlySetOff: false as const } : {}),
     ...(step.smooth === 1 ? { smooth: true as const } : {}),
+    ...(step.pointed === 1 ? { pointed: true as const } : {}),
     ...(step.chest_turn !== 0 ? { chestTurn: step.chest_turn } : {}),
     ...(step.lean_forward !== 0 || step.lean_right !== 0
       ? { lean: { forward: step.lean_forward, right: step.lean_right } }

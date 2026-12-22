@@ -180,6 +180,10 @@
       "type": "boolean",
       "description": "false: the foot waits for this step's own count to set off. Default (true): a foot released by the step before (which gave all the weight to the other foot) sets off during the last quarter of that step, drawing in or coming through as the weight arrives. Only on a step that moves the foot on the floor."
     },
+    "pointed": {
+      "type": "boolean",
+      "description": "true: the stepping foot, which must take no weight, ends in a full pointed extension, the heel raised and the toe on the floor, and stays pointed until its next step, which lowers it as the weight comes back. For an Oversway's extended leg."
+    },
     "smooth": {
       "type": "boolean",
       "description": "true: the step moves evenly through its whole count (foot, weight, body and turn), not staccato, whatever the viewer's tango timing. Smooth steps one after another join into one continuous movement: a twist turn's twist, and the partner's steps round it; where they turn at different rates, the body's turn speeds up or slows down gradually across them. Only matters in tango."
@@ -295,6 +299,8 @@
             "steadyBody": { "$ref": "#/definitions/steadyBody" },
             "earlySetOff": { "$ref": "#/definitions/earlySetOff" },
             "smooth": { "$ref": "#/definitions/smooth" },
+            "pointed": { "$ref": "#/definitions/pointed" },
+            "pointed": { "$ref": "#/definitions/pointed" },
             "settle": { "$ref": "#/definitions/settle" },
             "chest": { "$ref": "#/definitions/chest" },
             "lean": { "$ref": "#/definitions/lean" },
@@ -427,6 +433,7 @@
         "steadyBody": { "$ref": "#/definitions/steadyBody" },
         "earlySetOff": { "$ref": "#/definitions/earlySetOff" },
         "smooth": { "$ref": "#/definitions/smooth" },
+        "pointed": { "$ref": "#/definitions/pointed" },
         "settle": { "$ref": "#/definitions/settle" }
       }
     },

@@ -366,6 +366,14 @@ the owner before building more on top of them.
   rules, so figures say it. Both are stored (`dance_steps.rise_timing`,
   `dance_steps.footwork`); additive and optional, so no schemaVersion
   bump.
+- A pointed foot (`DanceStep.pointed`, an Oversway's extended leg): an
+  unweighted step can end in a full pointed extension, rolled forward
+  about the toe tip by `POINTED_FOOT_DEGREES` (55°, provisional: the
+  owner asked for a full point). It points as it travels, stays pointed
+  until the foot's next step and lowers as that step's weight comes onto
+  it (`FootState.point`); the body solver doesn't peel it further and
+  lowers the hips if the leg still can't reach. Stored as
+  `dance_steps.pointed`; additive, so no schemaVersion bump.
 - Weight, orientation and rise are interpolated linearly across a step's
   interval. The schema only records their values at the end of each step.
   The exception is a step with `weightTiming: "late"`: its foot arrives at

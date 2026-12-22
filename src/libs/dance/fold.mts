@@ -43,6 +43,7 @@ export {
   LATE_RISE_SHARE,
   risePhase,
   LEAD_PITCH,
+  POINTED_FOOT_DEGREES,
   footPitchAt,
   stepPhases,
   stepActionShare,

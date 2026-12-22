@@ -2091,3 +2091,37 @@ test("smooth: kept on the steps it marks, and must be true or false", () => {
     /steps\[0\]\.smooth: should be true or false/,
   );
 });
+
+test("pointed: kept on an unweighted step, and refused on one that takes weight", () => {
+  const { steps } = figure([
+    { both: "forward", by: 0.4, length: "Q" },
+    {
+      lead: { go: "side right", by: 0.3, weight: false, pointed: true },
+      follow: { go: "side left", by: 0.3, weight: false },
+      length: "Q",
+    },
+  ]);
+  assert.deepEqual(
+    steps.map((step) => step.pointed),
+    [undefined, undefined, true, undefined],
+  );
+  assert.throws(
+    () =>
+      figure([
+        { both: "forward", by: 0.4, length: "Q" },
+        {
+          lead: { go: "side right", by: 0.3, pointed: true },
+          follow: { go: "side left", by: 0.3 },
+          length: "Q",
+        },
+      ]),
+    /"pointed" holds the foot in a pointed extension/,
+  );
+  assert.match(
+    problemsOf({
+      ...VALID_FILE,
+      steps: [{ both: "forward", by: 0.3, beat: 1, pointed: "yes" }],
+    }),
+    /steps\[0\]\.pointed: should be true or false/,
+  );
+});

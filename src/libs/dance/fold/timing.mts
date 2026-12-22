@@ -199,6 +199,11 @@ export function risePhase(
  *  view; real dancers vary. */
 export const LEAD_PITCH = 20;
 
+/** How far a pointed foot (DanceStep.pointed) is rolled forward about
+ *  its toe tip, in degrees. Provisional: the owner asked for a full
+ *  pointed extension, the toe on the floor and the heel well up. */
+export const POINTED_FOOT_DEGREES = 55;
+
 /**
  * How far a stepping foot is tipped (degrees: positive toes up, negative
  * heel up) at `footProgress` (0 to 1) through its travel, from the first

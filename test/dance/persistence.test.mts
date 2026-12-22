@@ -158,6 +158,18 @@ test("persistence: a smooth step stays smooth; one without it is left out", () =
     false,
   );
 });
+test("persistence: a pointed step stays pointed; one without it is left out", () => {
+  const dance = sampleDance();
+  Object.assign(dance.sequence.entries[0].figure.steps[0], { pointed: true });
+  assert.equal(
+    parseDance(dance).sequence.entries[0].figure.steps[0].pointed,
+    true,
+  );
+  assert.equal(
+    "pointed" in parseDance(sampleDance()).sequence.entries[0].figure.steps[0],
+    false,
+  );
+});
 test("persistence: derived poses are recomputed from saved placement, not trusted from input", () => {
   const dance = sampleDance();
   dance.sequence.entries[0].transform = {
@@ -284,6 +296,14 @@ test("persistence: validates movements, weights, poses and timing before rendere
       (dance) => {
         Object.assign(dance.sequence.entries[0].figure.steps[0], {
           smooth: false,
+        });
+      },
+    ],
+    [
+      "pointed",
+      (dance) => {
+        Object.assign(dance.sequence.entries[0].figure.steps[0], {
+          pointed: 1,
         });
       },
     ],

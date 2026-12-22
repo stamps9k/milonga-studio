@@ -15,7 +15,11 @@ import {
 import type { PartnerSkeleton } from "../../src/libs/body/skeleton.mts";
 import type { Point3D } from "../../src/libs/body/vector3.mts";
 import { loadFigures } from "../../db/figures/index.mts";
-import { figureDurationBeats, poseAtBeat } from "../../src/libs/dance/fold.mts";
+import {
+  figureDurationBeats,
+  poseAtBeat,
+  POINTED_FOOT_DEGREES,
+} from "../../src/libs/dance/fold.mts";
 import { distance, sub } from "../../src/libs/body/vector3.mts";
 import { segmentDistance } from "../../src/libs/body/legContact.mts";
 
@@ -753,4 +757,29 @@ test("headFrame: the head looks the way the chest faces, then turns about the ne
   );
   for (const name of JOINT_NAMES)
     assert.ok(gap(turned.joints[name], plain.joints[name]) < 1e-12);
+});
+
+test("solvePartnerSkeleton: a pointed foot keeps its toe tip on the floor with the heel well up", () => {
+  const pose = lead([-0.1, 0], [0.25, 0], 1);
+  const pointed: PartnerPose = {
+    ...pose,
+    right: { ...pose.right, point: POINTED_FOOT_DEGREES },
+  };
+  const flat = solvePartnerSkeleton(pose, LEAD, "lead");
+  const skeleton = solvePartnerSkeleton(pointed, LEAD, "lead");
+  // Rolled forward about the toe tip: the tip stays where a flat foot's
+  // would be (half a foot ahead of the foot's middle), on the floor; the
+  // heel rises by the foot's length times the sine.
+  close(skeleton.feet.right.toeTip.x, 0.25, 1e-9);
+  close(skeleton.feet.right.toeTip.y, LEAD.footLength / 2, 1e-9);
+  close(skeleton.feet.right.toeTip.z, 0, 1e-9);
+  close(
+    skeleton.feet.right.heel.z,
+    LEAD.footLength * Math.sin((POINTED_FOOT_DEGREES * Math.PI) / 180),
+    1e-9,
+  );
+  assert.ok(skeleton.joints.rightToes.z > 0.01, "the ball lifts too");
+  assertBoneLengths(skeleton);
+  // The other foot, standing, is untouched.
+  close(skeleton.feet.left.heel.z, flat.feet.left.heel.z, 1e-9);
 });

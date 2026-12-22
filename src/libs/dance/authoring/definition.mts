@@ -232,6 +232,10 @@ export interface MoveOptions {
    *  steps round it, to read as one continuous turn. Only in tango, where
    *  steps are otherwise staccato. */
   smooth?: boolean;
+  /** true: the stepping foot, which must take no weight, ends in a full
+   *  pointed extension, heel raised (DanceStep.pointed), until it next
+   *  steps. */
+  pointed?: boolean;
   /** true on an "in place" step that takes weight, without a turn of its
    *  own: as the weight comes onto the foot, it may ease to where a
    *  swivel still to come needs it, so the swivel carries it onto its

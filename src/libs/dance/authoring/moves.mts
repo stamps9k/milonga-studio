@@ -247,6 +247,7 @@ export function movesOfRow(row: StepRow, where: string): ResolvedMove[] {
     steadyBody: row.steadyBody,
     earlySetOff: row.earlySetOff,
     smooth: row.smooth,
+    pointed: row.pointed,
   };
   const pathFor = (partner: Partner): CurvedPath | undefined =>
     typeof row.path === "object" ? row.path[partner] : row.path;
@@ -624,6 +625,11 @@ export function applyMove(
       `${where}: "steadyBody" says whether the body follows the foot's route on a step that moves it, so it needs a step that takes weight`,
     );
   }
+  if (move.pointed === true && (targetWeight !== 0 || air)) {
+    throw new FigureError(
+      `${where}: "pointed" holds the foot in a pointed extension with the heel raised, so it needs a step on the floor that takes no weight`,
+    );
+  }
   if (move.earlySetOff !== undefined && (air || move.go === "in place")) {
     throw new FigureError(
       `${where}: "earlySetOff" says when the foot sets off, so it needs a step that moves the foot on the floor`,
@@ -737,6 +743,7 @@ export function applyMove(
     ...(move.steadyBody === false ? { steadyBody: false as const } : {}),
     ...(move.earlySetOff === false ? { earlySetOff: false as const } : {}),
     ...(move.smooth === true ? { smooth: true as const } : {}),
+    ...(move.pointed === true ? { pointed: true as const } : {}),
     rise: move.rise ?? 0,
     ...(move.bodyOffset
       ? {

@@ -461,8 +461,11 @@ export function solvePartnerSkeleton(
     // Rolling the foot over its ball (lifting the heel) or back on its
     // heel (lifting the toes) by `degrees`, in the vertical plane along
     // the foot.
-    const roll = (overBall: boolean, degrees: number) => {
-      const pivot = overBall ? ball : heel;
+    const roll = (
+      overBall: boolean,
+      degrees: number,
+      pivot: Point3D = overBall ? ball : heel,
+    ) => {
       const angle = ((degrees * Math.PI) / 180) * (overBall ? 1 : -1);
       const turn = (point: Point3D) => {
         const offset = sub(point, pivot);
@@ -480,6 +483,12 @@ export function solvePartnerSkeleton(
       };
     };
 
+    // A pointed foot (FootState.point, DanceStep.pointed) is rolled
+    // forward about its toe tip, the heel raised, in a full pointed
+    // extension. It isn't peeled further: where its leg still can't reach,
+    // the hips lower (below).
+    const point = pose[side].point ?? 0;
+    if (point > 0) return roll(true, point, toeTip);
     // A foot landing with footwork (FootState.pitch, from footPitchAt)
     // is tipped as it lands: positive lifts the toes (a heel lead),
     // negative the heel (a toe lead).
