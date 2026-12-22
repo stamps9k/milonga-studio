@@ -1,0 +1,235 @@
+{
+  "$schema": "../figure.schema.json",
+  "name": "Promenade Sway and Oversway (whisk ending)",
+  "style": "tango",
+  "syllabus": ["JDSF"],
+  "time": "2/4",
+  "slow": 1,
+  "notes": "The owner's class (JDSF) version of Promenade Sway and Oversway (whisk ending) (book). Owner: the promenade on step 1 and at the end is the narrow tango promenade; on the Oversway he turns his body and pointed right foot a quarter left, away from her, while she faces him with her left pointed and a slight turn away, as much as fits; the recovery onto his right turns them back to face, replacing the book's weight back to the extended foot; the whisk is as the book. Provisional: her 27° turn away, step sizes and body offsets fitted by search.",
+  "steps": [
+    {
+      "lead": {
+        "go": {
+          "forward": -0.09147025293238473,
+          "right": -0.1751636652706255
+        },
+        "foot": "L",
+        "rise": -0.06,
+        "lean": {
+          "forward": 0,
+          "right": -10
+        },
+        "head": {
+          "turn": {
+            "left": "1/8"
+          },
+          "tilt": 0
+        },
+        "chest": {
+          "right": "5/144"
+        }
+      },
+      "follow": {
+        "go": {
+          "forward": -0.12989605808576798,
+          "right": 0.00570451390820661
+        },
+        "turn": {
+          "right": "1/6"
+        },
+        "rise": -0.06,
+        "lean": {
+          "forward": 0,
+          "right": 10
+        },
+        "head": {
+          "turn": {
+            "right": "1/8"
+          },
+          "tilt": 0
+        },
+        "chest": {
+          "left": "5/144"
+        }
+      },
+      "beat": 1,
+      "label": "side into promenade, promenade sway"
+    },
+    {
+      "beat": 2,
+      "hold": "oversway",
+      "lead": {
+        "go": "in place",
+        "foot": "R",
+        "weight": false,
+        "pointed": true,
+        "turn": {
+          "left": "1/4"
+        },
+        "rise": -0.08,
+        "lean": {
+          "forward": 0,
+          "right": 15
+        },
+        "head": {
+          "turn": {
+            "right": "1/8"
+          },
+          "tilt": 0
+        },
+        "bodyOffset": {
+          "forward": 0.04387605199060685,
+          "right": -0.03881536122065287
+        },
+        "cross": true
+      },
+      "label": "change of sway into the oversway"
+    },
+    {
+      "beat": 2,
+      "follow": {
+        "go": "pivot",
+        "turn": {
+          "left": "29/120"
+        },
+        "rise": -0.08,
+        "lean": {
+          "forward": 0,
+          "right": -15
+        },
+        "head": {
+          "turn": {
+            "left": "1/8"
+          },
+          "tilt": 0
+        },
+        "bodyOffset": {
+          "forward": -0.04838453555287577,
+          "right": 0.05340925965658236
+        },
+        "label": "swivel to face him, turning slightly away"
+      },
+      "hold": "oversway"
+    },
+    {
+      "beat": 2,
+      "follow": {
+        "go": "in place",
+        "foot": "L",
+        "weight": false,
+        "pointed": true,
+        "pointing": {
+          "right": "1/24"
+        },
+        "label": "left foot pointed"
+      },
+      "hold": "oversway"
+    },
+    {
+      "beat": 3,
+      "lead": {
+        "go": "in place",
+        "foot": "R",
+        "turn": {
+          "right": "1/4"
+        }
+      },
+      "follow": {
+        "go": "in place",
+        "foot": "L",
+        "turn": {
+          "right": "3/40"
+        }
+      },
+      "label": "recover onto the extended foot, turning back to face"
+    },
+    {
+      "lead": {
+        "go": {
+          "forward": -0.26887277260556486,
+          "right": 0.6169878918759003
+        },
+        "turn": {
+          "left": "1/8"
+        },
+        "cross": true,
+        "path": "around the back"
+      },
+      "follow": {
+        "go": {
+          "forward": -0.10248355017345566,
+          "right": -0.46072908512315686
+        },
+        "turn": {
+          "right": "1/8"
+        },
+        "cross": true,
+        "path": "around the back",
+        "pathSetOff": -100
+      },
+      "beat": 3.5,
+      "label": "cross behind into promenade (whisk)"
+    },
+    {
+      "lead": {
+        "go": "in place",
+        "turn": {
+          "right": "1/16"
+        },
+        "cross": true
+      },
+      "follow": {
+        "go": {
+          "forward": -0.07473566696615166,
+          "right": -0.17501804078658573
+        },
+        "turn": {
+          "right": "1/24"
+        }
+      },
+      "beat": 4,
+      "label": "weight back to the front foot"
+    },
+    {
+      "lead": {
+        "go": {
+          "forward": 0.5019923575170613,
+          "right": -0.2702950540865587
+        },
+        "turn": {
+          "right": "1/16"
+        },
+        "weight": false,
+        "path": "around the back",
+        "pathSetOff": -140,
+        "chest": {
+          "right": "5/144"
+        }
+      },
+      "follow": {
+        "go": {
+          "forward": 0.4702526421478798,
+          "right": 0.09554767383626712
+        },
+        "weight": false,
+        "chest": {
+          "left": "5/144"
+        }
+      },
+      "beat": 4.5,
+      "label": "uncross to the side into promenade, no weight"
+    }
+  ],
+  "expectBeats": 4,
+  "expectEnd": {
+    "stance": "narrow tango promenade",
+    "moved": {
+      "forward": -0.04,
+      "right": 0.1
+    },
+    "turned": {
+      "right": "1/12"
+    },
+    "leadStandingOn": "R"
+  }
+}
