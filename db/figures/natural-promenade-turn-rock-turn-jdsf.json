@@ -5,7 +5,7 @@
   "syllabus": ["JDSF"],
   "time": "2/4",
   "slow": 1,
-  "notes": "The owner's class (JDSF) version of Natural Promenade Turn and Rock Turn (book). Owner: as the book except that it opens from the narrow tango promenade. Its first step lands where the book's does, so from step 3 on the feet, the turn and the end in closed are the book's. Provisional: the first step's sizes; he turns 15° less than the book on step 3 and she 15° more on step 2, as they start 15° nearer closed.",
+  "notes": "The owner's class (JDSF) version of Natural Promenade Turn and Rock Turn (book). Owner: as the book except that it opens from the narrow tango promenade, and his step 2 (RF) cuts further across her so step 3 is less stretched. Its first step lands where the book's does. Provisional: the first two steps' sizes; he turns 15° less than the book on step 3 and she 15° more on step 2, as they start 15° nearer closed.",
   "start": "narrow tango promenade",
   "steps": [
     {
@@ -29,7 +29,7 @@
       "beat": 2,
       "lead": {
         "go": {
-          "forward": 0.4385198760258242,
+          "forward": 0.5885198760258242,
           "right": -0.9592443328903115
         },
         "cross": true,
@@ -86,8 +86,8 @@
       "hold": "pivot",
       "lead": {
         "go": {
-          "forward": 0.4242049866314782,
-          "right": -0.2884998649977061
+          "forward": 0.49920498663764895,
+          "right": -0.15859605444626382
         },
         "turn": {
           "right": "1/8"
