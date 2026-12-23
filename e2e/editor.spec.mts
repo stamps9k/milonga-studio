@@ -375,7 +375,7 @@ test("hovering the active step bar's figure shows the figure card", async ({
   isMobile,
 }) => {
   test.skip(isMobile, "the card follows a mouse pointer");
-  const name = "Natural Promenade Turn and Rock Turn";
+  const name = "Natural Promenade Turn and Rock Turn (book)";
   await addFigure(page, name);
   const card = page.locator(".figure-card");
   await expect(card).toHaveCount(0);
