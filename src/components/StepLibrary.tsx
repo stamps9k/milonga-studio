@@ -102,6 +102,19 @@ const StepLibrary = ({
           border-color: var(--amber);
           color: var(--amber);
         }
+        /* A figure's name stays on one line, cut with an ellipsis when
+           it doesn't fit; the full name is in the item's tooltip. */
+        .step-item .step-name {
+          flex: 1;
+          min-width: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          text-align: left;
+        }
+        .step-item .dot {
+          flex-shrink: 0;
+        }
         .step-item.misfit {
           opacity: 0.5;
         }
@@ -252,15 +265,15 @@ const StepLibrary = ({
                               }
                               title={
                                 misfit
-                                  ? `Doesn’t follow on cleanly:\n${fit.reasons.join("\n")}`
-                                  : undefined
+                                  ? `${figure.name}\nDoesn’t follow on cleanly:\n${fit.reasons.join("\n")}`
+                                  : figure.name
                               }
                               onClick={() => onSelectFigure?.(figure.id)}>
                               <span className="dot"></span>
-                              {figure.name}
+                              <span className="step-name">{figure.name}</span>
                               {misfit && (
                                 <span
-                                  className="ms-auto text-warning small"
+                                  className="ms-auto text-warning small flex-shrink-0"
                                   aria-label="Doesn’t follow on cleanly">
                                   ⚠
                                 </span>

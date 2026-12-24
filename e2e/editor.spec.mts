@@ -480,6 +480,30 @@ test("full-screen controls fade while playing and return on a mouse move", async
   await expect(card).not.toHaveClass(/controls-idle/);
 });
 
+test("figure library names stay on one line, cut with an ellipsis", async ({
+  page,
+}) => {
+  const items = page.locator(".figure-library .step-item");
+  await expect(items.first()).toBeVisible();
+  // Every item is one line tall, however long its name.
+  const heights = await items.evaluateAll((elements) =>
+    elements
+      .filter((element) => element.getClientRects().length > 0)
+      .map((element) => Math.round(element.getBoundingClientRect().height)),
+  );
+  expect(new Set(heights).size).toBe(1);
+  // A name too long for the panel is cut short, and its tooltip has it whole.
+  const cut = items.filter({
+    has: page.locator(".step-name").filter({
+      hasText: "Natural Promenade Turn and Rock Turn",
+    }),
+  });
+  await expect(cut.first()).toHaveAttribute(
+    "title",
+    /^Natural Promenade Turn and Rock Turn/,
+  );
+});
+
 test("music footer starts collapsed and reserves a player without shifting the dance", async ({
   page,
   isMobile,
