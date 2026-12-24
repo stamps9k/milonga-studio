@@ -9,7 +9,7 @@
   "steps": [
     {
       "both": "back",
-      "by": 0.44,
+      "by": 0.457,
       "foot": "L",
       "length": "S",
       "label": {
@@ -20,13 +20,13 @@
     {
       "lead": {
         "go": {
-          "forward": -0.92,
+          "forward": -0.988,
           "right": 0.05
         },
         "label": "back"
       },
       "follow": "forward",
-      "by": 0.92,
+      "by": 0.988,
       "length": "Q",
       "label": {
         "follow": "forward"
@@ -34,8 +34,8 @@
     },
     {
       "both": {
-        "forward": -0.84,
-        "right": 0.3
+        "forward": -0.976,
+        "right": 0.365
       },
       "turn": {
         "left": "1/8"
@@ -75,8 +75,8 @@
   "expectEnd": {
     "stance": "closed",
     "moved": {
-      "forward": -1.14,
-      "right": 0.24
+      "forward": -1.293,
+      "right": 0.305
     },
     "turned": {
       "left": "1/4"

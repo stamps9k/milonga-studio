@@ -73,22 +73,22 @@ function connection(actual: Pose, expected: Pose) {
 function endPose(): Pose {
   return {
     lead: {
-      left: { position: { x: 0.2, y: -1.24 }, weight: 0 },
+      left: { position: { x: 0.265, y: -1.393 }, weight: 0 },
       // Closed in tango hold: his right foot 0.08 behind his left.
-      right: { position: { x: 0.28, y: -1.04 }, weight: 1 },
+      right: { position: { x: 0.345, y: -1.193 }, weight: 1 },
       orientation: 270,
       rise: 0,
     },
     follow: {
-      left: { position: { x: -0.07, y: -0.94 }, weight: 1 },
-      right: { position: { x: 0.01, y: -1.14 }, weight: 0 },
+      left: { position: { x: -0.005, y: -1.093 }, weight: 1 },
+      right: { position: { x: 0.075, y: -1.293 }, weight: 0 },
       orientation: 90,
       rise: 0,
     },
   };
 }
 
-test("Back Corté: original entry/exit poses, phrasing and foot order are preserved", () => {
+test("Back Corté: entry/exit poses, phrasing and foot order are preserved", () => {
   connection(
     corte.startPose,
     stancePose("closed", { lead: "right", follow: "left" }, "tango"),
@@ -114,22 +114,22 @@ test("Back Corté: original entry/exit poses, phrasing and foot order are preser
     );
     // Straight back. The second step lands short of where it comes to
     // rest, since the third step's turn swivels it on its ball, so it
-    // lands within 3° of straight back and within 4 cm of 0.92.
+    // lands within 3° of straight back and within 4 cm of 0.988.
     steps.slice(0, 2).forEach((s, i) => {
       assert.equal(s.movement.type, "straight");
       if (s.movement.type === "straight") {
         assert.ok(Math.abs(s.movement.direction - 180) < 3);
-        assert.ok(Math.abs(s.movement.distance - [0.44, 0.92][i]) < 0.04);
+        assert.ok(Math.abs(s.movement.distance - [0.457, 0.988][i]) < 0.04);
       }
     });
   }
   // Every landing is pinned, including the third step before the close.
   // The lead's foot points earlier; body facing and travel do not.
   const third = poseAtBeat(corte, 2);
-  close(third.lead.left.position.x, 0.2);
-  close(third.lead.left.position.y, -1.24);
-  close(third.follow.right.position.x, 0.01);
-  close(third.follow.right.position.y, -1.14);
+  close(third.lead.left.position.x, 0.265);
+  close(third.lead.left.position.y, -1.393);
+  close(third.follow.right.position.x, 0.075);
+  close(third.follow.right.position.y, -1.293);
   // Her third step curves round the front, away from his standing right
   // foot, so her right leg passes beside his rather than through it, and
   // lands pointing where she will face after the close, like his left.
@@ -139,11 +139,16 @@ test("Back Corté: original entry/exit poses, phrasing and foot order are preser
   const lead = corte.steps.filter((s) => s.partner === "lead")[2];
   assert.equal(lead.footDirection, 270);
   assert.equal(lead.movement.type, "arc");
-  if (lead.movement.type === "arc")
+  if (lead.movement.type === "arc") {
+    const { arcLength, curvature } = lead.movement;
+    const straight =
+      (2 / Math.abs(curvature)) *
+      Math.sin((arcLength * Math.abs(curvature)) / 2);
     assert.ok(
-      lead.movement.arcLength < 1.06,
+      arcLength < 1.19 * straight,
       "Route should stay compact rather than looping round the standing foot",
     );
+  }
 });
 
 test("Back Corté: joins from Closed Promenade and back into closed-start figures", () => {
