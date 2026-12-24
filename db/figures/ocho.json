@@ -3,91 +3,132 @@
   "name": "Ocho",
   "style": "argentine tango",
   "time": "4/4",
-  "notes": "A pair of alternating back ochos for the follow: a pivot to her left, back on her right, a pivot to her right, back on her left, while the lead takes small steps to follow her. Starts from closed hold after a Weight Change, so she pivots on the foot she's standing on. Ends mid-stride. Originally from the old seed. Reviewed by the owner (2026-11-19). She pivots on the ball; 1-2 cm of body shaping keeps the hold through the pivots.",
+  "notes": "A pair of back ochos in the parallel system. She pivots on her standing foot with her hips turning away while her chest stays towards him (dissociation), steps back, pivots the other way and steps back again, then pivots to face him and collects. He takes a small step with each of hers. Starts and ends closed with the lead on his right. From published descriptions, not danced by the owner. Provisional: 1/6 of a turn each side (dancers go up to about 1/4), one Q for each pivot and the step sizes.",
   "steps": [
     {
+      "beat": 1,
+      "follow": {
+        "go": "pivot",
+        "foot": "L",
+        "turn": {
+          "left": "1/6"
+        },
+        "chest": {
+          "right": "1/6"
+        },
+        "label": "pivot left on left, chest to him",
+        "duration": 1
+      }
+    },
+    {
+      "beat": 2,
       "lead": {
         "go": {
-          "right": 0.05,
-          "forward": 0.12
+          "forward": 0.2,
+          "right": -0.15
         },
-        "label": "small lead step, allowing the pivot",
-        "bodyOffset": {
-          "forward": -0.0123,
-          "right": 0.0085
-        }
+        "foot": "L",
+        "label": "small step side and forward on left",
+        "duration": 1
+      },
+      "follow": {
+        "go": {
+          "forward": -0.192583302492,
+          "right": -0.073564064606
+        },
+        "foot": "R",
+        "chest": {
+          "right": "1/6"
+        },
+        "label": "back ocho step on right",
+        "duration": 1
+      }
+    },
+    {
+      "beat": 3,
+      "lead": {
+        "go": "close",
+        "foot": "R",
+        "weight": false,
+        "label": "collect without changing weight",
+        "duration": 1
+      },
+      "follow": {
+        "go": "pivot",
+        "foot": "R",
+        "turn": {
+          "right": "1/3"
+        },
+        "chest": {
+          "left": "1/6"
+        },
+        "label": "pivot right on right, chest to him",
+        "duration": 1
+      }
+    },
+    {
+      "beat": 4,
+      "lead": {
+        "go": {
+          "forward": 0.2,
+          "right": 0.15
+        },
+        "foot": "R",
+        "label": "small step side and forward on right",
+        "duration": 1
+      },
+      "follow": {
+        "go": {
+          "forward": -0.2,
+          "right": 0.346410161514
+        },
+        "foot": "L",
+        "chest": {
+          "left": "1/6"
+        },
+        "label": "back ocho step on left",
+        "duration": 1
+      }
+    },
+    {
+      "beat": 5,
+      "lead": {
+        "go": "close",
+        "foot": "L",
+        "weight": false,
+        "label": "collect without changing weight",
+        "duration": 1
       },
       "follow": {
         "go": "pivot",
         "foot": "L",
         "turn": {
-          "left": "1/12"
+          "left": "1/6"
         },
-        "label": "pivot left on left",
-        "bodyOffset": {
-          "forward": -0.0204,
-          "right": 0.0042
-        }
-      },
-      "length": "Q"
-    },
-    {
-      "follow": {
-        "go": {
-          "forward": -0.2,
-          "right": -0.1
-        },
-        "label": "back ocho step"
-      },
-      "length": "Q"
-    },
-    {
-      "lead": {
-        "go": -10,
-        "by": 0.2,
-        "label": "small lead step",
-        "bodyOffset": {
-          "forward": 0.0042,
-          "right": -0.0009
-        }
-      },
-      "follow": {
-        "go": "pivot",
-        "turn": {
-          "right": "1/6"
-        },
-        "label": "pivot right on right",
-        "bodyOffset": {
-          "forward": -0.0152,
-          "right": -0.0035
-        }
-      },
-      "length": "Q"
-    },
-    {
-      "follow": {
-        "go": "back",
-        "by": 0.2,
-        "label": "back ocho step"
-      },
-      "length": "Q"
-    }
-  ],
-  "expectBeats": 4,
-  "expectEnd": {
-    "feet": {
-      "lead": {
-        "L": [-0.05, 0.12],
-        "R": [0.065, 0.197]
-      },
-      "follow": {
-        "L": [0.3, 0.573],
-        "R": [-0.013, 0.623]
+        "label": "pivot left on left to face him",
+        "duration": 1
       }
     },
-    "facing": {
-      "lead": 0,
-      "follow": 210
+    {
+      "beat": 5,
+      "follow": {
+        "duration": 1,
+        "go": {
+          "forward": -0.24,
+          "right": -0.13
+        },
+        "foot": "R",
+        "weight": false,
+        "label": "collect right to left"
+      }
     }
+  ],
+  "expectBeats": 5,
+  "expectEnd": {
+    "stance": "closed",
+    "moved": {
+      "forward": 0.4
+    },
+    "leadStandingOn": "R"
   }
 }
