@@ -5,11 +5,13 @@
   "syllabus": ["JDSF"],
   "time": "2/4",
   "slow": 1,
-  "notes": "The owner's class version of the book's Rock Turn: walk forward left then right, 1/8 right on the rock (the book turns 1/4) with the feet roughly in place, two steps back on the new diagonal, then the closed finish 1/8 back to the left. The owner approved the shape from a picture. The book starts on the right-foot walk; the left-foot walk is added as his left foot is free. Provisional: step sizes, the timing S S QQ S QQ S (the book's), the turn split (1/16 on each quick of the rock, 1/8 on the side step), and ending slightly further up the floor than it starts.",
+  "notes": "The owner's class version of the book's Rock Turn: walk forward left then right, 1/8 right on the rock (the book turns 1/4) with the feet roughly in place, two steps back on the new diagonal, then the closed finish 1/8 back to the left. The owner approved the shape from a picture. The book starts on the right-foot walk; the left-foot walk is added as his left foot is free. Provisional: step sizes, the timing S S QQ S QQ S (the book's), the turn split (1/16 on each quick of the rock, 1/8 on the side step), and ending slightly further down the floor than it starts.",
   "steps": [
     {
-      "both": "forward",
-      "by": 0.46,
+      "both": {
+        "forward": 0.327,
+        "right": 0
+      },
       "foot": "L",
       "length": "S",
       "label": {
@@ -19,7 +21,7 @@
     },
     {
       "both": {
-        "forward": 0.92,
+        "forward": 0.675,
         "right": 0
       },
       "length": "S",
@@ -30,8 +32,8 @@
     },
     {
       "both": {
-        "forward": 0.31,
-        "right": -0.09
+        "forward": 0.184,
+        "right": -0.066
       },
       "turn": {
         "right": "1/16"
@@ -60,8 +62,8 @@
     },
     {
       "both": {
-        "forward": -0.1,
-        "right": -0.03
+        "forward": -0.005954798102,
+        "right": -0.056162950904
       },
       "length": "S",
       "label": {
@@ -71,8 +73,8 @@
     },
     {
       "both": {
-        "forward": -1.01,
-        "right": 0.04
+        "forward": -0.853729401358,
+        "right": 0.176471608769
       },
       "length": "Q",
       "label": {
@@ -82,8 +84,8 @@
     },
     {
       "both": {
-        "forward": -0.88,
-        "right": -0.12
+        "forward": -0.797268506601,
+        "right": 0.157892965006
       },
       "turn": {
         "left": "1/8"
@@ -105,8 +107,8 @@
   "expectEnd": {
     "stance": "closed",
     "moved": {
-      "forward": 0.17265240882792413,
-      "right": -0.9015979848692447
+      "forward": -0.139347591172,
+      "right": -0.574597984869
     },
     "leadStandingOn": "R"
   }
