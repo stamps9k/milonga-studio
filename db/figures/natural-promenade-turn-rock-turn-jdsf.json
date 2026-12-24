@@ -222,8 +222,8 @@
       "beat": 6,
       "lead": {
         "go": {
-          "forward": -0.4342973869143301,
-          "right": -0.1919650200306834
+          "forward": -0.4416546160622287,
+          "right": -0.19835697679728337
         },
         "label": "back",
         "earlySetOff": false,
@@ -243,22 +243,22 @@
       "beat": 6.5,
       "lead": {
         "go": {
-          "forward": -0.6105358089214076,
-          "right": 0.12339214646819158
+          "forward": -0.6183481717335371,
+          "right": 0.10631358491470357
         },
         "label": "to side and slightly forward, turning",
         "turn": {
-          "left": "11/72"
+          "left": "5/36"
         }
       },
       "follow": {
         "go": {
-          "forward": 0.6750484590086656,
-          "right": 0.04837259402386277
+          "forward": 0.6750214590086656,
+          "right": 0.04843959402386277
         },
         "label": "to side and slightly back, turning",
         "turn": {
-          "left": "11/72"
+          "left": "5/36"
         },
         "path": "around the front",
         "pathSetOff": 60
@@ -275,12 +275,12 @@
   "expectEnd": {
     "stance": "closed",
     "turned": {
-      "right": "13/18"
+      "right": "53/72"
     },
     "leadStandingOn": "R",
     "moved": {
-      "forward": -0.6706182213900521,
-      "right": -0.09325942618773289
+      "forward": -0.6905397656877987,
+      "right": -0.090706896858461
     }
   }
 }
