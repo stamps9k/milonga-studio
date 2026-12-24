@@ -5,7 +5,7 @@
   "syllabus": ["JDSF"],
   "time": "2/4",
   "slow": 1,
-  "notes": "The owner's class (JDSF) version of Natural Promenade Turn and Rock Turn (book). Owner: as the book except that it opens from the narrow tango promenade, his step 2 (RF) cuts further across her so step 3 is less stretched, and the last turn is less, so he ends facing the way his first step went. Provisional: step sizes; he turns 15° less than the book on step 3 and she 15° more on step 2, as they start 15° nearer closed.",
+  "notes": "The owner's class (JDSF) version of Natural Promenade Turn and Rock Turn (book). Owner: as the book except that it opens from the narrow tango promenade, his step 2 (RF) cuts further across her so step 3 is less stretched, and the last turn is less, so he ends facing about the way the promenade travelled. Provisional: step sizes; he turns 15° less than the book on step 3 and she 15° more on step 2, as they start 15° nearer closed.",
   "start": "narrow tango promenade",
   "steps": [
     {
@@ -222,8 +222,8 @@
       "beat": 6,
       "lead": {
         "go": {
-          "forward": -0.42940339045911785,
-          "right": -0.1785296089776174
+          "forward": -0.4342973869143301,
+          "right": -0.1919650200306834
         },
         "label": "back",
         "earlySetOff": false,
@@ -243,22 +243,22 @@
       "beat": 6.5,
       "lead": {
         "go": {
-          "forward": -0.5905543578008268,
-          "right": 0.1550416244920848
+          "forward": -0.6105358089214076,
+          "right": 0.12339214646819158
         },
         "label": "to side and slightly forward, turning",
         "turn": {
-          "left": "13/72"
+          "left": "11/72"
         }
       },
       "follow": {
         "go": {
-          "forward": 0.6750334867864434,
-          "right": 0.04837852457941833
+          "forward": 0.6750484590086656,
+          "right": 0.04837259402386277
         },
         "label": "to side and slightly back, turning",
         "turn": {
-          "left": "13/72"
+          "left": "11/72"
         },
         "path": "around the front",
         "pathSetOff": 60
@@ -275,12 +275,12 @@
   "expectEnd": {
     "stance": "closed",
     "turned": {
-      "right": "25/36"
+      "right": "13/18"
     },
     "leadStandingOn": "R",
     "moved": {
-      "forward": -0.631886275869313,
-      "right": -0.10365068709626027
+      "forward": -0.6706182213900521,
+      "right": -0.09325942618773289
     }
   }
 }
