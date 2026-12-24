@@ -141,16 +141,47 @@ test("GET /api/dances: each dance carries its figures' style for grouping", asyn
   }
 });
 
-test("GET /api/dances: a dance whose figures share no syllabus carries none", async () => {
-  const { body } = await get("/api/dances");
-  const dances = body.message as { name: string; syllabus?: string[] }[];
-  const syllabus = (name: string) =>
-    dances.find((dance) => dance.name === name)?.syllabus;
-  // Tango Routine 1 opens with JDSF figures and goes on with ISTD ones,
-  // so its figures share no syllabus.
-  assert.equal(syllabus("Tango Routine 1"), undefined);
+test("GET /api/dances: a dance carries the syllabus its figures share, or none", async () => {
+  const syllabus = async (name: string) => {
+    const { body } = await get("/api/dances");
+    const dances = body.message as { name: string; syllabus?: string[] }[];
+    return dances.find((dance) => dance.name === name)?.syllabus;
+  };
+  // Every figure of Tango Routine 1 is the class's (JDSF) version.
+  assert.deepEqual(await syllabus("Tango Routine 1"), ["JDSF"]);
   // No waltz figure records a syllabus yet, so the routine has none.
-  assert.equal(syllabus("Waltz Routine 1"), undefined);
+  assert.equal(await syllabus("Waltz Routine 1"), undefined);
+
+  // With a book-only (ISTD) figure added, the figures share none.
+  const routine = db
+    .prepare(
+      `SELECT se.* FROM sequence_entries se JOIN dances d ON d.sequence_id = se.sequence_id
+        WHERE d.name = 'Tango Routine 1' ORDER BY se.entry_index DESC LIMIT 1`,
+    )
+    .get() as Record<string, number>;
+  const book = db
+    .prepare("SELECT id FROM figures WHERE name = 'Five Step (book)'")
+    .get() as { id: number };
+  const added = db
+    .prepare(
+      `INSERT INTO sequence_entries (sequence_id, entry_index, figure_id, transform_id,
+         resolved_start_pose_id, resolved_end_pose_id) VALUES (?, ?, ?, ?, ?, ?)`,
+    )
+    .run(
+      routine.sequence_id,
+      routine.entry_index + 1,
+      book.id,
+      routine.transform_id,
+      routine.resolved_start_pose_id,
+      routine.resolved_end_pose_id,
+    );
+  try {
+    assert.equal(await syllabus("Tango Routine 1"), undefined);
+  } finally {
+    db.prepare("DELETE FROM sequence_entries WHERE id = ?").run(
+      added.lastInsertRowid,
+    );
+  }
 });
 
 test("GET /api/figures: a figure's syllabus comes with its summary and in full", async () => {

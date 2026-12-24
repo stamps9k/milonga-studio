@@ -396,15 +396,15 @@ const SAMPLE_DANCES: {
       "Five Step",
       "Natural Twist Turn",
       "Closed Promenade",
-      "Promenade Sway and Oversway (whisk ending) (book)",
-      "Natural Promenade Turn and Rock Turn (book)",
+      "Promenade Sway and Oversway (whisk ending)",
+      "Natural Promenade Turn and Rock Turn",
       "Five Step",
       "Closed Promenade",
     ],
     dance: "Tango Routine 1",
     tempo: 64,
     notes:
-      "The owner's class tango: 11 figures, 40 beats (20 bars of 2/4). Two Walks and Progressive Link, Closed Promenade, Back Corté, Open Reverse Turn (lady outside), Five Step, Natural Twist Turn, Closed Promenade, Promenade Sway and Oversway with the whisk ending, Natural Promenade Turn and Rock Turn, Five Step, then Closed Promenade. Every figure is the class's (JDSF) version where the catalogue has one, except the Promenade Sway and Oversway and the Natural Promenade Turn and Rock Turn: the book's pair stays until the owner has reviewed the class pair.",
+      "The owner's class tango: 11 figures, 40 beats (20 bars of 2/4). Two Walks and Progressive Link, Closed Promenade, Back Corté, Open Reverse Turn (lady outside), Five Step, Natural Twist Turn, Closed Promenade, Promenade Sway and Oversway with the whisk ending, Natural Promenade Turn and Rock Turn, Five Step, then Closed Promenade. Every figure is the class's (JDSF) version.",
   },
   {
     sequence: "Argentine Tango Routine 1",
