@@ -496,7 +496,7 @@ test("figure library names stay on one line, cut with an ellipsis", async ({
   expect(new Set(heights).size).toBe(1);
   // A name too long for the panel is cut short, and its tooltip has it whole.
   const cut = items.filter({
-    has: panel.locator(".step-name").filter({
+    has: page.locator(".step-name").filter({
       hasText: "Natural Promenade Turn and Rock Turn",
     }),
   });
