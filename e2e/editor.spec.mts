@@ -72,7 +72,7 @@ test("rapid selections preserve click order, duplicates and pending loading", as
   await expect(
     page.getByRole("button", { name: "Save", exact: true }),
   ).toBeEnabled();
-  await expect(page.locator(".seq-chip")).toHaveText([
+  await expect(page.locator(".seq-chip-name")).toHaveText([
     names[0],
     names[0],
     names[1],
@@ -127,7 +127,9 @@ test("failed additions recover and removals during a fetch are respected", async
     .click();
   await expect(page.locator(".seq-item")).toHaveCount(0);
   gate.resolve();
-  await expect(page.locator(".seq-chip")).toHaveText(["Side Step and Collect"]);
+  await expect(page.locator(".seq-chip-name")).toHaveText([
+    "Side Step and Collect",
+  ]);
   await expect(page.locator(".sequence-panel")).not.toContainText(
     "Figure temporarily unavailable",
   );
@@ -261,7 +263,7 @@ test("share links preload a working copy and malformed links recover", async ({
   const link = await page.evaluate(() => navigator.clipboard.readText());
   const recipient = await context.newPage();
   await recipient.goto(link, { waitUntil: "domcontentloaded" });
-  await expect(recipient.locator(".seq-chip")).toHaveText([
+  await expect(recipient.locator(".seq-chip-name")).toHaveText([
     "Walking Step and Collect",
   ]);
   await expect(recipient.locator(".dance-document")).toContainText(
@@ -424,6 +426,58 @@ test("the space bar plays and pauses, except while typing", async ({
   await search.press("Space");
   await expect(search).toHaveValue("Box ");
   await expect(play).toBeVisible();
+});
+
+test("full-screen playback: bars, chips, view switch and leaving with F", async ({
+  page,
+}) => {
+  await addFigure(page);
+  await addFigure(page);
+  const card = page.locator(".dance-view-card");
+  await page.getByRole("button", { name: "Full screen", exact: true }).click();
+  await expect(card).toHaveClass(/is-fullscreen/);
+  const bar = page.locator(".fullscreen-bottom");
+  await expect(bar).toBeVisible();
+  // The chips are numbered like the timeline's segments, and a click jumps
+  // to the start of that figure.
+  const chips = bar.locator(".fullscreen-chip");
+  await expect(chips.locator(".seq-chip-number")).toHaveText(["1", "2"]);
+  await chips.nth(1).click();
+  await expect(chips.nth(1)).toHaveAttribute("aria-current", "step");
+  // The Lead/Follow footprints and the 2D/3D switch are in the bar.
+  await expect(
+    bar.getByRole("button", { name: "Lead", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await bar.getByRole("button", { name: "3D", exact: true }).click();
+  await expect(bar.getByRole("button", { name: "Camera" })).toBeVisible();
+  await bar.getByRole("button", { name: "2D", exact: true }).click();
+  await expect(bar.getByRole("button", { name: "Camera" })).toHaveCount(0);
+  // F leaves full screen, also with focus on a bar button.
+  await page.keyboard.press("f");
+  await expect(card).not.toHaveClass(/is-fullscreen/);
+  await expect(bar).toHaveCount(0);
+});
+
+test("full-screen controls fade while playing and return on a mouse move", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "the fade follows a mouse pointer");
+  await addFigure(page);
+  await addFigure(page);
+  await addFigure(page);
+  const card = page.locator(".dance-view-card");
+  await page.getByRole("button", { name: "Full screen", exact: true }).click();
+  await expect(card).toHaveClass(/is-fullscreen/);
+  await page.mouse.move(400, 200);
+  await page.keyboard.press("Space");
+  await expect(card).toHaveClass(/controls-idle/, { timeout: 6000 });
+  await page.mouse.move(420, 220);
+  await expect(card).not.toHaveClass(/controls-idle/);
+  // Paused, they stay.
+  await page.keyboard.press("Space");
+  await page.waitForTimeout(3000);
+  await expect(card).not.toHaveClass(/controls-idle/);
 });
 
 test("music footer starts collapsed and reserves a player without shifting the dance", async ({

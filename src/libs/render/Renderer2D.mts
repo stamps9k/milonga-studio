@@ -138,6 +138,7 @@ export class Renderer2D implements SceneRenderer {
     const scale = svg(
       "g",
       {
+        class: "scale-bar",
         "aria-label": `Scale: ${scaleBar.label}`,
         stroke: "var(--bs-secondary-color, #999)",
         "stroke-width": scaleBar.strokeWidth,

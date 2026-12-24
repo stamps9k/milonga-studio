@@ -1,24 +1,33 @@
 import type { Partner } from "../libs/dance/step.mts";
 import { PARTNER_COLOR, PARTNER_NAME } from "../libs/render/canvasStyle.mts";
+import Footprint from "./Footprint";
 
 interface PartnerToggleProps {
   shown: Record<Partner, boolean>;
   onToggle: (partner: Partner) => void;
+  /** Laid out in a row of controls (the full-screen bar) rather than
+   *  floating over the canvas's top-right corner. */
+  inline?: boolean;
 }
 
+/** The two prints lean towards each other, as in the site logo. */
+const TILT: Record<Partner, number> = { lead: -12, follow: 12 };
+
 /**
- * Show or hide each dancer on the 2D canvas, overlaid in its top-right
- * corner. Each button is a toggle (aria-pressed) with a swatch in the
- * partner's colour. The last dancer still shown can't be hidden, so the
+ * Show or hide each dancer, overlaid in the dance view's top-right corner
+ * (or inline, in the full-screen bar). Each button is a toggle
+ * (aria-pressed) showing a footprint in the partner's colour, solid while
+ * the dancer is shown and an outline while hidden; its accessible name is
+ * the partner's name. The last dancer still shown can't be hidden, so the
  * canvas is never empty while there is a sequence.
  */
-const PartnerToggle = ({ shown, onToggle }: PartnerToggleProps) => {
+const PartnerToggle = ({ shown, onToggle, inline }: PartnerToggleProps) => {
   const shownCount = (Object.keys(shown) as Partner[]).filter(
     (partner) => shown[partner],
   ).length;
   return (
     <div
-      className="partner-toggle"
+      className={"partner-toggle" + (inline ? " inline" : "")}
       role="group"
       aria-label="Show or hide dancers">
       <style>{`
@@ -32,32 +41,29 @@ const PartnerToggle = ({ shown, onToggle }: PartnerToggleProps) => {
           border-radius: 6px;
           background-color: rgba(20, 22, 28, 0.82);
         }
+        .partner-toggle.inline {
+          position: static;
+          padding: 0;
+          background: none;
+        }
         .partner-toggle button {
           display: flex;
           align-items: center;
-          gap: 0.35rem;
-          padding: 0.15rem 0.5rem;
+          justify-content: center;
+          width: 1.75rem;
+          height: 1.75rem;
+          padding: 0;
           border: 1px solid transparent;
           border-radius: 4px;
           background: none;
-          font-size: 0.72rem;
-          color: var(--bs-body-color, #ccc);
           cursor: pointer;
         }
         .partner-toggle button[aria-pressed="true"] {
           border-color: var(--overlay-border-color);
-        }
-        .partner-toggle button[aria-pressed="false"] {
-          opacity: 0.55;
-          text-decoration: line-through;
+          background-color: rgba(255, 255, 255, 0.06);
         }
         .partner-toggle button:disabled {
           cursor: default;
-        }
-        .partner-toggle .swatch {
-          width: 0.6rem;
-          height: 0.6rem;
-          border-radius: 50%;
         }
       `}</style>
       {(["lead", "follow"] as const).map((partner) => {
@@ -67,6 +73,7 @@ const PartnerToggle = ({ shown, onToggle }: PartnerToggleProps) => {
             key={partner}
             type="button"
             aria-pressed={isShown}
+            aria-label={PARTNER_NAME[partner]}
             disabled={isShown && shownCount === 1}
             title={
               isShown && shownCount === 1
@@ -74,11 +81,11 @@ const PartnerToggle = ({ shown, onToggle }: PartnerToggleProps) => {
                 : `${isShown ? "Hide" : "Show"} the ${PARTNER_NAME[partner].toLowerCase()}`
             }
             onClick={() => onToggle(partner)}>
-            <span
-              className="swatch"
-              style={{ backgroundColor: PARTNER_COLOR[partner] }}
+            <Footprint
+              color={PARTNER_COLOR[partner]}
+              tilt={TILT[partner]}
+              filled={isShown}
             />
-            {PARTNER_NAME[partner]}
           </button>
         );
       })}
