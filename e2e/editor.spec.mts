@@ -483,7 +483,9 @@ test("full-screen controls fade while playing and return on a mouse move", async
 test("figure library names stay on one line, cut with an ellipsis", async ({
   page,
 }) => {
-  const items = page.locator(".figure-library .step-item");
+  // Searching opens the matching styles: long and short names together.
+  const panel = await library(page, "Turn");
+  const items = panel.locator(".step-item");
   await expect(items.first()).toBeVisible();
   // Every item is one line tall, however long its name.
   const heights = await items.evaluateAll((elements) =>
@@ -494,7 +496,7 @@ test("figure library names stay on one line, cut with an ellipsis", async ({
   expect(new Set(heights).size).toBe(1);
   // A name too long for the panel is cut short, and its tooltip has it whole.
   const cut = items.filter({
-    has: page.locator(".step-name").filter({
+    has: panel.locator(".step-name").filter({
       hasText: "Natural Promenade Turn and Rock Turn",
     }),
   });
