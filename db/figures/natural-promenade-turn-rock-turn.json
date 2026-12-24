@@ -1,6 +1,6 @@
 {
   "$schema": "../figure.schema.json",
-  "name": "Natural Promenade Turn and Rock Turn",
+  "name": "Natural Promenade Turn and Rock Turn (book)",
   "style": "tango",
   "syllabus": ["ISTD"],
   "time": "2/4",

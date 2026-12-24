@@ -34,7 +34,12 @@ test("catalogue: every figure names its start position and records the lead's tu
   // would get the wrong way round, and a promenade that turns the lead
   // an eighth.
   const examples: [string, string, string | undefined, number][] = [
-    ["Natural Promenade Turn and Rock Turn", "tango promenade", "closed", 270],
+    [
+      "Natural Promenade Turn and Rock Turn (book)",
+      "tango promenade",
+      "closed",
+      270,
+    ],
     [
       "Weave from Promenade Position (book)",
       "promenade apart",
