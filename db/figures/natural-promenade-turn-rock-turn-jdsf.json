@@ -12,15 +12,15 @@
       "beat": 1,
       "lead": {
         "go": {
-          "forward": 0.05991860079288603,
-          "right": -0.35347175294956956
+          "forward": 0.184479609542,
+          "right": -0.426817748746
         },
         "label": "to side"
       },
       "follow": {
         "go": {
-          "forward": -0.016237225865492422,
-          "right": 0.16924435578164462
+          "forward": -0.024348234615,
+          "right": 0.297595676527
         },
         "label": "to side"
       }
@@ -29,18 +29,18 @@
       "beat": 2,
       "lead": {
         "go": {
-          "forward": 0.5885198760258242,
-          "right": -0.9592443328903115
+          "forward": 0.788817091455,
+          "right": -1.068769286628
         },
         "cross": true,
         "label": "forward and across in CBMP",
         "path": "around the front",
-        "pathSetOff": -50
+        "pathSetOff": -57.689934566397
       },
       "follow": {
         "go": {
-          "forward": 0.48683614392245356,
-          "right": 0.7496787295959975
+          "forward": 0.467088928493,
+          "right": 0.952875549165
         },
         "pointing": {
           "right": "1/12"
@@ -48,7 +48,7 @@
         "cross": true,
         "label": "forward and across in CBMP",
         "path": "around the front",
-        "pathSetOff": -5,
+        "pathSetOff": 2.540505297594,
         "turn": {
           "right": "1/24"
         }
@@ -58,8 +58,8 @@
       "beat": 2.5,
       "lead": {
         "go": {
-          "forward": 0.9502390819221117,
-          "right": -0.016940175563540966
+          "forward": 1.156637774723,
+          "right": -0.162433198111
         },
         "turn": {
           "right": "1/3"
@@ -70,8 +70,8 @@
       },
       "follow": {
         "go": {
-          "forward": 0.1770755533778545,
-          "right": 0.3125351773594496
+          "forward": 0.277414005628,
+          "right": 0.562780267221
         },
         "turn": {
           "right": "1/8"
@@ -86,8 +86,8 @@
       "hold": "pivot",
       "lead": {
         "go": {
-          "forward": 0.49920498663764895,
-          "right": -0.15859605444626382
+          "forward": 0.324704986638,
+          "right": -0.217096054446
         },
         "turn": {
           "right": "1/8"
@@ -96,13 +96,13 @@
         "cross": true,
         "bodyOffset": {
           "forward": -0.065,
-          "right": 0.02625
+          "right": 0.01935
         }
       },
       "follow": {
         "go": {
-          "forward": -0.06784204768580318,
-          "right": -0.426727846373221
+          "forward": 0.121057952314,
+          "right": -0.368227846373
         },
         "turn": {
           "right": "1/8"
@@ -159,8 +159,8 @@
       "beat": 4,
       "lead": {
         "go": {
-          "forward": 0.8108539316368609,
-          "right": -0.5003558925035356
+          "forward": 0.8355319583,
+          "right": -0.364520679838
         },
         "turn": {
           "right": "1/8"
@@ -175,8 +175,8 @@
       },
       "follow": {
         "go": {
-          "forward": -0.7201091615547478,
-          "right": -0.18268978956342038
+          "forward": -0.744787188218,
+          "right": -0.318525002229
         },
         "turn": {
           "right": "1/8"
@@ -222,8 +222,8 @@
       "beat": 6,
       "lead": {
         "go": {
-          "forward": -0.4416546160622287,
-          "right": -0.19835697679728337
+          "forward": -0.173731856671,
+          "right": -0.247076634021
         },
         "label": "back",
         "earlySetOff": false,
@@ -232,8 +232,8 @@
       },
       "follow": {
         "go": {
-          "forward": 0.06022132098736837,
-          "right": 0.010375221190554599
+          "forward": -0.217954486731,
+          "right": 0.069347926742
         },
         "label": "forward",
         "earlySetOff": false
@@ -243,8 +243,8 @@
       "beat": 6.5,
       "lead": {
         "go": {
-          "forward": -0.6183481717335371,
-          "right": 0.10631358491470357
+          "forward": -0.347031299792,
+          "right": 0.077392917564
         },
         "label": "to side and slightly forward, turning",
         "turn": {
@@ -253,8 +253,8 @@
       },
       "follow": {
         "go": {
-          "forward": 0.6750214590086656,
-          "right": 0.04843959402386277
+          "forward": 0.403704587067,
+          "right": 0.077360261374
         },
         "label": "to side and slightly back, turning",
         "turn": {
@@ -279,8 +279,8 @@
     },
     "leadStandingOn": "R",
     "moved": {
-      "forward": -0.6905397656877987,
-      "right": -0.090706896858461
+      "forward": -0.263339765688,
+      "right": -0.771506896858
     }
   }
 }
