@@ -11,15 +11,15 @@
       "length": "Q",
       "lead": {
         "go": {
-          "forward": 0.45,
-          "right": 2.7554552980815448e-17
+          "forward": 0.491,
+          "right": -0.127
         },
         "label": "forward, starting to turn left"
       },
       "follow": {
         "go": {
-          "forward": -0.44999999999999996,
-          "right": -8.266365894244633e-17
+          "forward": -0.491,
+          "right": 0.135
         },
         "label": "back, starting to turn left"
       }
@@ -28,8 +28,8 @@
       "length": "Q",
       "lead": {
         "go": {
-          "forward": 0.9180674885984719,
-          "right": 0.2172116703378814
+          "forward": 0.960067488598,
+          "right": 0.005211670338
         },
         "turn": {
           "left": "1/4"
@@ -42,8 +42,8 @@
       },
       "follow": {
         "go": {
-          "forward": -0.6838211622778765,
-          "right": 0.2528737652517219
+          "forward": -0.725821162278,
+          "right": 0.464873765252
         },
         "turn": {
           "left": "1/4"
@@ -59,8 +59,8 @@
       "length": "S",
       "lead": {
         "go": {
-          "forward": -0.7669348319372942,
-          "right": 0.7010543456674149
+          "forward": -0.621934831937,
+          "right": 0.623054345667
         },
         "turn": {
           "left": "1/8"
@@ -75,8 +75,8 @@
       },
       "follow": {
         "go": {
-          "forward": 0.302719722008759,
-          "right": -0.49918009398214924
+          "forward": 0.165719722009,
+          "right": -0.402180093982
         },
         "turn": {
           "left": "1/8"
@@ -86,15 +86,16 @@
           "right": 0.07728078433168636,
           "forward": -0.025535216930173375
         },
-        "path": "auto"
+        "path": "around the front",
+        "pathSetOff": -91
       }
     },
     {
       "length": "Q",
       "lead": {
         "go": {
-          "forward": -0.33471463005130686,
-          "right": 0.3905118193253176
+          "forward": -0.175615604284,
+          "right": 0.454858536413
         },
         "turn": {
           "left": "1/4"
@@ -104,12 +105,13 @@
           "right": 0.00017608035717104134,
           "forward": -0.021466834587652
         },
-        "path": "auto"
+        "path": "around the back",
+        "pathSetOff": 161.6
       },
       "follow": {
         "go": {
-          "forward": 0.2751000954639632,
-          "right": 0.29824172591901554
+          "forward": 0.116001069697,
+          "right": 0.233895008831
         },
         "turn": {
           "left": "1/4"
@@ -117,7 +119,7 @@
         "label": "forward, turning left",
         "cross": true,
         "path": "around the back",
-        "pathSetOff": 120,
+        "pathSetOff": 137,
         "bodyOffset": {
           "forward": -0.003133223027947157,
           "right": 0.03666687912769192
@@ -128,8 +130,8 @@
       "length": "Q",
       "lead": {
         "go": {
-          "forward": -0.48022414889608767,
-          "right": -0.12343196741923884
+          "forward": -0.661950591661,
+          "right": 0.011625427787
         },
         "turn": {
           "left": "1/8"
@@ -138,30 +140,30 @@
       },
       "follow": {
         "go": {
-          "forward": 0.026020572199084657,
-          "right": 0.4530069156552662
+          "forward": 0.221182043807,
+          "right": 0.331384549291
         },
         "turn": {
           "left": "1/8"
         },
         "label": "side and slightly back",
         "path": "around the back",
-        "pathSetOff": 180
+        "pathSetOff": 167
       }
     },
     {
       "length": "S",
       "lead": {
         "go": {
-          "forward": 0.056887561509595494,
-          "right": -0.027023650170191565
+          "forward": -0.06911243849,
+          "right": -0.04802365017
         },
         "label": "closes, slightly back"
       },
       "follow": {
         "go": {
-          "forward": -0.3321045363546441,
-          "right": 0.34044612056332163
+          "forward": -0.206104536355,
+          "right": 0.361446120563
         },
         "label": "closes, slightly forward"
       }
@@ -171,8 +173,8 @@
   "expectEnd": {
     "stance": "closed",
     "moved": {
-      "forward": 1.5179036790187177,
-      "right": 0.3746446609406727
+      "forward": 1.513903679019,
+      "right": -0.121355339059
     },
     "turned": {
       "left": "3/4"
