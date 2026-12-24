@@ -13,8 +13,8 @@
       "label": "side, in promenade",
       "lead": {
         "go": {
-          "forward": 0.1880384758,
-          "right": -0.3842562584
+          "forward": 0.076335281822,
+          "right": -0.284780651063
         },
         "bodyOffset": {
           "forward": 0.0861,
@@ -26,8 +26,8 @@
       },
       "follow": {
         "go": {
-          "forward": -0.022653718,
-          "right": 0.3345448267
+          "forward": -0.052950524022,
+          "right": 0.188069219363
         },
         "bodyOffset": {
           "forward": 0.0788,
@@ -43,8 +43,8 @@
       "label": "forward and across",
       "lead": {
         "go": {
-          "forward": 0.6774278579,
-          "right": -0.9483394684
+          "forward": 0.486351596963,
+          "right": -0.795385676337
         },
         "cross": true,
         "bodyOffset": {
@@ -57,8 +57,8 @@
       },
       "follow": {
         "go": {
-          "forward": 0.6505977309,
-          "right": 0.9118683252
+          "forward": 0.613673991837,
+          "right": 0.669914533137
         },
         "cross": true,
         "bodyOffset": {
@@ -74,8 +74,8 @@
       "length": "Q",
       "lead": {
         "go": {
-          "forward": 0.5853132786,
-          "right": -0.5864700065
+          "forward": 0.441576763625,
+          "right": -0.535511059661
         },
         "label": "side and slightly forward",
         "turn": {
@@ -86,8 +86,8 @@
       },
       "follow": {
         "go": {
-          "forward": 0.48370916,
-          "right": 0.6451311718
+          "forward": 0.511445674975,
+          "right": 0.495172224961
         },
         "turn": {
           "left": "1/12"
@@ -102,14 +102,14 @@
       "label": "close",
       "lead": {
         "go": {
-          "forward": -0.0388388347,
-          "right": -0.0805545635
+          "forward": -0.0958388347,
+          "right": -0.0505545635
         }
       },
       "follow": {
         "go": {
-          "forward": -0.1511611652,
-          "right": 0.1255545635
+          "forward": -0.0941611652,
+          "right": 0.0955545635
         }
       }
     }
@@ -118,8 +118,8 @@
   "expectEnd": {
     "stance": "closed",
     "moved": {
-      "forward": 0.1136611653,
-      "right": -1.3405545635
+      "forward": -0.0323388347,
+      "right": -1.0825545635
     },
     "leadStandingOn": "R"
   }

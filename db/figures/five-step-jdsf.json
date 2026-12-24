@@ -11,15 +11,15 @@
       "length": "Q",
       "lead": {
         "go": {
-          "forward": 0.4845,
-          "right": 0.0323
+          "forward": 0.5065,
+          "right": 0.0963
         },
         "label": "forward in CBMP"
       },
       "follow": {
         "go": {
-          "forward": -0.4845,
-          "right": 0.0102
+          "forward": -0.5545,
+          "right": -0.0538
         },
         "label": "back in CBMP"
       }
@@ -28,8 +28,8 @@
       "length": "Q",
       "lead": {
         "go": {
-          "forward": 1.1291990258,
-          "right": -0.0078116524
+          "forward": 1.1221990258,
+          "right": 0.1211883476
         },
         "label": "side, turning left",
         "turn": {
@@ -42,8 +42,8 @@
       },
       "follow": {
         "go": {
-          "forward": -0.6955482936,
-          "right": 0.5049935313
+          "forward": -0.6885482936,
+          "right": 0.3759935313
         },
         "label": "side, turning left",
         "turn": {
@@ -63,8 +63,8 @@
       "length": "Q",
       "lead": {
         "go": {
-          "forward": -0.920335035,
-          "right": 0.403806031
+          "forward": -1.011551809773,
+          "right": 0.264505995106
         },
         "label": "back in CBMP, partner outside",
         "cross": true,
@@ -77,8 +77,8 @@
       },
       "follow": {
         "go": {
-          "forward": 0.4835261067,
-          "right": -0.6290143825
+          "forward": 0.540801755976,
+          "right": -0.455773221109
         },
         "label": "forward in CBMP, outside partner",
         "cross": true,
@@ -95,8 +95,8 @@
       "length": "Q",
       "lead": {
         "go": {
-          "forward": -0.549501608,
-          "right": 0.7460608142
+          "forward": -0.65698183874,
+          "right": 0.615953166462
         },
         "label": "back, turning left",
         "turn": {
@@ -105,8 +105,8 @@
       },
       "follow": {
         "go": {
-          "forward": 0.6915117092,
-          "right": -0.8637720692
+          "forward": 0.79899193994,
+          "right": -0.733664421462
         },
         "label": "forward, finishing outside partner",
         "turn": {
@@ -124,8 +124,8 @@
       "length": "S",
       "lead": {
         "go": {
-          "forward": -0.3312857922,
-          "right": 0.3136231937
+          "forward": -0.3202857922,
+          "right": 0.2436231937
         },
         "weight": false,
         "label": "to the side into promenade, without weight, turning right",
@@ -138,8 +138,8 @@
       },
       "follow": {
         "go": {
-          "forward": -0.0405459821,
-          "right": -0.3034385888
+          "forward": 0.014575796165,
+          "right": -0.258912309358
         },
         "weight": false,
         "label": "to the side into promenade, without weight, turning right",
@@ -156,8 +156,8 @@
   "expectEnd": {
     "stance": "narrow tango promenade",
     "moved": {
-      "forward": 2.0053,
-      "right": -0.0468
+      "forward": 1.9823,
+      "right": 0.2502
     },
     "turned": {
       "left": "1/4"

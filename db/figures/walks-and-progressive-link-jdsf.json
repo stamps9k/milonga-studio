@@ -10,12 +10,12 @@
     {
       "lead": {
         "go": "forward",
-        "by": 0.46,
+        "by": 0.408,
         "label": "walk forward"
       },
       "follow": {
         "go": "back",
-        "by": 0.61,
+        "by": 0.558,
         "label": "walk back"
       },
       "length": "S"
@@ -23,14 +23,14 @@
     {
       "lead": {
         "go": {
-          "forward": 1.04,
+          "forward": 0.936,
           "right": 0.02
         },
         "label": "walk forward"
       },
       "follow": {
         "go": "back",
-        "by": 1.03,
+        "by": 0.926,
         "label": "walk back"
       },
       "length": "S"
@@ -39,7 +39,7 @@
       "length": "Q",
       "lead": {
         "go": {
-          "forward": 1,
+          "forward": 0.896,
           "right": 0.1
         },
         "label": "forward in CBMP, turning 1/12 left",
@@ -50,7 +50,7 @@
       },
       "follow": {
         "go": {
-          "forward": -0.943826859,
+          "forward": -0.839826859,
           "right": 0.0483974596
         },
         "path": "around the front",
@@ -62,8 +62,8 @@
       "length": "Q",
       "lead": {
         "go": {
-          "forward": 0.4130127019,
-          "right": 0.3460769515
+          "forward": 0.367979380903,
+          "right": 0.3200769515
         },
         "label": "side and slightly back, small step, into promenade",
         "chest": {
@@ -72,7 +72,7 @@
       },
       "follow": {
         "go": {
-          "forward": -0.5707179677,
+          "forward": -0.5187179677,
           "right": -0.1132050808
         },
         "turn": {
@@ -90,7 +90,7 @@
   "expectEnd": {
     "stance": "narrow tango promenade",
     "moved": {
-      "forward": 1.5307179677,
+      "forward": 1.3747179677,
       "right": 0.2132050808
     },
     "leadStandingOn": "R"
