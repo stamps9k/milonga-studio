@@ -11,7 +11,28 @@ import type {
 } from "../libs/render/Renderer3D.mts";
 import { CAMERA_MODES } from "../libs/render/scene3d.mts";
 import type { CameraMode } from "../libs/render/scene3d.mts";
+import { createPortal } from "react-dom";
+
+import BarMenu from "./BarMenu";
 import PartnerToggle from "./PartnerToggle";
+
+/** The View options icon: three sliders. */
+const SlidersIcon = () => (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 20 20"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.6"
+    strokeLinecap="round"
+    aria-hidden="true">
+    <path d="M3 5h14M3 10h14M3 15h14" />
+    <circle cx="7" cy="5" r="1.8" fill="currentColor" />
+    <circle cx="13" cy="10" r="1.8" fill="currentColor" />
+    <circle cx="9" cy="15" r="1.8" fill="currentColor" />
+  </svg>
+);
 
 interface Canvas3DProps {
   entries: SequenceEntry[];
@@ -26,6 +47,11 @@ interface Canvas3DProps {
    *  the view (the settings panel). */
   overlay?: ReactNode;
   onToggleShown: (partner: Partner) => void;
+  /** Full screen: the Lead/Follow toggle, the camera buttons and the
+   *  overlay leave the view, and the camera and view options move into
+   *  the full-screen bar, rendered into `barSlot`. */
+  fullscreen?: boolean;
+  barSlot?: HTMLElement | null;
 }
 
 const CAMERA_LABEL: Record<CameraMode, string> = {
@@ -59,6 +85,8 @@ const Canvas3D = ({
   tangoTiming,
   overlay,
   onToggleShown,
+  fullscreen = false,
+  barSlot = null,
 }: Canvas3DProps) => {
   const hostRef = useRef<HTMLDivElement>(null);
   const rendererRef = useRef<Renderer3D | null>(null);
@@ -147,6 +175,96 @@ const Canvas3D = ({
 
   const empty = entries.length === 0;
 
+  // In full screen the camera and view options sit in the bar: a camera
+  // button showing the current view, opening upwards, and a View menu
+  // with the figure style and, while orbiting, following the couple and
+  // resetting the view.
+  const barControls = (
+    <>
+      <BarMenu
+        title="Camera"
+        buttonClassName="fullscreen-camera"
+        label={
+          <>
+            {CAMERA_LABEL[cameraMode]}
+            <span aria-hidden="true" className="ms-1">
+              ▴
+            </span>
+          </>
+        }>
+        {(close) =>
+          CAMERA_MODES.map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              className="bar-menu-option"
+              title={CAMERA_TITLE[mode]}
+              aria-pressed={cameraMode === mode}
+              onClick={() => {
+                chooseCamera(mode);
+                close();
+              }}>
+              {CAMERA_LABEL[mode]}
+            </button>
+          ))
+        }
+      </BarMenu>
+      <BarMenu title="View options" label={<SlidersIcon />}>
+        {() => (
+          <>
+            <div className="bar-menu-heading">Figures</div>
+            <div
+              className="bar-menu-segmented"
+              role="group"
+              aria-label="Figures">
+              {(["mannequin", "character"] as const).map((style) => (
+                <button
+                  key={style}
+                  type="button"
+                  aria-pressed={figureStyle === style}
+                  onClick={() => chooseFigure(style)}>
+                  {style === "mannequin" ? "Mannequin" : "Character"}
+                </button>
+              ))}
+            </div>
+            {figureStyle === "character" &&
+              characterStatus.status === "loading" && (
+                <div className="small text-body-secondary">
+                  Loading characters&hellip;
+                </div>
+              )}
+            {figureStyle === "character" &&
+              characterStatus.status === "failed" && (
+                <div className="small text-warning">
+                  Couldn&rsquo;t load the characters
+                </div>
+              )}
+            {cameraMode === "orbit" && (
+              <>
+                <label className="bar-menu-row">
+                  Follow the couple
+                  <input
+                    type="checkbox"
+                    className="form-check-input m-0"
+                    role="switch"
+                    checked={followCouple}
+                    onChange={toggleFollow}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="bar-menu-option bar-menu-divider"
+                  onClick={() => rendererRef.current?.resetView()}>
+                  Reset view
+                </button>
+              </>
+            )}
+          </>
+        )}
+      </BarMenu>
+    </>
+  );
+
   return (
     <div id="view3d" className="dance-view position-relative">
       {empty && (
@@ -165,7 +283,15 @@ const Canvas3D = ({
         ref={hostRef}
         className={empty ? "d-none" : "canvas-renderer h-100"}
       />
-      {!empty && ready && (
+      {!empty && ready && fullscreen && (
+        <>
+          {barSlot && createPortal(barControls, barSlot)}
+          <div className="fullscreen-hint">
+            Drag to turn &middot; scroll to zoom &middot; right-drag to move
+          </div>
+        </>
+      )}
+      {!empty && ready && !fullscreen && (
         <>
           <PartnerToggle shown={shown} onToggle={onToggleShown} />
           <div

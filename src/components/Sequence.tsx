@@ -1,4 +1,5 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useMemo, useRef, useState } from "react";
+import { useKeepChipInView } from "../hooks/useKeepChipInView.mts";
 import AppDialog from "./AppDialog";
 
 import { assessSequenceJoins } from "../libs/dance/join.mts";
@@ -20,6 +21,15 @@ interface SequenceProps {
   onRemove?: (index: number) => void;
 }
 
+/** A sequence chip's text: the figure's number in the sequence (the same
+ *  number as its timeline segment), then its name. */
+export const ChipLabel = ({ index, name }: { index: number; name: string }) => (
+  <>
+    <span className="seq-chip-number">{index + 1}</span>
+    <span className="seq-chip-name">{name}</span>
+  </>
+);
+
 const Sequence = ({
   entries,
   currentEntry = null,
@@ -34,24 +44,7 @@ const Sequence = ({
   const joins = useMemo(() => assessSequenceJoins(entries), [entries]);
   const stripRef = useRef<HTMLDivElement>(null);
 
-  // Keep the playing figure's chip in view as playback moves into it. Only
-  // the strip scrolls (not the page, as scrollIntoView could), and only
-  // when the chip is partly or wholly outside the strip's visible width.
-  useEffect(() => {
-    const strip = stripRef.current;
-    if (!strip || currentEntry === null) return;
-    const chip = strip.querySelector<HTMLElement>(
-      `[data-entry-index="${currentEntry}"]`,
-    );
-    if (!chip) return;
-    const stripBox = strip.getBoundingClientRect();
-    const chipBox = chip.getBoundingClientRect();
-    if (chipBox.left < stripBox.left) {
-      strip.scrollLeft -= stripBox.left - chipBox.left + 8;
-    } else if (chipBox.right > stripBox.right) {
-      strip.scrollLeft += chipBox.right - stripBox.right + 8;
-    }
-  }, [currentEntry]);
+  useKeepChipInView(stripRef, currentEntry);
 
   return (
     <div className="sequence-panel card p-3">
@@ -107,6 +100,11 @@ const Sequence = ({
         .seq-chip-select.current:hover {
           background-color: var(--amber-dim);
           color: var(--amber);
+        }
+        .seq-chip-number {
+          margin-right: 0.4em;
+          font-variant-numeric: tabular-nums;
+          opacity: 0.7;
         }
         .seq-item:hover .seq-remove,
         .seq-remove:focus-visible {
@@ -186,7 +184,7 @@ const Sequence = ({
                     aria-current={index === currentEntry ? "step" : undefined}
                     title={`Jump to the start of ${entry.figure.name}`}
                     onClick={() => onSelect(index)}>
-                    {entry.figure.name}
+                    <ChipLabel index={index} name={entry.figure.name} />
                   </button>
                 ) : (
                   <span
@@ -195,7 +193,7 @@ const Sequence = ({
                       (index === currentEntry ? " current" : "")
                     }
                     aria-current={index === currentEntry ? "step" : undefined}>
-                    {entry.figure.name}
+                    <ChipLabel index={index} name={entry.figure.name} />
                   </span>
                 )}
                 {onRemove && (

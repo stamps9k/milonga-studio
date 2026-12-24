@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  isFullscreenShortcut,
   isPlaybackShortcut,
   type ShortcutKey,
 } from "../../src/components/playbackShortcut.mts";
@@ -65,6 +66,24 @@ test("isPlaybackShortcut: not in controls that use space themselves", () => {
   assert.equal(
     isPlaybackShortcut(
       space({ target: { tagName: "DIV", isContentEditable: true } }),
+    ),
+    false,
+  );
+});
+
+test("isFullscreenShortcut: a plain F in either case, not while typing", () => {
+  assert.equal(isFullscreenShortcut(space({ key: "f" })), true);
+  assert.equal(isFullscreenShortcut(space({ key: "F" })), true);
+  assert.equal(
+    isFullscreenShortcut(space({ key: "f", target: { tagName: "BUTTON" } })),
+    true,
+  );
+  assert.equal(isFullscreenShortcut(space()), false);
+  assert.equal(isFullscreenShortcut(space({ key: "f", ctrlKey: true })), false);
+  assert.equal(isFullscreenShortcut(space({ key: "f", repeat: true })), false);
+  assert.equal(
+    isFullscreenShortcut(
+      space({ key: "f", target: { tagName: "INPUT", type: "text" } }),
     ),
     false,
   );

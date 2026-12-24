@@ -1,4 +1,11 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import {
   SEGMENT_PADDING,
@@ -29,6 +36,12 @@ interface TimelineProps {
   onToggle: () => void;
   onSeek: (beat: number) => void;
   onStepBy: (delta: number) => void;
+  /** Controls placed at the end of the transport row, after the time. */
+  trailing?: ReactNode;
+  /** The full-screen layout: the scrubber and segments across the top,
+   *  and below them the transport buttons, the time, the playing figure's
+   *  number and name, and `trailing`, like a video player's bar. */
+  stacked?: boolean;
 }
 
 function formatBeats(value: number): string {
@@ -55,6 +68,8 @@ const Timeline = ({
   onToggle,
   onSeek,
   onStepBy,
+  trailing,
+  stacked = false,
 }: TimelineProps) => {
   const disabled = totalBeats <= 0;
   const trackRef = useRef<HTMLDivElement>(null);
@@ -149,7 +164,11 @@ const Timeline = ({
   };
 
   return (
-    <div className="studio-timeline d-flex align-items-center gap-3">
+    <div
+      className={
+        "studio-timeline d-flex align-items-center gap-3" +
+        (stacked ? " stacked" : "")
+      }>
       <style>{`
         /* The segment bar is inset by half the range thumb's width
            (Bootstrap's 1rem thumb) on each side, because the thumb's
@@ -239,6 +258,28 @@ const Timeline = ({
         .timeline-label-beats {
           color: var(--bs-secondary-color, #999);
           font-size: 0.6875rem;
+        }
+        /* Stacked (full screen): the scrubber wraps onto its own row
+           above the buttons, and the playing figure's name takes the
+           space between the time and the trailing controls. */
+        .studio-timeline.stacked {
+          flex-wrap: wrap;
+        }
+        .studio-timeline.stacked .timeline-track {
+          order: -1;
+          flex: 0 0 100% !important;
+          margin: 0 !important;
+        }
+        .studio-timeline.stacked .timeline-time {
+          margin-left: 0;
+        }
+        .timeline-chapter {
+          flex: 1;
+          min-width: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          color: var(--amber);
         }
       `}</style>
       <button
@@ -359,6 +400,14 @@ const Timeline = ({
       <span className="timeline-time font-monospace text-body-secondary flex-shrink-0">
         {formatBeats(beat)} / {formatBeats(totalBeats)} beats
       </span>
+      {stacked && (
+        <span className="timeline-chapter">
+          {currentSegment !== null && segments[currentSegment]
+            ? `· ${currentSegment + 1} ${segments[currentSegment].label}`
+            : ""}
+        </span>
+      )}
+      {trailing}
     </div>
   );
 };

@@ -34,6 +34,28 @@ const SPACE_USING_INPUTS = new Set([
   "radio",
 ]);
 
+/** Whether a key press went to a control that uses keys itself, so it
+ *  shouldn't also work a shortcut. See SPACE_USING_INPUTS. */
+function goesToControl(target: ShortcutKey["target"]): boolean {
+  if (!target) return false;
+  if (target.isContentEditable) return true;
+  const tag = target.tagName?.toUpperCase();
+  if (tag === "TEXTAREA" || tag === "SELECT") return true;
+  if (tag === "INPUT")
+    return SPACE_USING_INPUTS.has((target.type ?? "text").toLowerCase());
+  return false;
+}
+
+function plainPress(event: ShortcutKey): boolean {
+  return (
+    !event.repeat &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.altKey &&
+    !event.shiftKey
+  );
+}
+
 /**
  * Whether a keydown is the play/pause shortcut: a plain space (no Ctrl,
  * Cmd, Alt or Shift, and not the key repeating while held), unless it
@@ -44,16 +66,18 @@ const SPACE_USING_INPUTS = new Set([
  * also pressed and the page doesn't scroll.
  */
 export function isPlaybackShortcut(event: ShortcutKey): boolean {
-  if (event.key !== " ") return false;
-  if (event.repeat) return false;
-  if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey)
-    return false;
-  const target = event.target;
-  if (!target) return true;
-  if (target.isContentEditable) return false;
-  const tag = target.tagName?.toUpperCase();
-  if (tag === "TEXTAREA" || tag === "SELECT") return false;
-  if (tag === "INPUT")
-    return !SPACE_USING_INPUTS.has((target.type ?? "text").toLowerCase());
-  return true;
+  return event.key === " " && plainPress(event) && !goesToControl(event.target);
+}
+
+/**
+ * Whether a keydown is the full-screen shortcut: a plain F (either case,
+ * as video players use), with the same exceptions as the space bar, so
+ * typing an "f" in the figure search types it.
+ */
+export function isFullscreenShortcut(event: ShortcutKey): boolean {
+  return (
+    event.key.toLowerCase() === "f" &&
+    plainPress(event) &&
+    !goesToControl(event.target)
+  );
 }

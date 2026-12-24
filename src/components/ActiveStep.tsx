@@ -243,8 +243,7 @@ const ActiveStep = ({ entries, currentBeat }: ActiveStepProps) => {
   return (
     <div
       ref={barRef}
-      className="active-step d-flex align-items-center px-4 py-3 border-top font-monospace"
-      style={{ position: "relative" }}>
+      className="active-step d-flex align-items-center px-4 py-3 border-top font-monospace">
       <style>{`
         /* Full text of a cell that is cut short, shown above it while
            the mouse is over it. Styled like the timeline's figure label.

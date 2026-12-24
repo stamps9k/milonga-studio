@@ -1,11 +1,25 @@
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import "./workspace.css";
 
 import DanceControls from "../components/DanceControls";
-import { isPlaybackShortcut } from "../components/playbackShortcut.mts";
+import {
+  isFullscreenShortcut,
+  isPlaybackShortcut,
+} from "../components/playbackShortcut.mts";
+import FullscreenBar, {
+  EnterFullscreenIcon,
+} from "../components/FullscreenBar";
+import { useControlsIdle } from "../hooks/useControlsIdle.mts";
 import type { Dance } from "../libs/dance/dance.mts";
 import { emptyDance } from "../libs/dance/persistence.mts";
 import { danceFromURL } from "../libs/browser/danceLink.mts";
@@ -157,28 +171,85 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
     setMusicRequested(false);
     musicPlayer.current?.pause();
     pause();
-  }; // The space bar plays and pauses, like the playback button (and, being
+  };
+
+  // Full-screen playback: the dance view card fills the screen, with the
+  // active step along the top and the sequence, timeline and view controls
+  // along the bottom, both fading while the dance plays. "native" uses the
+  // browser's Fullscreen API on the card; where that isn't available
+  // (iPhone Safari only allows it for videos) or is refused, "window"
+  // fills the browser window instead. The card's DOM stays the same in all
+  // three states, so the renderers keep running.
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [fullscreen, setFullscreen] = useState<"off" | "native" | "window">(
+    "off",
+  );
+  const [barSlot, setBarSlot] = useState<HTMLSpanElement | null>(null);
+  const enterFullscreen = () => {
+    const card = cardRef.current;
+    if (!card) return;
+    if (document.fullscreenEnabled && card.requestFullscreen) {
+      card.requestFullscreen().then(
+        () => setFullscreen("native"),
+        () => setFullscreen("window"),
+      );
+    } else {
+      setFullscreen("window");
+    }
+  };
+  const exitFullscreen = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    setFullscreen("off");
+  };
+  const toggleFullscreen = () =>
+    fullscreen === "off" ? enterFullscreen() : exitFullscreen();
+  // Esc (or the browser's own control) leaving native full screen.
+  const syncFullscreen = useEffectEvent(() => {
+    if (fullscreen === "native" && !document.fullscreenElement)
+      setFullscreen("off");
+  });
+  useEffect(() => {
+    const handler = () => syncFullscreen();
+    document.addEventListener("fullscreenchange", handler);
+    return () => document.removeEventListener("fullscreenchange", handler);
+  }, []);
+  const controlsIdle = useControlsIdle(
+    cardRef,
+    fullscreen !== "off",
+    playing || musicRequested,
+  );
+
+  // The space bar plays and pauses, like the playback button (and, being
   // a key press, it counts as the user gesture audio needs). Not while a
   // dialog is open, and not when the key went to a control that uses
   // space itself (isPlaybackShortcut). preventDefault stops a focused
   // button from also being pressed and the page from scrolling.
+  // F enters and leaves full screen, as in video players, with the same
+  // exceptions as the space bar (typing in the search types the f). In
+  // window mode Esc leaves too; native full screen handles Esc itself.
   const playbackShortcut = useEffectEvent((event: KeyboardEvent) => {
-    const target = event.target instanceof HTMLElement ? event.target : null;
-    if (
-      event.defaultPrevented ||
-      !isPlaybackShortcut({
-        key: event.key,
-        repeat: event.repeat,
-        ctrlKey: event.ctrlKey,
-        metaKey: event.metaKey,
-        altKey: event.altKey,
-        shiftKey: event.shiftKey,
-        target,
-      })
-    )
-      return;
+    if (event.defaultPrevented) return;
     if (document.querySelector(".modal.show")) return;
-    if (totalBeats <= 0) return;
+    const key = {
+      key: event.key,
+      repeat: event.repeat,
+      ctrlKey: event.ctrlKey,
+      metaKey: event.metaKey,
+      altKey: event.altKey,
+      shiftKey: event.shiftKey,
+      target: event.target instanceof HTMLElement ? event.target : null,
+    };
+    if (isFullscreenShortcut(key)) {
+      event.preventDefault();
+      toggleFullscreen();
+      return;
+    }
+    if (event.key === "Escape" && fullscreen === "window") {
+      if (document.querySelector("[data-keeps-controls]")) return;
+      exitFullscreen();
+      return;
+    }
+    if (!isPlaybackShortcut(key) || totalBeats <= 0) return;
     event.preventDefault();
     togglePlayback();
   });
@@ -281,6 +352,23 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
       tangoTiming={tangoTiming.timing}
       onTangoTimingChange={tangoTiming.setTiming}
       onReset={tangoTiming.reset}
+    />
+  );
+
+  // The timeline below the dance view, or stacked in the full-screen bar;
+  // `trailing` goes at the end of its transport row.
+  const renderTimeline = (trailing: ReactNode, stacked: boolean) => (
+    <Timeline
+      beat={beat}
+      segments={timelineSegments}
+      currentSegment={currentSegment}
+      totalBeats={totalBeats}
+      playing={playing || musicRequested}
+      onToggle={togglePlayback}
+      onSeek={seekPlayback}
+      onStepBy={(delta) => (song ? seekPlayback(beat + delta) : stepBy(delta))}
+      trailing={trailing}
+      stacked={stacked}
     />
   );
 
@@ -467,7 +555,14 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                     />
                   </div>
                   <div className="studio-workspace" style={{ minWidth: 0 }}>
-                    <div className="card overflow-hidden dance-view-card">
+                    <div
+                      ref={cardRef}
+                      className={
+                        "card overflow-hidden dance-view-card" +
+                        (fullscreen === "off" ? "" : " is-fullscreen") +
+                        (fullscreen === "window" ? " window-fullscreen" : "") +
+                        (controlsIdle ? " controls-idle" : "")
+                      }>
                       {view === "2d" ? (
                         <Canvas2D
                           entries={entries}
@@ -476,6 +571,7 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                           tangoTiming={tangoTiming.timing}
                           overlay={settingsOverlay}
                           onToggleShown={toggleShownPartner}
+                          fullscreen={fullscreen !== "off"}
                         />
                       ) : (
                         <Canvas3D
@@ -485,6 +581,8 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                           tangoTiming={tangoTiming.timing}
                           overlay={settingsOverlay}
                           onToggleShown={toggleShownPartner}
+                          fullscreen={fullscreen !== "off"}
+                          barSlot={barSlot}
                         />
                       )}
                       {song &&
@@ -503,6 +601,24 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                           />
                         )}
                       <ActiveStep entries={entries} currentBeat={beat} />
+                      {fullscreen !== "off" && (
+                        <FullscreenBar
+                          entries={entries}
+                          currentEntry={currentSegment}
+                          onSelect={(index) =>
+                            seekPlayback(timelineSegments[index].startBeat)
+                          }
+                          renderTimeline={(trailing) =>
+                            renderTimeline(trailing, true)
+                          }
+                          shown={shownPartners}
+                          onToggleShown={toggleShownPartner}
+                          view={view}
+                          onViewChange={setView}
+                          barSlotRef={setBarSlot}
+                          onExit={exitFullscreen}
+                        />
+                      )}
                     </div>
                     <Sequence
                       entries={entries}
@@ -514,18 +630,18 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
                       error={error}
                       onRemove={removeFigure}
                     />
-                    <Timeline
-                      beat={beat}
-                      segments={timelineSegments}
-                      currentSegment={currentSegment}
-                      totalBeats={totalBeats}
-                      playing={playing || musicRequested}
-                      onToggle={togglePlayback}
-                      onSeek={seekPlayback}
-                      onStepBy={(delta) =>
-                        song ? seekPlayback(beat + delta) : stepBy(delta)
-                      }
-                    />
+                    {renderTimeline(
+                      <button
+                        type="button"
+                        className="btn btn-outline-light transport-btn p-2 d-flex align-items-center justify-content-center"
+                        title="Full screen (F)"
+                        aria-label="Full screen"
+                        disabled={totalBeats <= 0}
+                        onClick={enterFullscreen}>
+                        <EnterFullscreenIcon />
+                      </button>,
+                      false,
+                    )}
                     <TempoControls
                       bpm={tempo.bpm}
                       defaultBpm={tempo.defaultBpm}

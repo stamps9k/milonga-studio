@@ -24,6 +24,9 @@ interface Canvas2DProps {
    *  the view (the settings panel). */
   overlay?: ReactNode;
   onToggleShown: (partner: Partner) => void;
+  /** Full screen: the legend, the Lead/Follow toggle and the overlay
+   *  leave the view (the toggle is in the full-screen bar). */
+  fullscreen?: boolean;
 }
 
 /**
@@ -41,6 +44,7 @@ const Canvas2D = ({
   tangoTiming,
   overlay,
   onToggleShown,
+  fullscreen = false,
 }: Canvas2DProps) => {
   const hostRef = useRef<HTMLDivElement>(null);
   const rendererRef = useRef<Renderer2D | null>(null);
@@ -87,9 +91,13 @@ const Canvas2D = ({
         ref={hostRef}
         className={empty ? "d-none" : "canvas-renderer h-100"}
       />
-      {!empty && <CanvasLegend />}
-      {!empty && <PartnerToggle shown={shown} onToggle={onToggleShown} />}
-      {!empty && overlay}
+      {/* In full screen the legend and the settings leave the view, and
+          the Lead/Follow toggle moves into the full-screen bar. */}
+      {!empty && !fullscreen && <CanvasLegend />}
+      {!empty && !fullscreen && (
+        <PartnerToggle shown={shown} onToggle={onToggleShown} />
+      )}
+      {!empty && !fullscreen && overlay}
     </div>
   );
 };

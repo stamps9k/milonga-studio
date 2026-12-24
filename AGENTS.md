@@ -21,6 +21,13 @@ frontend and a small Express + SQLite API.
   `useSequenceBuilder` places figures with `fitTransform`); components render.
   `Canvas2D` and `Canvas3D` host the 2D and 3D renderers. `Canvas3D` loads
   its renderer (and Three.js) only when the 3D view is first opened.
+  Full-screen playback puts the dance view card itself into full screen
+  (the Fullscreen API, or filling the window where that's unavailable):
+  the active step bar moves to the top and `FullscreenBar` (chips,
+  stacked `Timeline`, view controls) to the bottom, both fading while the
+  dance plays (`useControlsIdle`). The canvases drop their own overlays
+  then, and `Canvas3D` renders its camera and view menus into the bar
+  through a portal.
 - `src/libs/render/` holds the view renderers, which draw outside React.
   `renderer.mts` is the contract every view follows (`SceneRenderer`, fed a
   `RenderScene`, driven by a `RenderLoop` that reads the current beat each
