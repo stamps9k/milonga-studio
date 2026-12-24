@@ -398,6 +398,34 @@ test("hovering the active step bar's figure shows the figure card", async ({
   await expect(page.locator(".active-step-tip")).toHaveCount(0);
 });
 
+test("the space bar plays and pauses, except while typing", async ({
+  page,
+}) => {
+  // Two figures, so playback doesn't reach the end between key presses.
+  await addFigure(page);
+  await addFigure(page);
+  const play = page.getByTitle("Play", { exact: true });
+  const pause = page.getByTitle("Pause", { exact: true });
+  await expect(play).toBeEnabled();
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  await page.keyboard.press("Space");
+  await expect(pause).toBeVisible();
+  await page.keyboard.press("Space");
+  await expect(play).toBeVisible();
+  // Space on a focused button plays once, without pressing the button too.
+  await play.focus();
+  await page.keyboard.press("Space");
+  await expect(pause).toBeVisible();
+  await page.keyboard.press("Space");
+  await expect(play).toBeVisible();
+  // Typing a space in the figure search types it and leaves playback alone.
+  const search = page.getByPlaceholder("Search figures or dances…");
+  await search.fill("Box");
+  await search.press("Space");
+  await expect(search).toHaveValue("Box ");
+  await expect(play).toBeVisible();
+});
+
 test("music footer starts collapsed and reserves a player without shifting the dance", async ({
   page,
   isMobile,
