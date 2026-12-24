@@ -1,0 +1,113 @@
+{
+  "$schema": "../figure.schema.json",
+  "name": "Walk and Rock Turn",
+  "style": "tango",
+  "syllabus": ["JDSF"],
+  "time": "2/4",
+  "slow": 1,
+  "notes": "The owner's class version of the book's Rock Turn: walk forward left then right, 1/8 right on the rock (the book turns 1/4) with the feet roughly in place, two steps back on the new diagonal, then the closed finish 1/8 back to the left. The owner approved the shape from a picture. The book starts on the right-foot walk; the left-foot walk is added as his left foot is free. Provisional: step sizes, the timing S S QQ S QQ S (the book's), the turn split (1/16 on each quick of the rock, 1/8 on the side step), and ending slightly further up the floor than it starts.",
+  "steps": [
+    {
+      "both": "forward",
+      "by": 0.46,
+      "foot": "L",
+      "length": "S",
+      "label": {
+        "lead": "walk forward",
+        "follow": "walk back"
+      }
+    },
+    {
+      "both": {
+        "forward": 0.92,
+        "right": 0
+      },
+      "length": "S",
+      "label": {
+        "lead": "walk forward",
+        "follow": "walk back"
+      }
+    },
+    {
+      "both": {
+        "forward": 0.31,
+        "right": -0.09
+      },
+      "turn": {
+        "right": "1/16"
+      },
+      "length": "Q",
+      "turnCentre": "follow",
+      "label": {
+        "lead": "rock to side and slightly back, turning",
+        "follow": "rock forward and slightly rightward, turning"
+      }
+    },
+    {
+      "both": "in place",
+      "turn": {
+        "right": "1/16"
+      },
+      "length": "Q",
+      "bodyOffset": {
+        "forward": 0.01,
+        "right": 0.01
+      },
+      "label": {
+        "lead": "rock forward onto the right, turning",
+        "follow": "rock back onto the left, turning"
+      }
+    },
+    {
+      "both": {
+        "forward": -0.1,
+        "right": -0.03
+      },
+      "length": "S",
+      "label": {
+        "lead": "back, small step",
+        "follow": "forward, small step"
+      }
+    },
+    {
+      "both": {
+        "forward": -1.01,
+        "right": 0.04
+      },
+      "length": "Q",
+      "label": {
+        "lead": "back",
+        "follow": "forward"
+      }
+    },
+    {
+      "both": {
+        "forward": -0.88,
+        "right": -0.12
+      },
+      "turn": {
+        "left": "1/8"
+      },
+      "length": "Q",
+      "turnCentre": "between",
+      "label": {
+        "lead": "to side and slightly forward, turning",
+        "follow": "to side and slightly back, turning"
+      }
+    },
+    {
+      "both": "close",
+      "length": "S",
+      "label": "close"
+    }
+  ],
+  "expectBeats": 6,
+  "expectEnd": {
+    "stance": "closed",
+    "moved": {
+      "forward": 0.17265240882792413,
+      "right": -0.9015979848692447
+    },
+    "leadStandingOn": "R"
+  }
+}
