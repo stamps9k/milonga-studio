@@ -5,7 +5,7 @@
   "syllabus": ["JDSF"],
   "time": "2/4",
   "slow": 1,
-  "notes": "The owner's class (JDSF) version of Promenade Sway and Oversway (whisk ending) (book). Owner: the promenade on step 1 and at the end is the narrow tango promenade; in the Oversway the partners' hips mirror each other across the middle of their feet, she turned slightly away to her left and he as far to his right, each with a pointed foot, and both chests turn the way she turns; the recovery onto his right turns them back to face, replacing the book's weight back to the extended foot; the whisk is as the book. Provisional: the 27\u00b0 angle, his chest turn, step sizes and body offsets.",
+  "notes": "The owner's class (JDSF) version of Promenade Sway and Oversway (whisk ending) (book). Owner: the promenade on step 1 and at the end is the narrow tango promenade; in the Oversway the partners' hips mirror each other across the middle of their feet, she turned slightly away to her left and he as far to his right, each with a pointed foot, and both chests turn the way she turns; the recovery onto his right turns them back to face, replacing the book's weight back to the extended foot; the whisk turns 1/16 less than the book, so it leaves on its entry line. Provisional: the 27° angle, his chest turn, step sizes, offsets.",
   "steps": [
     {
       "lead": {
@@ -175,8 +175,8 @@
       },
       "follow": {
         "go": {
-          "forward": -0.07473566696615166,
-          "right": -0.17501804078658573
+          "forward": -0.06361776160688251,
+          "right": -0.037789051381930894
         },
         "turn": {
           "right": "1/24"
@@ -188,11 +188,8 @@
     {
       "lead": {
         "go": {
-          "forward": 0.4486363647947488,
-          "right": -0.24912125718593964
-        },
-        "turn": {
-          "right": "1/16"
+          "forward": 0.37362208767150523,
+          "right": -0.2719990193309837
         },
         "weight": false,
         "path": "around the back",
@@ -203,12 +200,15 @@
       },
       "follow": {
         "go": {
-          "forward": 0.30254004972055215,
-          "right": 0.020550358339464208
+          "forward": 0.42222939973567447,
+          "right": 0.01997462026238708
         },
         "weight": false,
         "chest": {
           "left": "5/144"
+        },
+        "turn": {
+          "left": "1/16"
         }
       },
       "beat": 4.5,
@@ -219,11 +219,11 @@
   "expectEnd": {
     "stance": "narrow tango promenade",
     "moved": {
-      "forward": -0.04,
-      "right": 0.1
+      "forward": -0.035432771950677205,
+      "right": 0.12296100594190539
     },
     "turned": {
-      "right": "1/12"
+      "right": "1/48"
     },
     "leadStandingOn": "R"
   }
