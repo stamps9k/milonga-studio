@@ -8,10 +8,8 @@ import {
 } from "react";
 
 import {
-  SEGMENT_PADDING,
   beatAtOffset,
   labelLeft,
-  nameStart,
   segmentContent,
   segmentIndexAtBeat,
   type SegmentContent,
@@ -117,8 +115,8 @@ const Timeline = ({
   }, [hasSegments]);
 
   // Each segment's width follows from its share of the beats (the bar has
-  // no gaps), so what it shows is decided from measured text rather than
-  // left to text-overflow, which would cut "12 Whisk" down to "1…".
+  // no gaps), so whether its number fits is decided from measured text
+  // rather than left to text-overflow, which would cut "12" down to "1…".
   const contents = useMemo<SegmentContent[]>(
     () =>
       segments.map((segment, index) =>
@@ -126,9 +124,8 @@ const Timeline = ({
           ? segmentContent(
               (bar.width * (segment.endBeat - segment.startBeat)) / totalBeats,
               textWidth(String(index + 1), bar.font),
-              textWidth(nameStart(segment.label), bar.font),
             )
-          : "number and name",
+          : "number",
       ),
     [segments, bar, totalBeats],
   );
@@ -184,19 +181,20 @@ const Timeline = ({
              truncate while the range input remains usable at every beat. */
           overflow: hidden;
         }
-        /* A segment shows its number, then as much of its name as fits
-           (see timelineLabels.mts). Narrow segments show the number
-           alone, centred; where even that doesn't fit it is aligned
-           right so its left digits are the ones cut off. */
+        /* A segment shows its figure's number, centred (the name is in
+           the hover label). Where the number doesn't fit it is aligned
+           right, so its left digits are the ones cut off (see
+           timelineLabels.mts). */
         .timeline-segment {
           display: flex;
           align-items: center;
-          gap: ${SEGMENT_PADDING}px;
+          justify-content: center;
           min-width: 0;
           /* Padding and flex gaps between segments would impose a minimum
              width per figure. Use painted spacing instead, so even a dense
-             bar fits its scrubber. */
-          padding: 0 0 0 ${SEGMENT_PADDING}px;
+             bar fits its scrubber; the right padding matches it so the
+             number centres in the visible part. */
+          padding: 0 2px 0 0;
           box-shadow: inset -2px 0 var(--bs-body-bg, #14161c);
           border: none;
           border-radius: 3px;
@@ -206,25 +204,14 @@ const Timeline = ({
           line-height: 1.25rem;
           white-space: nowrap;
           overflow: hidden;
-          text-align: left;
           cursor: pointer;
-        }
-        .timeline-segment.number-only {
-          justify-content: center;
-          padding: 0 2px 0 0;
         }
         .timeline-segment.number-clipped {
           justify-content: flex-end;
-          padding: 0 2px 0 0;
         }
         .timeline-segment-number {
           flex-shrink: 0;
           font-variant-numeric: tabular-nums;
-        }
-        .timeline-segment-name {
-          min-width: 0;
-          overflow: hidden;
-          text-overflow: ellipsis;
         }
         .timeline-segment:hover {
           background-color: rgba(255, 255, 255, 0.12);
@@ -357,11 +344,9 @@ const Timeline = ({
                   className={
                     "timeline-segment" +
                     (index === currentSegment ? " current" : "") +
-                    (contents[index] === "number and name"
-                      ? ""
-                      : contents[index] === "number"
-                        ? " number-only"
-                        : " number-clipped")
+                    (contents[index] === "number clipped"
+                      ? " number-clipped"
+                      : "")
                   }
                   style={{
                     flexGrow: segment.endBeat - segment.startBeat,
@@ -371,11 +356,6 @@ const Timeline = ({
                   aria-current={index === currentSegment ? "step" : undefined}
                   onClick={() => onSeek(segment.startBeat)}>
                   <span className="timeline-segment-number">{index + 1}</span>
-                  {contents[index] === "number and name" && (
-                    <span className="timeline-segment-name">
-                      {segment.label}
-                    </span>
-                  )}
                 </button>
               ) : null,
             )}
