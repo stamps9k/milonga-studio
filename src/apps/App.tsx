@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import "./workspace.css";
 
 import DanceControls from "../components/DanceControls";
+import { isPlaybackShortcut } from "../components/playbackShortcut.mts";
 import type { Dance } from "../libs/dance/dance.mts";
 import { emptyDance } from "../libs/dance/persistence.mts";
 import { danceFromURL } from "../libs/browser/danceLink.mts";
@@ -156,7 +157,37 @@ const Studio = ({ initialDance, localId, onOpen }: StudioProps) => {
     setMusicRequested(false);
     musicPlayer.current?.pause();
     pause();
-  };
+  }; // The space bar plays and pauses, like the playback button (and, being
+  // a key press, it counts as the user gesture audio needs). Not while a
+  // dialog is open, and not when the key went to a control that uses
+  // space itself (isPlaybackShortcut). preventDefault stops a focused
+  // button from also being pressed and the page from scrolling.
+  const playbackShortcut = useEffectEvent((event: KeyboardEvent) => {
+    const target = event.target instanceof HTMLElement ? event.target : null;
+    if (
+      event.defaultPrevented ||
+      !isPlaybackShortcut({
+        key: event.key,
+        repeat: event.repeat,
+        ctrlKey: event.ctrlKey,
+        metaKey: event.metaKey,
+        altKey: event.altKey,
+        shiftKey: event.shiftKey,
+        target,
+      })
+    )
+      return;
+    if (document.querySelector(".modal.show")) return;
+    if (totalBeats <= 0) return;
+    event.preventDefault();
+    togglePlayback();
+  });
+  useEffect(() => {
+    const handler = (event: KeyboardEvent) => playbackShortcut(event);
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, []);
+
   const cancelMusicWait = () => {
     const previous = pendingMusicLoad.current;
     pendingMusicLoad.current = null;
