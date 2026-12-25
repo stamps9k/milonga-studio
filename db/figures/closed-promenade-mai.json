@@ -2,10 +2,10 @@
   "$schema": "../figure.schema.json",
   "name": "Closed Promenade",
   "style": "tango",
-  "syllabus": ["JDSF"],
+  "syllabus": ["舞"],
   "time": "2/4",
   "slow": 1,
-  "notes": "The owner's class (JDSF) version of the book figure (see Closed Promenade (book)), from the narrow tango promenade that the JDSF link ends in. As the book's, travelling along the same line with the feet pointing down it; on step 3 he turns 1/12 right back to the way he faced at the start of the link (owner, so the Back Corté goes straight back) and she turns 1/12 left into closed position instead of 1/4. Owner accepts: step sizes as the book version's and the routes on step 3. 2/4: a slow is one beat.",
+  "notes": "The owner's studio (舞) version of the book figure (see Closed Promenade (book)), from the narrow tango promenade that the 舞 link ends in. As the book's, travelling along the same line with the feet pointing down it; on step 3 he turns 1/12 right back to the way he faced at the start of the link (owner, so the Back Corté goes straight back) and she turns 1/12 left into closed position instead of 1/4. Owner accepts: step sizes as the book version's and the routes on step 3. 2/4: a slow is one beat.",
   "start": "narrow tango promenade",
   "steps": [
     {

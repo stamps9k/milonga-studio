@@ -307,7 +307,7 @@ export interface Figure {
    *  is shared across styles, nothing here is style-specific. */
   style: string;
   /** The syllabuses (technique books) whose version of the dance this
-   *  figure follows, such as ["ISTD"] or ["JDSF"], or both where the two
+   *  figure follows, such as ["ISTD"] or ["舞"], or both where the two
    *  agree. Groups the library within a style ("Tango (ISTD)"), so two
    *  versions of one figure don't sit side by side unlabelled. Like
    *  `style`, an organizing tag only: no rule reads it. Left out where no

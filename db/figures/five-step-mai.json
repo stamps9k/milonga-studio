@@ -2,10 +2,10 @@
   "$schema": "../figure.schema.json",
   "name": "Five Step",
   "style": "tango",
-  "syllabus": ["JDSF"],
+  "syllabus": ["舞"],
   "time": "2/4",
   "slow": 1,
-  "notes": "The owner's class (JDSF) version of Five Step (book): it travels straight up the line of dance with a half turn left done by step 4, then he opens 1/6 right into the narrow tango promenade so the Closed Promenade travels straight back down over it (owner). Owner: she steps outside him on his right; a small sideways drift is allowed on step 1; it goes to his right. Fitted: no turn on 1, 3/8 on 2, the last 1/8 on 4; she is only partly outside on 3 and finishes outside on 4. Owner accepts: step sizes and routes (fitted by search). 2/4: a slow is one beat.",
+  "notes": "The owner's studio (舞) version of Five Step (book): it travels straight up the line of dance with a half turn left done by step 4, then he opens 1/6 right into the narrow tango promenade so the Closed Promenade travels straight back down over it (owner). Owner: she steps outside him on his right; a small sideways drift is allowed on step 1; it goes to his right. Fitted: no turn on 1, 3/8 on 2, the last 1/8 on 4; she is only partly outside on 3 and finishes outside on 4. Owner accepts: step sizes and routes (fitted by search). 2/4: a slow is one beat.",
   "steps": [
     {
       "length": "Q",

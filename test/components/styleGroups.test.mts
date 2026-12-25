@@ -35,9 +35,9 @@ test("groupByStyle: groups by style, groups and names in alphabetical order", ()
 
 test("groupByStyle: splits a style by syllabus, listing shared figures in each", () => {
   const items = [
-    { name: "Closed Promenade", style: "tango", syllabus: ["JDSF"] },
+    { name: "Closed Promenade", style: "tango", syllabus: ["舞"] },
     { name: "Closed Promenade (book)", style: "tango", syllabus: ["ISTD"] },
-    { name: "Back Corté", style: "tango", syllabus: ["ISTD", "JDSF"] },
+    { name: "Back Corté", style: "tango", syllabus: ["ISTD", "舞"] },
     { name: "Whisk", style: "waltz" },
   ];
   assert.deepEqual(
@@ -47,7 +47,7 @@ test("groupByStyle: splits a style by syllabus, listing shared figures in each",
     ]),
     [
       ["tango (ISTD)", ["Back Corté", "Closed Promenade (book)"]],
-      ["tango (JDSF)", ["Back Corté", "Closed Promenade"]],
+      ["tango (舞)", ["Back Corté", "Closed Promenade"]],
       ["waltz", ["Whisk"]],
     ],
   );

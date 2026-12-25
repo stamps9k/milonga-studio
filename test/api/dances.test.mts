@@ -147,8 +147,8 @@ test("GET /api/dances: a dance carries the syllabus its figures share, or none",
     const dances = body.message as { name: string; syllabus?: string[] }[];
     return dances.find((dance) => dance.name === name)?.syllabus;
   };
-  // Every figure of Tango Routine 1 is the class's (JDSF) version.
-  assert.deepEqual(await syllabus("Tango Routine 1"), ["JDSF"]);
+  // Every figure of Tango Routine 1 is the studio's (舞) version.
+  assert.deepEqual(await syllabus("Tango Routine 1"), ["舞"]);
   // No waltz figure records a syllabus yet, so the routine has none.
   assert.equal(await syllabus("Waltz Routine 1"), undefined);
 
@@ -193,10 +193,10 @@ test("GET /api/figures: a figure's syllabus comes with its summary and in full",
   }[];
   const backCorte = figures.find((figure) => figure.name === "Back Corté");
   // Danced the same in both books, so tagged with both, in file order.
-  assert.deepEqual(backCorte?.syllabus, ["ISTD", "JDSF"]);
+  assert.deepEqual(backCorte?.syllabus, ["ISTD", "舞"]);
   assert.deepEqual(
     (assembleFigure(Number(backCorte?.id)) as { syllabus?: string[] }).syllabus,
-    ["ISTD", "JDSF"],
+    ["ISTD", "舞"],
   );
   const whisk = figures.find((figure) => figure.name === "Whisk");
   assert.equal(whisk?.syllabus, undefined);
