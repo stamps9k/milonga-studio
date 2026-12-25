@@ -49,7 +49,7 @@ function chain(names: string[]) {
 // ochos, the walk to the cross and its resolution, then the open walk.
 const routine = chain([
   "Walking Step and Collect",
-  "Weight Change",
+  "Weight Change to RF",
   "Ocho",
   "Cruzada",
   "Cruzada Resolution",
@@ -65,7 +65,10 @@ const variations = chain([
   "Side Step and Collect",
   "Cruzada",
   "Cruzada Resolution",
-  "Weight Change",
+  "Weight Change to RF",
+  "Ocho",
+  "Weight Change to LF",
+  "Side Step and Collect",
   "Walking Step and Collect",
 ]);
 
@@ -177,7 +180,7 @@ test("Argentine collections take an explicit count without transferring support"
 });
 
 test("Argentine ocho preparation transfers weight over one Q without moving any foot", () => {
-  const f = figure("Weight Change"),
+  const f = figure("Weight Change to RF"),
     start = f.startPose,
     end = poseAtBeat(f, 1);
   close(figureDurationBeats(f), 1);

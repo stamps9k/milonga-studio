@@ -548,13 +548,16 @@ the owner before building more on top of them.
   the first travelling step. A contra-check recovery replaces weight on RF/LF
   before moving LF/RF; using only boundary weights falsely rejected it. Airborne
   steps do not transfer support. It still rejects moving a fully loaded foot.
+  A figure that starts standing on the other foot without moving the loaded
+  one (a weight change danced onto the foot already stood on) is reported
+  too, since the body would snap across to it.
 - `assessJoin`'s tolerances (`JOIN_FOOT_GAP_TOLERANCE`, 5 cm, and
   `JOIN_FACING_TOLERANCE`, 10 degrees) are judgement calls, not technique.
 - The figures in `db/figures/` are the owner's, reviewed by the owner
   (2026-11-19); their notes say where each departs from the book. Seeded
   sequences are chained with `fitTransform`, like the app's sequence
   builder, and all join cleanly (see `test/db/seed.test.mts`). The
-  Argentine tango routine joins through collected steps, a Weight Change
+  Argentine tango routine joins through collected steps, weight changes
   and the "walking stride" and "cruzada" stances, rather than an automatic
   transition. The owner doesn't dance Argentine tango: its figures follow
   published descriptions of the eight-count basic and the back ocho.

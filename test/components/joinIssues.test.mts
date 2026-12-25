@@ -90,3 +90,12 @@ test("describeJoin: orders gaps, then facing, then weighted feet, regardless of 
     "Lead would start on the left foot, which is carrying the weight",
   ]);
 });
+
+test("describeJoin: a weight jump names the partner and the foot", () => {
+  assert.deepEqual(
+    describeJoin(
+      assessment([{ kind: "weight-change", partner: "lead", foot: "left" }]),
+    ),
+    ["Lead's weight would jump onto the left foot"],
+  );
+});

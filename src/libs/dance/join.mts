@@ -24,7 +24,12 @@ import { normalizeDegrees } from "./heading.mts";
  *   (PartnerPose.head), beyond JOIN_FACING_TOLERANCE;
  * - weighted foot: the next figure's first travelling step for a partner
  *   moves a fully loaded foot, after accounting for any explicit stationary
- *   weight changes before it. A dancer must release support before travelling.
+ *   weight changes before it. A dancer must release support before travelling;
+ * - weight change: the next figure starts with a partner standing on the
+ *   other foot, which would snap the body across to it. Reported only
+ *   where the weighted-foot check hasn't already found the same mismatch,
+ *   so it is the one that catches figures that start with a step on the
+ *   spot (a weight change danced onto the foot already stood on).
  *
  * This is the "these two figures don't connect cleanly" signal that
  * fitTransform's docs point at. It is measurement only: nothing here
@@ -46,6 +51,11 @@ export const JOIN_FACING_TOLERANCE = 10;
  *  clean join. Provisional: leans are a few degrees to a few tens, so
  *  this is tighter than the facing's. */
 export const JOIN_LEAN_TOLERANCE = 3;
+
+/** Largest change in the share of a partner's weight on a foot, 0 to 1,
+ *  still treated as a clean join. The body stands over the weight, so with
+ *  the feet 20 cm apart a tenth moves it 2 cm. Provisional. */
+export const JOIN_WEIGHT_TOLERANCE = 0.1;
 
 /** One way a join fails to line up. */
 export type JoinIssue =
@@ -89,6 +99,13 @@ export type JoinIssue =
       /** The foot the next figure moves first, which carries all of the
        *  partner's weight at the join. */
       foot: Foot;
+    }
+  | {
+      kind: "weight-change";
+      partner: Partner;
+      /** The foot the next figure starts with more weight on than the
+       *  previous one left there. */
+      foot: Foot;
     };
 
 export interface JoinAssessment {
@@ -100,7 +117,7 @@ export interface JoinAssessment {
   /** Signed facing change per partner at the join, in degrees. */
   facingChange: Record<Partner, number>;
   /** Everything over tolerance, in a stable order: foot gaps (lead then
-   *  follow, left then right), facing changes, then weighted feet. */
+   *  follow, left then right), facing changes, then weight. */
   issues: JoinIssue[];
   /** True when there are no issues. */
   fits: boolean;
@@ -211,6 +228,16 @@ export function assessJoin(previousEnd: Pose, next: Figure): JoinAssessment {
     const travel = firstTravelSupport(next, partner, previousEnd[partner]);
     if (travel && travel.weight >= 1 - 1e-9) {
       issues.push({ kind: "weighted-foot", partner, foot: travel.step.foot });
+      continue;
+    }
+    const ontoLeft =
+      placedStart[partner].left.weight - previousEnd[partner].left.weight;
+    if (Math.abs(ontoLeft) > JOIN_WEIGHT_TOLERANCE) {
+      issues.push({
+        kind: "weight-change",
+        partner,
+        foot: ontoLeft > 0 ? "left" : "right",
+      });
     }
   }
 

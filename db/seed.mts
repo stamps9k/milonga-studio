@@ -411,7 +411,7 @@ const SAMPLE_DANCES: {
     sequence: "Argentine Tango Routine 1",
     figures: [
       "Walking Step and Collect",
-      "Weight Change",
+      "Weight Change to RF",
       "Ocho",
       "Cruzada",
       "Cruzada Resolution",

@@ -744,8 +744,8 @@ The reset stops, listing every problem with its file and location, if:
   order;
 - one partner has two steps starting at the same time;
 - the steps don't end where `expectEnd` says, or don't last as many beats as
-  `expectBeats` says, or leave a dancer's chest turned differently from the
-  stance they end in;
+  `expectBeats` says, or leave a dancer's chest turned, or body shifted
+  over the feet (`"bodyOffset"`), differently from the stance they end in;
 - at any moment, a dancer's left foot is to the right of their right foot, in
   their own frame (the feet are crossed). Crossing is allowed during a step
   marked `"cross": true` and until the feet uncross afterwards, or from the

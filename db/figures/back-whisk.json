@@ -88,10 +88,7 @@
         "rise": 0,
         "riseTiming": "late",
         "footwork": "TH",
-        "label": "cross behind into promenade",
-        "bodyOffset": {
-          "right": -0.04
-        }
+        "label": "cross behind into promenade"
       }
     }
   ],
