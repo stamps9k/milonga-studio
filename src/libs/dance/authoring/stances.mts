@@ -169,7 +169,7 @@ export function isDrawnBack(partner: Partner, foot: Foot): boolean {
  *   left); his left is where it would be in closed position and her
  *   right is still in front of it. See tangoPromenadePose.
  * - "narrow tango promenade": the same tango promenade closer to closed
- *   position, as the owner's class (JDSF) dances it: the hips 120° apart
+ *   position, as the owner's studio (舞) dances it: the hips 120° apart
  *   rather than 90°, and the chests turned further in to 145°. Same
  *   frame and default weights. See NARROW_TANGO_PROMENADE_HALF_ANGLE and
  *   NARROW_TANGO_PROMENADE_CHEST_TURN.
@@ -668,7 +668,7 @@ export const NARROW_TANGO_PROMENADE_CHEST_TURN = 12.5;
  * foot points 60° off his there (in closed position they are parallel),
  * so at the closed position's spot the two footprints would overlap by
  * about 2 cm. 8 cm further leaves room for the two feet to be placed
- * there together as both partners turn into the promenade (the JDSF
+ * there together as both partners turn into the promenade (the 舞
  * Five Step's last step); at 6 cm they passed within the 5 mm the
  * partner-footprint check allows. Provisional.
  */

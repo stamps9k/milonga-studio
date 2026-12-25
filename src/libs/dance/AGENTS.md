@@ -146,7 +146,7 @@ and usable by any renderer.
   with `defineFigure`, which calculates `endPose` by folding the steps and
   checks it against the figure's optional `expectEnd`.
 - `Figure.syllabus` records which technique books' version of a dance a
-  figure follows (ISTD, JDSF, ...), so two versions of one figure can live
+  figure follows (ISTD, 舞, ...), so two versions of one figure can live
   side by side. Like `style` it only organizes the library (grouped by
   style and syllabus) and the preset list (a dance's syllabus is the one
   all its figures share); no placing, timing or check reads it, and every
@@ -656,7 +656,7 @@ the owner before building more on top of them.
   drawn back) and her right is still in front of it, where her first
   quick put it. Its default starting weight is on the inside feet.
 - The "narrow tango promenade" stance is the tango promenade nearer closed
-  position, as the owner's class (JDSF) dances it: hips and feet
+  position, as the owner's studio (舞) dances it: hips and feet
   `NARROW_TANGO_PROMENADE_HALF_ANGLE` (60°) each side of the line of
   travel instead of 45°, and the chests turned
   `NARROW_TANGO_PROMENADE_CHEST_TURN` (12.5°) further in, so the upper

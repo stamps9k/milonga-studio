@@ -459,12 +459,9 @@ test("persistence: a figure's syllabus survives a round trip and may be absent",
     });
 
   const parsed = parseDanceJSON(
-    withFigure({ ...first.figure, syllabus: ["ISTD", "JDSF"] }),
+    withFigure({ ...first.figure, syllabus: ["ISTD", "舞"] }),
   );
-  assert.deepEqual(parsed.sequence.entries[0].figure.syllabus, [
-    "ISTD",
-    "JDSF",
-  ]);
+  assert.deepEqual(parsed.sequence.entries[0].figure.syllabus, ["ISTD", "舞"]);
 
   const older = parseDanceJSON(withFigure(first.figure));
   assert.equal("syllabus" in older.sequence.entries[0].figure, false);

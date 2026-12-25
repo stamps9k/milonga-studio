@@ -26,7 +26,7 @@
       "minItems": 1,
       "uniqueItems": true,
       "items": { "type": "string", "minLength": 1 },
-      "description": "Which syllabuses' (technique books') version of the dance this figure follows, such as [\"ISTD\"] or [\"JDSF\"], or both where they agree. Groups the library within the style (\"Tango (ISTD)\")."
+      "description": "Which syllabuses' (technique books') version of the dance this figure follows, such as [\"ISTD\"] or [\"舞\"], or both where they agree. Groups the library within the style (\"Tango (ISTD)\")."
     },
     "time": {
       "type": "string",

@@ -22,7 +22,7 @@ export function groupLabel(style: string, syllabus?: string): string {
 /**
  * Groups items by dance style and, within a style, by syllabus
  * (Figure.syllabus), so two versions of a figure for different technique
- * books sit under separate headings ("Tango (ISTD)", "Tango (JDSF)")
+ * books sit under separate headings ("Tango (ISTD)", "Tango (舞)")
  * rather than side by side. An item that follows several syllabuses
  * appears in each of their groups; one with none recorded goes in the
  * bare style's group.

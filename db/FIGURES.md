@@ -70,7 +70,7 @@ and run `FIGURES_DIR=path/to/folder npm run db:reset`.
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `name`        | Shown in the library. Must be unique across the figure files.                                                                                                                                                                                      |
 | `style`       | Free-form tag that groups the library: `"tango"`, `"waltz"`, `"cha-cha"`, …                                                                                                                                                                        |
-| `syllabus`    | Optional: which technique books' version of the dance this is, such as `["ISTD"]`, `["JDSF"]`, or `["ISTD", "JDSF"]` where they agree. Groups the library within the style ("Tango (ISTD)"); nothing else reads it.                                |
+| `syllabus`    | Optional: which technique books' version of the dance this is, such as `["ISTD"]`, `["舞"]`, or `["ISTD", "舞"]` where they agree. Groups the library within the style ("Tango (ISTD)"); nothing else reads it.                                    |
 | `time`        | Time signature: `"3/4"` or `"4/4"`.                                                                                                                                                                                                                |
 | `start`       | Starting stance: `"closed"` (the default), `"crossed promenade"`, `"promenade apart"`, `"tango promenade"`, `"narrow tango promenade"`, `"contra check"`, `"spin turn finish"`, `"wing finish"`, `"walking stride"` or `"cruzada"`. See "Stances". |
 | `slow`        | Beats in an S when using `length`. Default 2 (so a Q is 1). Use `1` for tango-style counting.                                                                                                                                                      |
@@ -661,7 +661,7 @@ Argentine tango included, uses the hold described below.
   in closed position, where the link's first quick put it. By default each
   partner stands on the inside foot (the lead's right, the follow's left).
 - **`"narrow tango promenade"`**: the tango promenade nearer closed position,
-  as the JDSF technique the owner's class follows dances it. The hips and feet
+  as the owner's studio (舞) dances it, following the JDSF technique. The hips and feet
   are 60° each side of the line of travel instead of 45° (the lead faces 330°,
   the follow 210°, so the hips are 120° apart), and the chests turn a further
   12.5° in towards each other (145° apart). The lead's feet and her left are

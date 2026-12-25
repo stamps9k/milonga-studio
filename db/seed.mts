@@ -405,7 +405,7 @@ const SAMPLE_DANCES: {
     dance: "Tango Routine 1",
     tempo: 64,
     notes:
-      "The owner's class tango: 12 figures, 46 beats (23 bars of 2/4). Two Walks and Progressive Link, Closed Promenade, Back Corté, Open Reverse Turn (lady outside), Walk and Rock Turn, Five Step, Natural Twist Turn, Closed Promenade, Promenade Sway and Oversway with the whisk ending, Natural Promenade Turn and Rock Turn, Five Step, then Closed Promenade. Every figure is the class's (JDSF) version. The step sizes bring it round in a circuit, back to where it starts.",
+      "The owner's class tango: 12 figures, 46 beats (23 bars of 2/4). Two Walks and Progressive Link, Closed Promenade, Back Corté, Open Reverse Turn (lady outside), Walk and Rock Turn, Five Step, Natural Twist Turn, Closed Promenade, Promenade Sway and Oversway with the whisk ending, Natural Promenade Turn and Rock Turn, Five Step, then Closed Promenade. Every figure is the studio's (舞) version. The step sizes bring it round in a circuit, back to where it starts.",
   },
   {
     sequence: "Argentine Tango Routine 1",

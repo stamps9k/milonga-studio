@@ -436,7 +436,7 @@ export interface FigureDefinition {
   /** Free-form style tag, as used in the library (tango, waltz, ...). */
   style: string;
   /** Which syllabuses' version of the dance this is (Figure.syllabus),
-   *  such as ["ISTD"], or ["ISTD", "JDSF"] where they agree. */
+   *  such as ["ISTD"], or ["ISTD", "舞"] where they agree. */
   syllabus?: string[];
   /** Time signature, such as "3/4" or "4/4". */
   time: `${number}/${number}`;
