@@ -224,11 +224,7 @@
           "right": "1/4"
         },
         "duration": 0.13473952372491022,
-        "label": "swivel into promenade",
-        "bodyOffset": {
-          "forward": -0.003,
-          "right": -0.025
-        }
+        "label": "swivel into promenade"
       }
     },
     {

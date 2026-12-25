@@ -10,7 +10,7 @@ import type { Point2D } from "./pose.mts";
  *
  * Concretely: rotating the "north" point (0, 1) by 90 degrees gives
  * (1, 0) ("east"), matching how a Movement with direction=90 moves
- * purely in +X (see e.g. the seeded "Side Step" figure, where both
+ * purely in +X (see e.g. the seeded "Side Step and Collect" figure, where both
  * partners move +X under direction=90).
  */
 

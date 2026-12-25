@@ -3,7 +3,7 @@
   "name": "Walking Step",
   "style": "argentine tango",
   "time": "4/4",
-  "notes": "One walking step: the lead walks forward on his left, the follow back on her right. Ends mid-stride (open), so the expected end is given as exact foot positions rather than a stance. A 0.55 m stride (owner's choice): at the open end the front foot is still out, and a longer stride would sink the hips too far. Reviewed by the owner (2026-11-19).",
+  "notes": "One walking step, left open: the lead walks forward on his left, the follow back on her right, ending mid-stride in \"walking stride\". Side Step and Close carries on from there; Walking Step and Collect is the version that brings the feet together. The 0.55 m stride is the owner's choice: a longer one would sink the hips too far.",
   "steps": [
     {
       "both": "forward",
@@ -17,19 +17,7 @@
   ],
   "expectBeats": 1,
   "expectEnd": {
-    "feet": {
-      "lead": {
-        "L": [-0.1, 0.55],
-        "R": [0.1, 0]
-      },
-      "follow": {
-        "L": [0.2, 0.4],
-        "R": [0.0, 0.95]
-      }
-    },
-    "facing": {
-      "lead": 0,
-      "follow": 180
-    }
+    "stance": "walking stride",
+    "leadStandingOn": "L"
   }
 }

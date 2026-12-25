@@ -246,11 +246,20 @@ test("assessJoin: the weight check uses the first travelling step, skipping weig
   );
 });
 
-test("assessJoin: a partner with no travelling steps can't fail the weight check", () => {
+test("assessJoin: a weight change onto the foot already stood on is reported, since the body would snap back across", () => {
+  // Both stand on lead's left / follow's right, but the next figure starts
+  // on the other feet and brings the weight back, moving neither foot.
   const weightedLeft = stance({ leadWeightOnLeft: true });
-  const next = figureFrom(NEUTRAL, [step("lead", "left", 1, 0)]);
-  const result = assessJoin(weightedLeft, next);
-  assert.deepEqual(result.issues, []);
+  const next = figureFrom(NEUTRAL, [
+    step("lead", "left", 1, 0),
+    step("follow", "right", 1, 0),
+  ]);
+  assert.deepEqual(assessJoin(weightedLeft, next).issues, [
+    { kind: "weight-change", partner: "lead", foot: "right" },
+    { kind: "weight-change", partner: "follow", foot: "left" },
+  ]);
+  // From the feet it starts on, it fits.
+  assert.equal(assessJoin(NEUTRAL, next).fits, true);
 });
 
 test("assessSequenceJoins: null for the first entry, then each entry assessed against the previous entry's resolved end", () => {

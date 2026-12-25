@@ -2125,3 +2125,24 @@ test("pointed: kept on an unweighted step, and refused on one that takes weight"
     /steps\[0\]\.pointed: should be true or false/,
   );
 });
+
+test("defineFigure: a body still shifted over the feet at the end is refused, since it would jump at the join", () => {
+  const ending = (bodyOffset?: { right: number }) => () =>
+    defineFigure(
+      parseFigureDefinition(
+        {
+          name: "Shifted",
+          style: "waltz",
+          time: "3/4",
+          steps: [
+            { both: "forward", by: 0.3, beat: 1, bodyOffset: { right: 0.04 } },
+            { both: "close", beat: 2, ...(bodyOffset ? { bodyOffset } : {}) },
+          ],
+          expectEnd: { stance: "closed", moved: { forward: 0.3 } },
+        },
+        "test",
+      ),
+    );
+  assert.throws(ending({ right: 0.04 }), /body ends .* would jump/);
+  assert.doesNotThrow(ending());
+});

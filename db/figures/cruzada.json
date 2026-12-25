@@ -3,56 +3,85 @@
   "name": "Cruzada",
   "style": "argentine tango",
   "time": "4/4",
-  "notes": "The usual left-in-front Cruzada, confirmed by the owner: the lead walks forward while the follow walks back, then she collects her left foot across in front of her right, both feet turned out a little so the knees stay clear. Ends crossed, both partners on the left. Originally from the old seed. Reviewed by the owner (2026-11-19).",
+  "notes": "The walk to the cross: counts 2 to 5 of the Argentine tango eight-count basic. The lead's larger side step puts him outside her right side, he walks right, left there, then closes as she crosses her left in front of her right, which brings her back in line. Ends in \"cruzada\"; Cruzada Resolution carries on. From published descriptions, not danced by the owner. Provisional: the step sizes, and the chests staying square (teachers turn them slightly towards each other on 3 and 4).",
   "steps": [
     {
-      "lead": "forward",
-      "follow": {
-        "go": "back",
-        "by": 0.4,
-        "pointing": {
-          "right": "1/12"
-        }
-      },
-      "by": 0.3,
       "length": "Q",
-      "label": {
-        "lead": "forward, leading the cross",
-        "follow": "back, preparing cross"
+      "lead": {
+        "go": "side left",
+        "by": 0.4,
+        "label": "side left on left, larger than hers"
+      },
+      "follow": {
+        "go": "side right",
+        "by": 0.25,
+        "label": "side right on right"
       }
     },
     {
+      "length": "Q",
+      "lead": {
+        "go": {
+          "forward": 0.38,
+          "right": -0.46
+        },
+        "label": "forward on right, outside partner"
+      },
       "follow": {
         "go": {
-          "right": 0.23,
-          "forward": -0.14
+          "forward": -0.43,
+          "right": 0.29
+        },
+        "label": "back on left"
+      }
+    },
+    {
+      "length": "Q",
+      "lead": {
+        "go": {
+          "forward": 0.75
+        },
+        "label": "forward on left"
+      },
+      "follow": {
+        "go": {
+          "forward": -0.92,
+          "right": 0.05
+        },
+        "pointing": {
+          "right": "1/12"
+        },
+        "label": "back on right"
+      }
+    },
+    {
+      "length": "Q",
+      "lead": {
+        "go": "close",
+        "label": "close right to left"
+      },
+      "follow": {
+        "go": {
+          "forward": -0.23,
+          "right": 0.24
         },
         "cross": true,
         "path": "around the front",
-        "pathSetOff": 100,
+        "pathSetOff": 130.0,
         "pointing": {
           "left": "1/12"
-        }
-      },
-      "length": "Q",
-      "label": "cross left in front of right"
+        },
+        "label": "cross left in front of right"
+      }
     }
   ],
-  "expectBeats": 2,
+  "expectBeats": 4,
   "expectEnd": {
-    "feet": {
-      "lead": {
-        "L": [-0.1, 0.3],
-        "R": [0.1, 0]
-      },
-      "follow": {
-        "L": [-0.03, 0.54],
-        "R": [0, 0.8]
-      }
+    "stance": "cruzada",
+    "moved": {
+      "forward": 0.75,
+      "right": -0.4
     },
-    "facing": {
-      "lead": 0,
-      "follow": 180
-    }
+    "leadStandingOn": "R"
   }
 }

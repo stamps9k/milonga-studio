@@ -19,7 +19,7 @@ import {
 } from "../heading.mts";
 import { footHeading, HEAD_NEUTRAL, UPRIGHT } from "../pose.mts";
 import { bodyPosition } from "../weight.mts";
-import type { Point2D, Pose } from "../pose.mts";
+import type { PartnerPose, Point2D, Pose } from "../pose.mts";
 import type {
   DanceStep,
   Figure,
@@ -64,6 +64,10 @@ function parseTime(time: string, name: string): TimeSignature {
   return { beatsPerMeasure: Number(match[1]), beatUnit: Number(match[2]) };
 }
 
+/** How far a body may end from where the stance it ends in has it, in
+ *  metres: 1 mm, for rounded values. */
+const END_BODY_TOLERANCE = 1e-3;
+
 /** Who stands on which foot before a stance's first step, when the step
  *  doesn't say: in closed hold the lead is on his right (stepping off
  *  the left) and the follow on her left; in crossed promenade each is
@@ -77,6 +81,8 @@ const DEFAULT_STANDING: Record<StanceName, Record<Partner, Foot>> = {
   "contra check": { lead: "left", follow: "right" },
   "spin turn finish": { lead: "left", follow: "right" },
   "wing finish": { lead: "right", follow: "left" },
+  "walking stride": { lead: "left", follow: "right" },
+  cruzada: { lead: "right", follow: "left" },
 };
 
 /** Which foot each partner stands on at the start, worked out from
@@ -662,8 +668,8 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
     endPose: startPose,
   };
   const endPose = poseAtBeat(figure, figureDurationBeats(figure));
-  // A figure ends with each upper body turned from the hips, leaning, and
-  // with its head turned, as the stance it ends in has it, since that stance is where the next figure starts:
+  // A figure ends with each body over its feet, each upper body turned from
+  // the hips, leaning, and with its head turned, as the stance it ends in has it, since that stance is where the next figure starts:
   // anything else would snap the chest round at the join. Every stance
   // is square except where it says otherwise (the contra check), and a
   // figure that doesn't name its end stance must end square.
@@ -683,6 +689,28 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
         wanted === 0
           ? `${name}: the ${partner}'s chest is still turned ${Number(actual.toFixed(3))}° from the hips at the end; the last step that moves the body must leave "chest" out, so the figure ends square like the stance the next figure starts from`
           : `${name}: the ${partner}'s chest ends turned ${Number(actual.toFixed(3))}° from the hips, but the ${definition.expectEnd && "stance" in definition.expectEnd ? definition.expectEnd.stance : ""} stance it ends in has it turned ${wanted}°`,
+      );
+    }
+    // And the body's place over the feet (bodyOffset), measured in the
+    // dancer's own facing: a pelvis still shifted at the end would jump
+    // back over the feet as the next figure starts from the stance. Only
+    // where the end stance is named: a figure ending in exact foot
+    // positions may stop partway through a turn that holds the body off
+    // its feet.
+    const shiftOf = (pose: PartnerPose | undefined) =>
+      rotatePoint(
+        pose?.bodyOffset ?? { x: 0, y: 0 },
+        -(pose?.orientation ?? 0),
+      );
+    const shifted = shiftOf(endPose[partner]);
+    const wantedShift = shiftOf(expected?.[partner]);
+    if (
+      expected &&
+      Math.hypot(shifted.x - wantedShift.x, shifted.y - wantedShift.y) >
+        END_BODY_TOLERANCE
+    ) {
+      throw new FigureError(
+        `${name}: the ${partner}'s body ends ${shifted.y.toFixed(3)} forward and ${shifted.x.toFixed(3)} right of the feet that carry it, but the stance it ends in has ${wantedShift.y.toFixed(3)} and ${wantedShift.x.toFixed(3)}, so it would jump as the next figure starts; the last step that moves the body must leave "bodyOffset" as that stance has it (leave it out to end over the feet)`,
       );
     }
     // The same for the lean: every stance is upright for now.
@@ -716,7 +744,8 @@ export function defineFigure(definition: FigureDefinition): AuthoredFigure {
     resolved.map(({ cross, where }) => ({ cross, where })),
     start === "crossed promenade" ||
       start === "contra check" ||
-      start === "wing finish",
+      start === "wing finish" ||
+      start === "cruzada",
     new Set(definition.skipChecks ?? []),
   );
 

@@ -411,15 +411,18 @@ const SAMPLE_DANCES: {
     sequence: "Argentine Tango Routine 1",
     figures: [
       "Walking Step and Collect",
-      "Side Step and Collect",
-      "Walking Step and Collect",
-      "Weight Change",
+      "Weight Change to RF",
       "Ocho",
+      "Cruzada",
+      "Cruzada Resolution",
+      "Side Step and Collect",
+      "Walking Step",
+      "Side Step and Close",
     ],
     dance: "Argentine Tango Routine 1",
     tempo: 66,
     notes:
-      "A placeholder built from the Argentine tango figures in the catalogue, to be replaced: walk and collect, side and collect, walk and collect, change weight, then back ochos.",
+      "A demonstration of every Argentine tango figure in the catalogue: walk and collect, change weight, back ochos, walk to the cross and its resolution, side and collect, then an open walk into a side step and close.",
   },
   {
     sequence: "Cha-Cha Routine 1",

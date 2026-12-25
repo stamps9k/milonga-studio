@@ -190,6 +190,13 @@ export function isDrawnBack(partner: Partner, foot: Foot): boolean {
  *   weight, facing 0; the follow faces him outside partner on his left,
  *   standing on her left just outside his left foot, her right foot
  *   crossed behind her left. See WING_FINISH.
+ * - "walking stride": the open end of an Argentine tango walking step:
+ *   closed hold with the lead's left foot and the follow's right foot
+ *   WALKING_STRIDE along his facing, the other feet still where they
+ *   were. See WALKING_STRIDE.
+ * - "cruzada": the cross of the Argentine tango eight-count basic (count
+ *   5): the lead's feet together, standing on his right, and the follow
+ *   standing on her left, crossed in front of her right. See CRUZADA.
  */
 export type StanceName =
   | "closed"
@@ -199,7 +206,9 @@ export type StanceName =
   | "narrow tango promenade"
   | "contra check"
   | "spin turn finish"
-  | "wing finish";
+  | "wing finish"
+  | "walking stride"
+  | "cruzada";
 
 /** In "crossed promenade", how far the crossing foot is behind the
  *  other foot, and how far across it, in metres, measured in the
@@ -310,6 +319,24 @@ export const WING_FINISH = {
   },
 } as const;
 
+/** In "walking stride", how far the foot that has just landed (the lead's
+ *  left, the follow's right) is past closed position, in metres: the
+ *  owner's stride for the Walking Step. */
+export const WALKING_STRIDE = 0.55;
+
+/** "cruzada", in metres, with the midpoint of the lead's feet at the
+ *  origin, the lead facing 0 and the follow facing 180. His feet are as in
+ *  closed position. Her left foot is crossed in front of her right (3 cm
+ *  past it and 26 cm nearer him) with each foot turned out CRUZADA_TURN_OUT
+ *  degrees, which keeps her knees and shins clear of each other. A figure
+ *  starting here starts with her feet crossed, so her right foot leaves
+ *  behind her left. Provisional: the books give the cross, not distances. */
+export const CRUZADA = {
+  left: { x: 0.07, y: 0.31 },
+  right: { x: 0.1, y: 0.57 },
+} as const;
+export const CRUZADA_TURN_OUT = 30;
+
 export const STANCE_NAMES: readonly StanceName[] = [
   "closed",
   "crossed promenade",
@@ -319,6 +346,8 @@ export const STANCE_NAMES: readonly StanceName[] = [
   "contra check",
   "spin turn finish",
   "wing finish",
+  "walking stride",
+  "cruzada",
 ];
 
 export type ShortFoot = "L" | "R";
@@ -425,6 +454,35 @@ export function stancePose(
         };
       };
       return { lead: partner("lead", 0), follow: partner("follow", 180) };
+    }
+    case "walking stride": {
+      const pose = stancePose("closed", standing, hold);
+      const stride = { x: 0, y: WALKING_STRIDE };
+      pose.lead.left.position = addPoints(pose.lead.left.position, stride);
+      pose.follow.right.position = addPoints(
+        pose.follow.right.position,
+        stride,
+      );
+      return pose;
+    }
+    case "cruzada": {
+      const pose = stancePose("closed", standing, hold);
+      return {
+        lead: pose.lead,
+        follow: {
+          ...pose.follow,
+          left: {
+            ...pose.follow.left,
+            position: { ...CRUZADA.left },
+            direction: 180 - CRUZADA_TURN_OUT,
+          },
+          right: {
+            ...pose.follow.right,
+            position: { ...CRUZADA.right },
+            direction: 180 + CRUZADA_TURN_OUT,
+          },
+        },
+      };
     }
     case "closed": {
       // The lead's feet straddle the origin, his right foot drawn back

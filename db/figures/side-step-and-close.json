@@ -1,0 +1,50 @@
+{
+  "$schema": "../figure.schema.json",
+  "name": "Side Step and Close",
+  "style": "argentine tango",
+  "time": "4/4",
+  "notes": "Counts 7 and 8 of the Argentine tango eight-count basic (the tango close), danced out of an open Walking Step: the lead's right foot (her left) comes through past the standing foot and goes to the side, then the other foot closes and takes the weight. Side Step and Collect is the version from closed hold that keeps the weight. Provisional: the 0.35 m side step and the curve past the standing foot.",
+  "start": "walking stride",
+  "steps": [
+    {
+      "length": "Q",
+      "lead": {
+        "go": {
+          "forward": 0.55,
+          "right": 0.35
+        },
+        "foot": "R",
+        "path": "around the front",
+        "pathSetOff": 0,
+        "label": "side right on right, passing the left"
+      },
+      "follow": {
+        "go": {
+          "forward": -0.55,
+          "right": -0.35
+        },
+        "foot": "L",
+        "path": "around the back",
+        "pathSetOff": 180,
+        "label": "side left on left, passing the right"
+      }
+    },
+    {
+      "both": "close",
+      "length": "Q",
+      "label": {
+        "lead": "close left to right",
+        "follow": "close right to left"
+      }
+    }
+  ],
+  "expectBeats": 2,
+  "expectEnd": {
+    "stance": "closed",
+    "moved": {
+      "forward": 0.55,
+      "right": 0.35
+    },
+    "leadStandingOn": "L"
+  }
+}

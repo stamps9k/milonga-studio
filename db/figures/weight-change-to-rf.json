@@ -1,0 +1,20 @@
+{
+  "$schema": "../figure.schema.json",
+  "name": "Weight Change to RF",
+  "style": "argentine tango",
+  "time": "4/4",
+  "notes": "One Q moving the weight onto the lead's right foot (her left) with the feet still. Links a figure ending with the lead on his left, such as Walking Step and Collect, to one that starts with him on his right, such as the Ocho or the Cruzada. Weight Change to LF is the other way round.",
+  "steps": [
+    {
+      "both": "in place",
+      "foot": "R",
+      "length": "Q",
+      "label": "change weight without moving feet"
+    }
+  ],
+  "expectBeats": 1,
+  "expectEnd": {
+    "stance": "closed",
+    "leadStandingOn": "R"
+  }
+}

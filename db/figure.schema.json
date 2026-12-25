@@ -42,7 +42,9 @@
         "narrow tango promenade",
         "contra check",
         "spin turn finish",
-        "wing finish"
+        "wing finish",
+        "walking stride",
+        "cruzada"
       ],
       "description": "Starting stance. Default \"closed\"."
     },
@@ -467,7 +469,9 @@
             "narrow tango promenade",
             "contra check",
             "spin turn finish",
-            "wing finish"
+            "wing finish",
+            "walking stride",
+            "cruzada"
           ]
         },
         "moved": {

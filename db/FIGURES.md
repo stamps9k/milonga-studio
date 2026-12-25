@@ -66,19 +66,19 @@ and run `FIGURES_DIR=path/to/folder npm run db:reset`.
 
 ## The figure
 
-| Field         | Meaning                                                                                                                                                                                                                     |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`        | Shown in the library. Must be unique across the figure files.                                                                                                                                                               |
-| `style`       | Free-form tag that groups the library: `"tango"`, `"waltz"`, `"cha-cha"`, …                                                                                                                                                 |
-| `syllabus`    | Optional: which technique books' version of the dance this is, such as `["ISTD"]`, `["JDSF"]`, or `["ISTD", "JDSF"]` where they agree. Groups the library within the style ("Tango (ISTD)"); nothing else reads it.         |
-| `time`        | Time signature: `"3/4"` or `"4/4"`.                                                                                                                                                                                         |
-| `start`       | Starting stance: `"closed"` (the default), `"crossed promenade"`, `"promenade apart"`, `"tango promenade"`, `"narrow tango promenade"`, `"contra check"`, `"spin turn finish"` or `"wing finish"`. See "Stances".           |
-| `slow`        | Beats in an S when using `length`. Default 2 (so a Q is 1). Use `1` for tango-style counting.                                                                                                                               |
-| `steps`       | The steps, in time order.                                                                                                                                                                                                   |
-| `expectEnd`   | Optional, but recommended: where the figure should finish. See below.                                                                                                                                                       |
-| `expectBeats` | Optional, but recommended: how many beats the figure lasts. See below.                                                                                                                                                      |
-| `skipChecks`  | Only for figures known to be wrong: checks to leave out until they're fixed. See "What gets checked".                                                                                                                       |
-| `notes`       | Optional, a few sentences for whoever edits the file next: source, what the owner confirmed, provisional choices, open questions. Not shown in the app. Change history goes in the PR, not here (see the root `AGENTS.md`). |
+| Field         | Meaning                                                                                                                                                                                                                                            |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`        | Shown in the library. Must be unique across the figure files.                                                                                                                                                                                      |
+| `style`       | Free-form tag that groups the library: `"tango"`, `"waltz"`, `"cha-cha"`, …                                                                                                                                                                        |
+| `syllabus`    | Optional: which technique books' version of the dance this is, such as `["ISTD"]`, `["JDSF"]`, or `["ISTD", "JDSF"]` where they agree. Groups the library within the style ("Tango (ISTD)"); nothing else reads it.                                |
+| `time`        | Time signature: `"3/4"` or `"4/4"`.                                                                                                                                                                                                                |
+| `start`       | Starting stance: `"closed"` (the default), `"crossed promenade"`, `"promenade apart"`, `"tango promenade"`, `"narrow tango promenade"`, `"contra check"`, `"spin turn finish"`, `"wing finish"`, `"walking stride"` or `"cruzada"`. See "Stances". |
+| `slow`        | Beats in an S when using `length`. Default 2 (so a Q is 1). Use `1` for tango-style counting.                                                                                                                                                      |
+| `steps`       | The steps, in time order.                                                                                                                                                                                                                          |
+| `expectEnd`   | Optional, but recommended: where the figure should finish. See below.                                                                                                                                                                              |
+| `expectBeats` | Optional, but recommended: how many beats the figure lasts. See below.                                                                                                                                                                             |
+| `skipChecks`  | Only for figures known to be wrong: checks to leave out until they're fixed. See "What gets checked".                                                                                                                                              |
+| `notes`       | Optional, a few sentences for whoever edits the file next: source, what the owner confirmed, provisional choices, open questions. Not shown in the app. Change history goes in the PR, not here (see the root `AGENTS.md`).                        |
 
 Closed stance: the lead stands at the origin facing line of dance, feet 20 cm
 apart; the follow faces him 40 cm away.
@@ -692,6 +692,16 @@ Argentine tango included, uses the hold described below.
   names the `"outside partner, left"` hold. As with `"crossed promenade"`, the
   feet may start crossed.
 
+- **`"walking stride"`**: the open end of an Argentine tango walking step, so
+  the next step can carry on without collecting. Closed hold, with the lead's
+  left foot and the follow's right 55 cm further along his facing
+  (`WALKING_STRIDE`). The lead stands on his left, the follow on her right.
+- **`"cruzada"`**: the cross of the Argentine tango eight-count basic. The
+  lead's feet are together as in closed position; the follow's left foot is
+  crossed in front of her right, 26 cm nearer him and 3 cm past it, both feet
+  turned out 30° (`CRUZADA`). The lead stands on his right, the follow on her
+  left. As with `"crossed promenade"`, the feet may start crossed.
+
 `"crossed promenade"` measures from the lead's right foot rather than the
 middle of his feet, so a whisk's ending reads as where that foot went:
 
@@ -734,12 +744,12 @@ The reset stops, listing every problem with its file and location, if:
   order;
 - one partner has two steps starting at the same time;
 - the steps don't end where `expectEnd` says, or don't last as many beats as
-  `expectBeats` says, or leave a dancer's chest turned differently from the
-  stance they end in;
+  `expectBeats` says, or leave a dancer's chest turned, or body shifted
+  over the feet (`"bodyOffset"`), differently from the stance they end in;
 - at any moment, a dancer's left foot is to the right of their right foot, in
   their own frame (the feet are crossed). Crossing is allowed during a step
   marked `"cross": true` and until the feet uncross afterwards, or from the
-  start of a figure that starts in `"crossed promenade"`, `"contra check"` or `"wing finish"`
+  start of a figure that starts in `"crossed promenade"`, `"contra check"`, `"wing finish"` or `"cruzada"`
   until they first uncross. While the feet are crossed, the foot in front must stay in front,
   so they uncross the way they crossed: if the foot that was behind came out
   in front, its leg would have gone through the other leg. To uncross a foot

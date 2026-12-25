@@ -1,0 +1,63 @@
+{
+  "$schema": "../figure.schema.json",
+  "name": "Cruzada Resolution",
+  "style": "argentine tango",
+  "time": "4/4",
+  "notes": "The resolution: counts 6 to 8 of the Argentine tango eight-count basic, from the \"cruzada\" cross. The lead walks forward on his left as she steps back on her right out of the cross, both step to his right side, then close and change weight. Ends closed with the lead on his left. From published descriptions, not danced by the owner. Provisional: the step sizes and the curve past the standing foot.",
+  "start": "cruzada",
+  "steps": [
+    {
+      "length": "Q",
+      "lead": {
+        "go": "forward",
+        "by": 0.4,
+        "label": "forward on left"
+      },
+      "follow": {
+        "go": {
+          "forward": -0.23,
+          "right": 0.1
+        },
+        "label": "back on right, out of the cross"
+      }
+    },
+    {
+      "length": "Q",
+      "lead": {
+        "go": {
+          "forward": 0.4,
+          "right": 0.35
+        },
+        "path": "around the front",
+        "pathSetOff": 0,
+        "label": "side right on right"
+      },
+      "follow": {
+        "go": {
+          "forward": -0.49,
+          "right": -0.48
+        },
+        "path": "around the back",
+        "pathSetOff": 180,
+        "label": "side left on left"
+      }
+    },
+    {
+      "both": "close",
+      "length": "Q",
+      "label": {
+        "lead": "close left to right",
+        "follow": "close right to left"
+      }
+    }
+  ],
+  "expectBeats": 3,
+  "expectEnd": {
+    "stance": "closed",
+    "moved": {
+      "forward": 0.4,
+      "right": 0.35
+    },
+    "leadStandingOn": "L"
+  }
+}

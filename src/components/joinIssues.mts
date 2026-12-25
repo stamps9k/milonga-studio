@@ -53,10 +53,16 @@ function describeWeightedFoot(
   return `${PARTNER_NAME[issue.partner]} would start on the ${issue.foot} foot, which is carrying the weight`;
 }
 
+function describeWeightChange(
+  issue: Extract<JoinIssue, { kind: "weight-change" }>,
+) {
+  return `${PARTNER_NAME[issue.partner]}'s weight would jump onto the ${issue.foot} foot`;
+}
+
 /**
  * One line per problem, most visible first: the foot gap (as a single
  * line with the largest jump, rather than one line per foot), then
- * facing and upper-body snaps, then weighted-foot starts. Empty when the
+ * facing and upper-body snaps, then weight. Empty when the
  * join fits.
  */
 export function describeJoin(assessment: JoinAssessment): string[] {
@@ -74,6 +80,7 @@ export function describeJoin(assessment: JoinAssessment): string[] {
   }
   for (const issue of assessment.issues) {
     if (issue.kind === "weighted-foot") lines.push(describeWeightedFoot(issue));
+    if (issue.kind === "weight-change") lines.push(describeWeightChange(issue));
   }
   return lines;
 }
